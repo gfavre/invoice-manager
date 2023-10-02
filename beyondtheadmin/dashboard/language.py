@@ -3,7 +3,7 @@ from functools import lru_cache
 from django.conf import settings
 from django.urls.base import resolve
 from django.urls.base import reverse as lang_implied_reverse
-from django.urls.exceptions import NoReverseMatch
+from django.urls.exceptions import NoReverseMatch, Resolver404
 from django.utils.translation import activate, deactivate, get_language, override
 
 
@@ -59,7 +59,11 @@ def get_hreflang_info(path, default=True):
     :param default: Include the default landing page (x-default without language code).
     :return: A list of (code, url) tuples for all language versions.
     """
-    reverse_match = resolve(path)
+    try:
+        reverse_match = resolve(path)
+    except Resolver404:
+        # This URL is not language-aware
+        return []
     info = []
     if default:
         try:
