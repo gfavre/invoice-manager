@@ -1,4 +1,3 @@
-"""Templatetags for the hbl_theme app."""
 from django import template
 from django.urls.base import resolve
 from django.utils.safestring import mark_safe
