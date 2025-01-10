@@ -154,6 +154,10 @@ class Invoice(UUIDModel, StatusModel):
             return None
 
     @property
+    def latest_generated_pdf(self):
+        return self.pdfs.order_by("-version").first()
+
+    @property
     def subtotal(self):
         acc = Decimal("0.0")
         for line in self.lines.all():

@@ -88,9 +88,9 @@ class InvoiceAdmin(admin.ModelAdmin):
         queryset = queryset.order_by("displayed_date")
         with zipfile.ZipFile(zip_filename, "w") as zip_file:
             for invoice in queryset:
-                if invoice.latest_pdf and invoice.latest_pdf.name:
+                if invoice.latest_generated_pdf and invoice.latest_generated_pdf.name:
                     # Get the full path of the file
-                    file_path = invoice.latest_pdf.path
+                    file_path = invoice.latest_generated_pdf.path
                     if os.path.exists(file_path):
                         # Add file to the zip with a clean name
                         zip_file.write(
@@ -116,8 +116,8 @@ class InvoiceAdmin(admin.ModelAdmin):
 
         # Add each PDF to the merger
         for invoice in queryset:
-            if invoice.latest_pdf and invoice.latest_pdf.name:
-                file_path = invoice.latest_pdf.path
+            if invoice.latest_generated_pdf and invoice.latest_generated_pdf.name:
+                file_path = invoice.latest_generated_pdf.path
                 if os.path.exists(file_path):
                     merger.append(file_path)
 
