@@ -14,7 +14,7 @@ from model_utils import Choices
 from model_utils.models import StatusModel
 from qrbill.bill import QRBill
 
-from beyondtheadmin.utils.model_utils import UUIDModel
+from beyondtheadmin.utils.model_utils import VAT_RATE, UUIDModel
 
 
 class OpenInvoiceManager(models.Manager):
@@ -52,7 +52,7 @@ class Invoice(UUIDModel, StatusModel):
         _("VAT rate"),
         max_digits=6,
         decimal_places=4,
-        default=Decimal("0.077"),
+        default=VAT_RATE,
         blank=True,
     )
     total = models.DecimalField(

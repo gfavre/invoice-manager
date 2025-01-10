@@ -13,7 +13,7 @@ from model_utils import Choices
 from model_utils.models import TimeStampedModel
 from phonenumber_field.modelfields import PhoneNumberField
 
-from beyondtheadmin.utils.model_utils import UUIDModel
+from beyondtheadmin.utils.model_utils import VAT_RATE, UUIDModel
 
 
 STATUS = Choices(
@@ -45,7 +45,7 @@ class Company(UUIDModel):
         _("VAT rate"),
         max_digits=6,
         decimal_places=4,
-        default=Decimal("0.077"),
+        default=VAT_RATE,
         blank=True,
     )
     default_hourly_rate = models.DecimalField(

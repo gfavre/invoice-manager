@@ -164,7 +164,7 @@ export default {
       if (!this.company.vatId) {
         return 0;
       }
-      return 7.7;
+      return 8.1;
     },
     vat() {
       return this.invoice.subtotal * this.vat_rate / 100;

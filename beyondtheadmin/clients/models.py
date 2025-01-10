@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from django.db import models
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
@@ -7,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from django_countries.fields import CountryField
 from model_utils import Choices
 
-from beyondtheadmin.utils.model_utils import UUIDModel
+from beyondtheadmin.utils.model_utils import VAT_RATE, UUIDModel
 
 
 class Client(UUIDModel):
@@ -51,7 +49,7 @@ class Client(UUIDModel):
         _("VAT rate"),
         max_digits=6,
         decimal_places=4,
-        default=Decimal("0.077"),
+        default=VAT_RATE,
         blank=True,
     )
     default_hourly_rate = models.DecimalField(

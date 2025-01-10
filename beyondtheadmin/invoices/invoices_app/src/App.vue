@@ -331,7 +331,7 @@ export default {
         total: 0,
       },
       vatEnabled: true,
-      vatRatePercent: 7.7,
+      vatRatePercent: 8.1,
       urls: {
         companiesUrl: "",
         createClientUrl: "",

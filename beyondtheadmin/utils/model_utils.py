@@ -1,8 +1,12 @@
 import uuid
+from decimal import Decimal
 
 from django.db import models
 
 from model_utils.models import TimeStampedModel
+
+
+VAT_RATE = Decimal("0.081")
 
 
 class UUIDModel(TimeStampedModel):
