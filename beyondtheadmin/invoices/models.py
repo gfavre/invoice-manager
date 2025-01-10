@@ -155,7 +155,7 @@ class Invoice(UUIDModel, StatusModel):
 
     @property
     def latest_generated_pdf(self):
-        return self.pdfs.order_by("-version").first()
+        return self.pdfs.order_by("-version").first().pdf
 
     @property
     def subtotal(self):
