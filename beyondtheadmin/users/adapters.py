@@ -13,6 +13,11 @@ class AccountAdapter(DefaultAccountAdapter):
     def is_open_for_signup(self, request: HttpRequest):
         return getattr(settings, "ACCOUNT_ALLOW_REGISTRATION", True)
 
+    def send_unknown_account_mail(self, request, email):
+        # Silently ignore password reset requests for unknown emails.
+        # Avoids bounces from bots and prevents user enumeration.
+        pass
+
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
     def pre_social_login(self, request, sociallogin):

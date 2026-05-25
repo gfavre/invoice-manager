@@ -41,6 +41,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="api:invoice-detail", lookup_field="pk")
     lines = InvoiceLineSerializer(many=True, required=False)
     code = serializers.CharField(read_only=True)
+    year = serializers.SerializerMethodField()
 
     class Meta:
         model = Invoice
@@ -62,6 +63,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
             "total",
             "lines",
             "version",
+            "year",
         )
 
     def create(self, validated_data):
@@ -101,6 +103,9 @@ class InvoiceSerializer(serializers.ModelSerializer):
     def get_preview_url(self, obj):
         return obj.get_absolute_url()
 
+    def get_year(self, obj):
+        return obj.displayed_date.year
+
 
 # noinspection PyMethodMayBeStatic
 class InvoiceListSerializer(serializers.ModelSerializer):
@@ -111,6 +116,7 @@ class InvoiceListSerializer(serializers.ModelSerializer):
     due_date = serializers.SerializerMethodField()
     displayed_date = serializers.SerializerMethodField()
     overdue = serializers.SerializerMethodField()
+    year = serializers.SerializerMethodField()
 
     class Meta:
         model = Invoice
@@ -131,6 +137,7 @@ class InvoiceListSerializer(serializers.ModelSerializer):
             "url",
             "total",
             "actions",
+            "year",
         )
 
     def get_actions(self, obj):
@@ -208,6 +215,9 @@ class InvoiceListSerializer(serializers.ModelSerializer):
 
     def get_url(self, obj):
         return obj.get_api_url()
+
+    def get_year(self, obj):
+        return obj.displayed_date.year
 
 
 class InvoicePDFSerializer(serializers.ModelSerializer):

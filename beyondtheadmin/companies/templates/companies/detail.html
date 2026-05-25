@@ -126,6 +126,7 @@
           <th class="invoice-due_date">{% trans "Due date" context "compact" %}</th>
           <th class="invoice-overdue">{% trans "Overdue" %}</th>
           <th class="invoice-status">{% trans "Status" %}</th>
+          <th class="invoice-year">{% trans "Year" %}</th>
           <th class="invoice-total">
             {% trans "Amount" %}<span class="d-lg-none d-xl-inline">/ {% trans "Status" %}</span>
           </th>
@@ -136,6 +137,7 @@
         </thead>
         <tfoot>
         <tr>
+          <th></th>
           <th></th>
           <th></th>
           <th></th>
@@ -436,6 +438,7 @@
           {data: "overdue"},
           {data: "status"},
           {data: "total"},
+          {data: "year"},
           {data: "actions"},
         ],
         columnDefs: [
@@ -447,6 +450,16 @@
             targets: ['invoice-status'],
             visible: false,
           },
+
+           {
+            searchPanes: {
+              "show": true,
+              "controls": false
+            },
+            targets: ['invoice-year'],
+            visible: false,
+          },
+
           {
             searchPanes: {
               "show": true,
