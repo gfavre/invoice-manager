@@ -1,8 +1,13 @@
+import io
 import logging
+import os
+import zipfile
 
 from django.core.mail import EmailMessage
+from django.utils.text import slugify
 
 from anymail.exceptions import AnymailError
+from PyPDF2 import PdfMerger
 
 from config import celery_app
 
@@ -60,5 +65,57 @@ def send_invoice_email(self, invoice_id, subject, message):
     try:
         email.send()
         invoice.set_sent()
+    except AnymailError as exc:
+        self.retry(countdown=2**self.request.retries, exc=exc)
+
+
+@celery_app.task(bind=True, max_retries=3, soft_time_limit=120)
+def merge_pdfs_task(self, invoice_ids, user_email):
+    """Merge the latest generated PDF of each invoice and email the result."""
+    invoices = Invoice.objects.filter(id__in=invoice_ids)
+
+    merger = PdfMerger()
+    for invoice in invoices:
+        if invoice.latest_generated_pdf and invoice.latest_generated_pdf.name:
+            with invoice.latest_generated_pdf.open("rb") as pdf_file:
+                merger.append(pdf_file)
+
+    buffer = io.BytesIO()
+    merger.write(buffer)
+    merger.close()
+
+    email = EmailMessage(
+        subject="Merged invoices PDF",
+        body="Please find attached the merged PDF of the invoices you selected.",
+        to=[user_email],
+    )
+    email.attach("merged_invoices.pdf", buffer.getvalue(), "application/pdf")
+    try:
+        email.send()
+    except AnymailError as exc:
+        self.retry(countdown=2**self.request.retries, exc=exc)
+
+
+@celery_app.task(bind=True, max_retries=3, soft_time_limit=120)
+def download_pdfs_task(self, invoice_ids, user_email):
+    """Zip the latest generated PDF of each invoice and email the result."""
+    invoices = Invoice.objects.filter(id__in=invoice_ids).order_by("displayed_date")
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as zip_file:
+        for invoice in invoices:
+            if invoice.latest_generated_pdf and invoice.latest_generated_pdf.name:
+                filename = os.path.basename(invoice.latest_generated_pdf.name)
+                with invoice.latest_generated_pdf.open("rb") as pdf_file:
+                    zip_file.writestr(f"{slugify(invoice.id)}_{filename}", pdf_file.read())
+
+    email = EmailMessage(
+        subject="Invoices ZIP export",
+        body="Please find attached the ZIP of the invoices you selected.",
+        to=[user_email],
+    )
+    email.attach("invoices.zip", buffer.getvalue(), "application/zip")
+    try:
+        email.send()
     except AnymailError as exc:
         self.retry(countdown=2**self.request.retries, exc=exc)
