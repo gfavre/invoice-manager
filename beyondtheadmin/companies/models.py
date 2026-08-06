@@ -59,6 +59,14 @@ class Company(UUIDModel):
     bank = models.TextField(_("Bank"), blank=True)
     bic = BICField(_("BIC"), blank=True)
     iban = IBANField(_("IBAN"), blank=True)
+    show_bank_details = models.BooleanField(
+        _("Show bank details on invoice"),
+        default=True,
+        help_text=_(
+            "The IBAN is always required for the QR-bill payment slip, but showing the "
+            "bank details section in the invoice body itself is optional"
+        ),
+    )
 
     logo = models.ImageField(_("Logo"), blank=True, null=True)
     contrast_color = ColorField(_("Contrast color"), default="#3B4451")

@@ -329,3 +329,6 @@ beyondtheadmin/media/
 .env
 .envs/*
 !.envs/.local/
+
+# Scratch output from local debugging sessions - never meant to be committed
+.scratch_pdf_samples/

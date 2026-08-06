@@ -364,11 +364,6 @@ CORS_ALLOW_HEADERS = list(cors_default_headers) + ["x-file-name"]
 # ------------------------------------------------------------------------------
 PHONENUMBER_DEFAULT_REGION = "CH"
 
-PHANTOMJSCLOUD_APIKEY = env("PHANTOMJSCLOUD_APIKEY")
-PHANTOMJSCLOUD_API_URL = "https://PhantomJsCloud.com/api/browser/v2/{}/".format(
-    PHANTOMJSCLOUD_APIKEY
-)
-
 COUNTRIES_FIRST = ("CH",)
 COUNTRIES_FIRST_REPEAT = True
 COUNTRIES_FIRST_BREAK = "---"

@@ -82,6 +82,7 @@ class CompanySerializer(CountryFieldMixin, serializers.ModelSerializer):
             "bank",
             "bic",
             "iban",
+            "show_bank_details",
             "logo",
             "contrast_color",
             "signature_text",

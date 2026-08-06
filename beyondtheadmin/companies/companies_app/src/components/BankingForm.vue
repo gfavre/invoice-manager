@@ -118,6 +118,18 @@
     </div>
   </div>
 
+  <div class="form-row">
+    <div class="col-md">
+      <div id="div_id_show_bank_details" class="form-check">
+        <input class="form-check-input" type="checkbox" id="showBankDetailsCheckbox" v-model="showBankDetails">
+        <label for="showBankDetailsCheckbox">{{ $t("Show bank details on invoice") }}</label>
+      </div>
+      <small class="form-text text-muted">
+        {{ $t("The QR-bill payment slip always includes them regardless of this setting") }}
+      </small>
+    </div>
+  </div>
+
   <div class="buttonHolder">
     <input type="button" name="prev-2" :value="$t('Previous')" class="btn btn btn-secondary white"
            @click="handleSubmit(-1)"
@@ -165,6 +177,7 @@ export default {
       nameForBank: this.company.nameForBank ? this.company.nameForBank : this.company.name,
       bank: this.company.bank,
       swift: this.company.swift,
+      showBankDetails: this.company.showBankDetails,
 
       ibanValid: undefined,
       submitAttempted: false,
@@ -244,6 +257,7 @@ ${finalRes.bank.zip_code} ${finalRes.bank.city}`;
             nameForBank: this.nameForBank,
             bank: this.bank,
             swift: this.swift,
+            showBankDetails: this.showBankDetails,
           });
           if (direction === -1) {
             this.$emit('prev');

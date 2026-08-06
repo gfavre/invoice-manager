@@ -141,6 +141,7 @@ const localToServerFieldMapping = {
 
   "nameForBank": "name_for_bank",
   "swift": "bic",
+  "showBankDetails": "show_bank_details",
 
   "contrastColor": "contrast_color",
   "invoiceNote": "invoice_note",
@@ -193,6 +194,7 @@ export default {
         nameForBank: '',
         bank: '',
         swift: '',
+        showBankDetails: true,
 
         logo: '',
         contrastColor: '#000000',

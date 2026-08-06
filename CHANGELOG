@@ -5,8 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Not released
+
+## [1.10.0] 2026-08-05
+# Added
+- Setting to show or hide bank details in the invoice body (the QR-bill payment slip always includes them)
+
+# Changed
+- Invoice PDF generation no longer depends on PhantomJSCloud, using a locally run headless browser instead
+- Merging or downloading multiple invoice PDFs from the admin now runs in the background and is emailed to the user, instead of risking a timeout
+
 # Fixed
 - Do not try to provide translated urls over 404 pages
+- QR-bill could end up on an extra blank page, or not flush against the bottom of the page
+- Incorrect total (missing VAT) and other inconsistencies in the invoice settings preview
 
 ## [1.9.1] 2026-07-37
 # Fixed

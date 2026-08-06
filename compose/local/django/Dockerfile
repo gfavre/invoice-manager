@@ -1,4 +1,6 @@
-FROM python:3.8-slim-buster
+# bookworm (Debian 12) rather than the EOL buster (Debian 10): still current, and required
+# for `playwright install --with-deps` to work (Playwright doesn't support buster).
+FROM python:3.10-slim-bookworm
 
 ENV PYTHONUNBUFFERED 1
 ENV PYTHONDONTWRITEBYTECODE 1
@@ -8,6 +10,8 @@ RUN apt-get update \
   && apt-get install -y build-essential \
   # psycopg2 dependencies
   && apt-get install -y libpq-dev \
+  # lxml dependencies (transitively required by zeep)
+  && apt-get install -y libxml2-dev libxslt1-dev zlib1g-dev \
   # Translations dependencies
   && apt-get install -y gettext \
   && apt-get install -y git \
@@ -17,7 +21,8 @@ RUN apt-get update \
 
 # Requirements are installed here to ensure they will be cached.
 COPY ./requirements /requirements
-RUN pip install -r /requirements/local.txt
+RUN pip install -r /requirements/local.txt \
+    && playwright install --with-deps chromium
 
 COPY ./compose/production/django/entrypoint /entrypoint
 RUN sed -i 's/\r$//g' /entrypoint

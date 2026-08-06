@@ -1,0 +1,198 @@
+import io
+from unittest.mock import MagicMock, patch
+
+from django.test import TestCase
+
+import pytest
+from PyPDF2 import PdfReader
+
+from ..pdf import build_content_for_pdf, generate_pdf
+from .factories import InvoiceFactory, InvoiceLineFactory
+
+
+class BuildContentForPdfTests(TestCase):
+    """Unit tests: check the rendered HTML, no browser involved."""
+
+    def test_includes_qrbill_section_and_pagination_script_when_qr_bill_is_set(self):
+        invoice = InvoiceFactory()
+        InvoiceLineFactory(invoice=invoice)
+        assert invoice.qr_bill  # sanity: the factory did produce a QR-bill
+
+        content = build_content_for_pdf(invoice, domain_name="example.com")
+
+        self.assertIn('id="qrbill"', content)
+        self.assertIn("qrbillReady", content)
+
+    def test_omits_qrbill_section_when_no_qr_bill(self):
+        invoice = InvoiceFactory()
+        invoice.qr_bill = ""
+        invoice.save(update_version=False)
+
+        content = build_content_for_pdf(invoice, domain_name="example.com")
+
+        self.assertNotIn('id="qrbill"', content)
+
+
+class GeneratePdfTests(TestCase):
+    """Unit tests: Playwright is mocked out, no real browser involved."""
+
+    def _mock_playwright(self, mock_sync_playwright, page=None):
+        page = page or MagicMock()
+        browser = MagicMock()
+        browser.new_page.return_value = page
+        playwright = MagicMock()
+        playwright.chromium.launch.return_value = browser
+        mock_sync_playwright.return_value.__enter__.return_value = playwright
+        return browser, page
+
+    @patch("beyondtheadmin.invoices.pdf._qrbill_offset_mm")
+    @patch("beyondtheadmin.invoices.pdf.sync_playwright")
+    def test_returns_pdf_bytes_produced_by_the_page(self, mock_sync_playwright, mock_offset_mm):
+        # No marker found (e.g. no QR-bill on this invoice): single render pass, no composing.
+        mock_offset_mm.return_value = None
+        page = MagicMock()
+        page.pdf.return_value = b"%PDF-fake-bytes"
+        browser, page = self._mock_playwright(mock_sync_playwright, page=page)
+
+        result = generate_pdf("<html></html>")
+
+        self.assertEqual(result, b"%PDF-fake-bytes")
+        page.emulate_media.assert_called_once_with(media="print")
+        page.set_content.assert_called_once_with("<html></html>", wait_until="networkidle")
+        page.wait_for_function.assert_called_once()
+        page.pdf.assert_called_once()
+        page.evaluate.assert_not_called()
+        browser.close.assert_called_once()
+
+    @patch("beyondtheadmin.invoices.pdf._compose_qrbill")
+    @patch("beyondtheadmin.invoices.pdf._qrbill_offset_mm")
+    @patch("beyondtheadmin.invoices.pdf.sync_playwright")
+    def test_composes_the_qrbill_onto_the_content_when_present(
+        self, mock_sync_playwright, mock_offset_mm, mock_compose
+    ):
+        # A QR-bill is present: content is re-rendered without it, the QR-bill is
+        # rendered on its own, and pdf.py composes them itself (rather than
+        # trying to get the browser's own pagination to land it just right).
+        # offset=250 leaves only 47mm (297-250) on its page - not enough for the
+        # 105mm-tall QR-bill, so a blank page also needs to be rendered and composed.
+        mock_offset_mm.return_value = 250
+        mock_compose.return_value = b"%PDF-composed"
+        page = MagicMock()
+        page.pdf.side_effect = [
+            b"%PDF-probe",
+            b"%PDF-content-only",
+            b"%PDF-qrbill-only",
+            b"%PDF-blank-page",
+        ]
+        browser, page = self._mock_playwright(mock_sync_playwright, page=page)
+
+        content = "<html><body><svg>fake qr-bill</svg></body></html>"
+        result = generate_pdf(content)
+
+        self.assertEqual(result, b"%PDF-composed")
+        self.assertEqual(page.pdf.call_count, 4)
+        page.evaluate.assert_called_once()
+        self.assertIn("qrbill", page.evaluate.call_args[0][0])
+        mock_compose.assert_called_once_with(
+            b"%PDF-content-only", b"%PDF-qrbill-only", 250, b"%PDF-blank-page"
+        )
+
+    @patch("beyondtheadmin.invoices.pdf._qrbill_offset_mm")
+    @patch("beyondtheadmin.invoices.pdf.sync_playwright")
+    def test_returns_the_probe_pdf_when_no_svg_can_be_found(
+        self, mock_sync_playwright, mock_offset_mm
+    ):
+        # Marker found but no <svg> in the content is unexpected - fail safe rather
+        # than crash, returning what was already successfully rendered.
+        mock_offset_mm.return_value = 250
+        page = MagicMock()
+        page.pdf.return_value = b"%PDF-probe"
+        browser, page = self._mock_playwright(mock_sync_playwright, page=page)
+
+        result = generate_pdf("<html><body>no svg here</body></html>")
+
+        self.assertEqual(result, b"%PDF-probe")
+        page.pdf.assert_called_once()
+
+    @patch("beyondtheadmin.invoices.pdf.sync_playwright")
+    def test_returns_none_and_still_closes_browser_when_qrbill_never_becomes_ready(
+        self, mock_sync_playwright
+    ):
+        page = MagicMock()
+        page.wait_for_function.side_effect = TimeoutError("qrbillReady was never set")
+        browser, page = self._mock_playwright(mock_sync_playwright, page=page)
+
+        result = generate_pdf("<html></html>")
+
+        self.assertIsNone(result)
+        browser.close.assert_called_once()
+
+    @patch("beyondtheadmin.invoices.pdf.sync_playwright")
+    def test_returns_none_when_browser_launch_fails(self, mock_sync_playwright):
+        playwright = MagicMock()
+        playwright.chromium.launch.side_effect = RuntimeError("no chromium binary")
+        mock_sync_playwright.return_value.__enter__.return_value = playwright
+
+        result = generate_pdf("<html></html>")
+
+        self.assertIsNone(result)
+
+
+@pytest.mark.integration
+@pytest.mark.django_db
+class TestGeneratePdfIntegration:
+    """Integration tests: render with a real headless Chromium.
+
+    Regression tests for the blank-page bug: the QR-bill (fixed 105mm tall,
+    see qrbill.bill.BILL_HEIGHT) must land flush on the bottom of page 1 if
+    there is room, otherwise page 2 - never spill onto an unwanted extra
+    blank page.
+    """
+
+    @staticmethod
+    def _minimal_company(**kwargs):
+        # CompanyFactory fills in an invoice note and a signature by default - real
+        # optional sections that add height. Turning them off gives a deterministic,
+        # genuinely minimal letterhead for these tests. iban is NOT cleared here: it's
+        # also the QR-bill's own account number, and an empty one silently means no
+        # QR-bill gets generated at all - which would make these tests pass trivially
+        # without ever exercising the QR-bill placement logic they're meant to check.
+        from beyondtheadmin.companies.tests.factories import CompanyFactory
+
+        return CompanyFactory(invoice_note="", signature_text="", signature_image=None, **kwargs)
+
+    @staticmethod
+    def _assert_no_blank_pages(pdf_bytes):
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        for index, page in enumerate(reader.pages):
+            assert page.extract_text().strip(), f"page {index} appears blank"
+
+    def test_short_invoice_does_not_get_an_extra_blank_page(self, chromium_available):
+        invoice = InvoiceFactory(company=self._minimal_company())
+        InvoiceLineFactory.create_batch(2, invoice=invoice)
+        assert invoice.qr_bill  # sanity: without this, the test passes vacuously
+        content = build_content_for_pdf(invoice, domain_name="example.com")
+
+        pdf_bytes = generate_pdf(content)
+
+        assert pdf_bytes is not None
+        assert pdf_bytes.startswith(b"%PDF")
+        # Short content plus the QR-bill's own 105mm never needs more than 2 pages;
+        # a 3rd would mean a bug pushed the QR-bill somewhere wasteful.
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        assert len(reader.pages) <= 2
+        self._assert_no_blank_pages(pdf_bytes)
+
+    def test_long_invoice_does_not_get_an_extra_blank_page(self, chromium_available):
+        invoice = InvoiceFactory(company=self._minimal_company())
+        # Small fixed amounts: 60 lines is enough to overflow to a second page,
+        # but random fuzzy amounts (up to 1000 x 10 each) could overflow the
+        # invoice total's DB precision (7 digits, 2 decimals).
+        InvoiceLineFactory.create_batch(60, invoice=invoice, price_per_unit=1, quantity=1)
+        assert invoice.qr_bill  # sanity: without this, the test passes vacuously
+        content = build_content_for_pdf(invoice, domain_name="example.com")
+
+        pdf_bytes = generate_pdf(content)
+
+        assert pdf_bytes is not None
+        self._assert_no_blank_pages(pdf_bytes)

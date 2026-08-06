@@ -49,9 +49,6 @@
           <section class="col-12 text-right" id="logo" v-if="logo">
             <img :src="logo">
           </section>
-          <section class="col-12 text-right" id="logo" v-else>
-            <div class="fake-img"></div>
-          </section>
 
           <section class="col-6" id="customer-address">
             <address>
@@ -67,7 +64,9 @@
         <section id="invoice-content">
           <h3>{{ invoice.title }}</h3>
           <p>{{ invoice.description }}</p>
-          <p>{{ $t("workDone", {start: invoice.period_start, end: invoice.period_end})}}</p>
+          <p v-if="invoice.period_start && invoice.period_end">
+            {{ $t("workDone", {start: invoice.period_start, end: invoice.period_end}) }}
+          </p>
 
           <dl class="row">
             <dt class="col-3">{{ $t("Invoice ID") }}</dt>
@@ -100,11 +99,11 @@
             </tr>
             </tbody>
             <tfoot>
-            <tr v-if="company.vatEnabled && vat_rate">
+            <tr v-if="vat_rate">
               <td colspan="4" class="text-right">{{ $t("Subtotal") }}</td>
               <td class="text-nowrap">CHF {{ $formatAmount(invoice.subtotal) }}</td>
             </tr>
-            <tr v-if="company.vatEnabled && vat_rate">
+            <tr v-if="vat_rate">
               <td colspan="3" class="text-right">{{ $t("VAT") }}</td>
               <td class="text-nowrap">{{ vat_rate }}%</td>
               <td class="text-nowrap">CHF {{ $formatAmount(vat) }}</td>
@@ -117,10 +116,10 @@
           </table>
         </section>
 
-        <section class="row" id="bank">
+        <section class="row" id="bank" v-if="company.iban && company.showBankDetails">
           <div class="col-6">{{ $t("Bank details") }}</div>
           <div class="col-6">
-            {{ company.nameForBank }}, {{ company.zipCode }} {{ company.city }}<br>
+            {{ company.nameForBank || company.name }}, {{ company.zipCode }} {{ company.city }}<br>
             <span v-if="company.bank" v-html="formattedBank"></span>
             <span v-if="company.swift"><br>BIC: {{ company.swift }}<br></span>
             {{ company.iban }}
@@ -161,19 +160,16 @@ export default {
       return this.company.country !== "CH";
     },
     vat_rate() {
-      if (!this.company.vatId) {
+      if (!this.company.vatEnabled) {
         return 0;
       }
-      return 8.1;
+      return this.company.vatRate * 100;
     },
     vat() {
       return this.invoice.subtotal * this.vat_rate / 100;
     },
     total() {
-      if (this.vatEnabled){
-        return this.invoice.subtotal + this.vat;
-      }
-      return this.invoice.subtotal;
+      return this.invoice.subtotal + this.vat;
     },
     hasSignature() {
       return Boolean(this.signatureText || this.signatureImage)
@@ -330,7 +326,7 @@ export default {
   font-size: 0.9em;
 }
 
-#logo img, #logo .fake-img {
+#logo img {
   height: 2.5cm;
 }
 
@@ -363,11 +359,6 @@ export default {
   width: 5cm;
 }
 
-#qrbill, #qrbill svg {
-  width: 100%;
-  padding: 0;
-}
-
 .invoice abbr[title] {
   border-bottom: none !important;
   cursor: inherit !important;
@@ -391,22 +382,6 @@ section {
 
   #invoice-content .table td {
     padding-right: 15px;
-  }
-
-  #qrbill svg {
-    padding: 0;
-    margin-top: 17mm;
-    height: auto !important;
-    position: absolute;
-    bottom: 0;
-  }
-
-  #qrbill {
-    margin-top: 17mm;
-    page-break-inside: avoid;
-    bottom: 10px;
-    position: static;
-    min-height: 136vh;
   }
 
 </style>
