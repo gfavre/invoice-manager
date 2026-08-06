@@ -13,6 +13,7 @@ from config import celery_app
 
 from .models import Invoice
 from .pdf import generate_pdf as generate_pdf_invoice
+from .pdf import regenerate_invoice_pdfs
 
 
 logger = logging.getLogger(__name__)
@@ -115,6 +116,29 @@ def download_pdfs_task(self, invoice_ids, user_email):
         to=[user_email],
     )
     email.attach("invoices.zip", buffer.getvalue(), "application/zip")
+    try:
+        email.send()
+    except AnymailError as exc:
+        self.retry(countdown=2**self.request.retries, exc=exc)
+
+
+@celery_app.task(bind=True, max_retries=3, soft_time_limit=300)
+def regenerate_invoice_pdfs_task(self, invoice_ids, user_email):
+    """Regenerate each invoice's PDF and email a summary to the requesting user."""
+    invoices = Invoice.objects.filter(id__in=invoice_ids)
+    succeeded, failed = regenerate_invoice_pdfs(invoices)
+
+    lines = [f"Regenerated {len(succeeded)} of {len(succeeded) + len(failed)} invoice PDF(s)."]
+    if succeeded:
+        lines.append("Succeeded: " + ", ".join(succeeded))
+    if failed:
+        lines.append("Failed: " + ", ".join(failed))
+
+    email = EmailMessage(
+        subject="Invoice PDF regeneration",
+        body="\n".join(lines),
+        to=[user_email],
+    )
     try:
         email.send()
     except AnymailError as exc:

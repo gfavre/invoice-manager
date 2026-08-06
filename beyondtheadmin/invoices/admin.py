@@ -4,7 +4,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from .models import Invoice, InvoiceLine, InvoicePDF
-from .tasks import download_pdfs_task, merge_pdfs_task
+from .tasks import download_pdfs_task, merge_pdfs_task, regenerate_invoice_pdfs_task
 
 
 class InvoiceLineInline(admin.TabularInline):
@@ -18,7 +18,7 @@ class InvoicePDFInline(admin.TabularInline):
 
 @admin.register(Invoice)
 class InvoiceAdmin(admin.ModelAdmin):
-    actions = ["download_pdfs", "merge_pdfs"]
+    actions = ["download_pdfs", "merge_pdfs", "regenerate_pdfs"]
     date_hierarchy = "displayed_date"
     fields = (
         ("status", "status_changed"),
@@ -102,4 +102,25 @@ class InvoiceAdmin(admin.ModelAdmin):
         self.message_user(
             request,
             _("The merge has started, you will receive an email with the merged PDF shortly."),
+        )
+
+    @admin.action(description="Regenerate selected invoices' PDFs (sent by email)")
+    def regenerate_pdfs(self, request, queryset):
+        """
+        Admin action to regenerate the PDF of each selected invoice, using its
+        current company/client data (not a snapshot from when it was issued -
+        see build_content_for_pdf) - overwrites the stored PDF for that
+        invoice's current version.
+
+        Runs asynchronously and a summary is emailed to the requesting user,
+        since doing it synchronously can time out once many invoices are selected.
+        """
+        invoice_ids = list(queryset.values_list("id", flat=True))
+        regenerate_invoice_pdfs_task.delay(invoice_ids, request.user.email)
+        self.message_user(
+            request,
+            _(
+                "PDF regeneration has started, you will receive an email "
+                "with a summary shortly."
+            ),
         )

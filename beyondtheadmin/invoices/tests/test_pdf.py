@@ -6,7 +6,8 @@ from django.test import TestCase
 import pytest
 from PyPDF2 import PdfReader
 
-from ..pdf import build_content_for_pdf, generate_pdf
+from ..models import Invoice
+from ..pdf import build_content_for_pdf, generate_pdf, regenerate_invoice_pdfs
 from .factories import InvoiceFactory, InvoiceLineFactory
 
 
@@ -136,6 +137,60 @@ class GeneratePdfTests(TestCase):
         result = generate_pdf("<html></html>")
 
         self.assertIsNone(result)
+
+
+class RegenerateInvoicePdfsTests(TestCase):
+    """Unit tests: Invoice.generate_latest_pdf is mocked, no browser involved."""
+
+    def test_reports_success_when_a_pdf_is_produced(self):
+        invoice = InvoiceFactory()
+
+        def fake_generate(self):
+            self.add_pdf(b"%PDF-fake", self.version)
+
+        with patch.object(Invoice, "generate_latest_pdf", autospec=True) as mock_generate:
+            mock_generate.side_effect = fake_generate
+            succeeded, failed = regenerate_invoice_pdfs([invoice])
+
+        self.assertEqual(succeeded, [invoice.code])
+        self.assertEqual(failed, [])
+
+    def test_reports_failure_when_generation_raises(self):
+        invoice = InvoiceFactory()
+
+        with patch.object(Invoice, "generate_latest_pdf", autospec=True) as mock_generate:
+            mock_generate.side_effect = RuntimeError("boom")
+            succeeded, failed = regenerate_invoice_pdfs([invoice])
+
+        self.assertEqual(succeeded, [])
+        self.assertEqual(failed, [invoice.code])
+
+    def test_reports_failure_when_no_pdf_is_produced(self):
+        # generate_latest_pdf() completing without raising isn't enough on its own -
+        # e.g. generate_pdf() can return None (logged, not raised) and leave no PDF.
+        invoice = InvoiceFactory()
+
+        with patch.object(Invoice, "generate_latest_pdf", autospec=True):
+            succeeded, failed = regenerate_invoice_pdfs([invoice])
+
+        self.assertEqual(succeeded, [])
+        self.assertEqual(failed, [invoice.code])
+
+    def test_continues_with_the_rest_after_one_invoice_fails(self):
+        ok_invoice = InvoiceFactory()
+        failing_invoice = InvoiceFactory()
+
+        def fake_generate(self):
+            if self.pk == failing_invoice.pk:
+                raise RuntimeError("boom")
+            self.add_pdf(b"%PDF-fake", self.version)
+
+        with patch.object(Invoice, "generate_latest_pdf", autospec=True) as mock_generate:
+            mock_generate.side_effect = fake_generate
+            succeeded, failed = regenerate_invoice_pdfs([ok_invoice, failing_invoice])
+
+        self.assertEqual(succeeded, [ok_invoice.code])
+        self.assertEqual(failed, [failing_invoice.code])
 
 
 @pytest.mark.integration

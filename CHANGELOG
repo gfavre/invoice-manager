@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+## [1.11.0] 2026-08-06
+# Added
+- App version number shown in the Django admin footer
+- Management command and admin action to regenerate one or more invoices' PDFs with their current company/client data
+
+# Fixed
+- Material Symbols icon font was loaded from an internal Google domain, prompting for a TLS client certificate on every page load
+- "Year" and "Amount" columns were swapped in the invoice list on a company's detail page
+
 ## [1.10.0] 2026-08-05
 # Added
 - Setting to show or hide bank details in the invoice body (the QR-bill payment slip always includes them)

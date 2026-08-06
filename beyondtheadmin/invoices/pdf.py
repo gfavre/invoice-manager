@@ -178,3 +178,32 @@ def generate_pdf(content):
     except Exception:
         logger.exception("Failed to generate invoice PDF")
         return None
+
+
+def regenerate_invoice_pdfs(invoices):
+    """Regenerate the PDF of each invoice, for its current version.
+
+    Uses each invoice's *current* company/client data (not a snapshot from
+    when it was issued - see build_content_for_pdf) and overwrites the
+    stored PDF for that invoice's current version.
+
+    Shared by the admin action and the `regenerate_invoice_pdfs` management
+    command, so error handling/reporting only lives in one place.
+
+    Returns (succeeded, failed): lists of invoice codes.
+    """
+    succeeded, failed = [], []
+    for invoice in invoices:
+        try:
+            invoice.generate_latest_pdf()
+        except Exception:
+            logger.exception("Failed to regenerate PDF for invoice %s", invoice.code)
+            failed.append(invoice.code)
+            continue
+
+        if invoice.latest_pdf:
+            succeeded.append(invoice.code)
+        else:
+            failed.append(invoice.code)
+
+    return succeeded, failed
