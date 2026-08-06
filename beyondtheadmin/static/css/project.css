@@ -927,6 +927,12 @@ fieldset h4 {
 
 .buttonHolder {
   margin-top: 32px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: justify;
+      -ms-flex-pack: justify;
+          justify-content: space-between;
 }
 
 .card:not([class*=bg-]) .card-header {

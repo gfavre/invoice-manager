@@ -77,5 +77,7 @@
   "Default hourly rate": "Standard-Stundensatz",
   "Payment delay": "Zahlungsverzug",
   "Default delay in days to due date": "Standardverzug in Tagen bis zum Fälligkeitsdatum",
-  "Enable VAT calculation": "MwSt.-Berechnung aktivieren"
+  "Enable VAT calculation": "MwSt.-Berechnung aktivieren",
+  "Show bank details on invoice": "Bankverbindung auf der Rechnung anzeigen",
+  "The QR-bill payment slip always includes them regardless of this setting": "Der QR-Zahlteil enthält sie unabhängig von dieser Einstellung immer"
 }
