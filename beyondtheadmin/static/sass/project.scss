@@ -67,7 +67,7 @@ fieldset {
 .buttonHolder {
   margin-top: 32px;
   display: flex;
-  justify-content: space-between;
+  gap: 1rem;
 }
 .card:not([class*=bg-]) .card-header {
   color: #0061f2;
