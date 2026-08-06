@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+## [1.11.1] 2026-08-06
+# Added
+- Regenerating an already-sent invoice's PDF now archives a copy of the previous file first, instead of silently overwriting it
+
+# Fixed
+- A client outside Switzerland/Liechtenstein now always sees the bank details in the invoice body, even if the company chose to hide them (their bank generally can't process a Swiss QR-bill payment slip)
+
 ## [1.11.0] 2026-08-06
 # Added
 - App version number shown in the Django admin footer

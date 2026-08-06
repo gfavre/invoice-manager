@@ -1,10 +1,14 @@
 import io
 from unittest.mock import MagicMock, patch
 
+from django.core.files.storage import default_storage
 from django.test import TestCase
 
 import pytest
 from PyPDF2 import PdfReader
+
+from beyondtheadmin.clients.tests.factories import ClientFactory
+from beyondtheadmin.companies.tests.factories import CompanyFactory
 
 from ..models import Invoice
 from ..pdf import build_content_for_pdf, generate_pdf, regenerate_invoice_pdfs
@@ -32,6 +36,36 @@ class BuildContentForPdfTests(TestCase):
         content = build_content_for_pdf(invoice, domain_name="example.com")
 
         self.assertNotIn('id="qrbill"', content)
+
+
+class BankDetailsVisibilityTests(TestCase):
+    """Unit tests: the "Coordonnées bancaires" section's visibility rules."""
+
+    def test_shown_when_company_setting_is_enabled(self):
+        company = CompanyFactory(show_bank_details=True)
+        invoice = InvoiceFactory(company=company, client=ClientFactory(country="CH"))
+
+        content = build_content_for_pdf(invoice, domain_name="example.com")
+
+        self.assertIn('id="bank"', content)
+
+    def test_hidden_when_company_setting_is_disabled_and_client_is_swiss(self):
+        company = CompanyFactory(show_bank_details=False)
+        invoice = InvoiceFactory(company=company, client=ClientFactory(country="CH"))
+
+        content = build_content_for_pdf(invoice, domain_name="example.com")
+
+        self.assertNotIn('id="bank"', content)
+
+    def test_shown_when_company_setting_is_disabled_but_client_is_foreign(self):
+        # A foreign client's bank generally can't process a Swiss QR-bill, so the
+        # plain-text IBAN/BIC must show regardless of the company's preference.
+        company = CompanyFactory(show_bank_details=False)
+        invoice = InvoiceFactory(company=company, client=ClientFactory(country="FR"))
+
+        content = build_content_for_pdf(invoice, domain_name="example.com")
+
+        self.assertIn('id="bank"', content)
 
 
 class GeneratePdfTests(TestCase):
@@ -191,6 +225,63 @@ class RegenerateInvoicePdfsTests(TestCase):
 
         self.assertEqual(succeeded, [ok_invoice.code])
         self.assertEqual(failed, [failing_invoice.code])
+
+
+class ArchivePdfBeforeOverwriteTests(TestCase):
+    """Unit tests: regenerating archives the previous PDF for non-draft invoices."""
+
+    @staticmethod
+    def _fake_generate(self):
+        self.add_pdf(b"%PDF-new", self.version)
+
+    def test_archives_the_previous_pdf_for_a_sent_invoice(self):
+        invoice = InvoiceFactory(status=Invoice.STATUS.sent)
+        invoice.add_pdf(b"%PDF-original", invoice.version)
+
+        with patch.object(Invoice, "generate_latest_pdf", autospec=True) as mock_generate:
+            mock_generate.side_effect = self._fake_generate
+            regenerate_invoice_pdfs([invoice])
+
+        _, archived_names = default_storage.listdir("invoices/archive")
+        self.assertEqual(len(archived_names), 1)
+        with default_storage.open(f"invoices/archive/{archived_names[0]}") as archived_file:
+            self.assertEqual(archived_file.read(), b"%PDF-original")
+
+    def test_does_not_archive_for_a_draft_invoice(self):
+        invoice = InvoiceFactory(status=Invoice.STATUS.draft)
+        invoice.add_pdf(b"%PDF-original", invoice.version)
+
+        with patch.object(Invoice, "generate_latest_pdf", autospec=True) as mock_generate:
+            mock_generate.side_effect = self._fake_generate
+            regenerate_invoice_pdfs([invoice])
+
+        self.assertFalse(default_storage.exists("invoices/archive"))
+
+    def test_does_not_archive_when_there_is_no_previous_pdf(self):
+        invoice = InvoiceFactory(status=Invoice.STATUS.sent)  # nothing generated yet
+
+        with patch.object(Invoice, "generate_latest_pdf", autospec=True) as mock_generate:
+            mock_generate.side_effect = self._fake_generate
+            regenerate_invoice_pdfs([invoice])
+
+        self.assertFalse(default_storage.exists("invoices/archive"))
+
+    def test_skips_regeneration_if_archiving_fails(self):
+        # Fails safe: better to skip the update than risk losing the only copy.
+        invoice = InvoiceFactory(status=Invoice.STATUS.sent)
+        invoice.add_pdf(b"%PDF-original", invoice.version)
+
+        with patch(
+            "beyondtheadmin.invoices.pdf.default_storage.save",
+            side_effect=OSError("disk full"),
+        ):
+            with patch.object(Invoice, "generate_latest_pdf", autospec=True) as mock_generate:
+                mock_generate.side_effect = self._fake_generate
+                succeeded, failed = regenerate_invoice_pdfs([invoice])
+
+        self.assertEqual(succeeded, [])
+        self.assertEqual(failed, [invoice.code])
+        mock_generate.assert_not_called()
 
 
 @pytest.mark.integration

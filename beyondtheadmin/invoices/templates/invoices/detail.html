@@ -356,7 +356,7 @@
           </tfoot>
         </table>
       </section>
-      {% if invoice.company.iban and invoice.company.show_bank_details %}
+      {% if invoice.should_display_bank_details %}
         <section class="row" id="bank">
           <div class="col-6">
             {% trans "Bank details" %}

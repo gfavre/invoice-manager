@@ -4,9 +4,12 @@ import re
 
 from django.conf import settings
 from django.contrib.sites.models import Site
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.http import HttpRequest
 from django.template.loader import render_to_string
 from django.test import override_settings
+from django.utils.timezone import now
 
 import fitz
 from playwright.sync_api import sync_playwright
@@ -180,12 +183,35 @@ def generate_pdf(content):
         return None
 
 
+def _archive_pdf_before_overwrite(invoice):
+    """Keep a copy of the invoice's currently stored PDF before it gets overwritten.
+
+    Only for non-draft invoices: a draft has no external "truth" (nothing sent to
+    anyone yet) to preserve. For anything already sent, silently overwriting the
+    stored PDF would remove the only record of what the client may have actually
+    received - Swiss bookkeeping's audit-trail principle (art. 957a CO) wants
+    changes to an already-recorded document kept, not erased.
+    """
+    if invoice.status == invoice.STATUS.draft:
+        return
+    existing = invoice.latest_pdf
+    if not existing or not existing.name:
+        return
+
+    timestamp = now().strftime("%Y%m%d%H%M%S")
+    archive_name = f"invoices/archive/{invoice.code}_v{invoice.version}_{timestamp}.pdf"
+    with existing.open("rb") as existing_file:
+        default_storage.save(archive_name, ContentFile(existing_file.read()))
+
+
 def regenerate_invoice_pdfs(invoices):
     """Regenerate the PDF of each invoice, for its current version.
 
     Uses each invoice's *current* company/client data (not a snapshot from
     when it was issued - see build_content_for_pdf) and overwrites the
-    stored PDF for that invoice's current version.
+    stored PDF for that invoice's current version - after archiving a copy
+    of whatever was already stored, for any invoice beyond draft status
+    (see _archive_pdf_before_overwrite).
 
     Shared by the admin action and the `regenerate_invoice_pdfs` management
     command, so error handling/reporting only lives in one place.
@@ -195,6 +221,7 @@ def regenerate_invoice_pdfs(invoices):
     succeeded, failed = [], []
     for invoice in invoices:
         try:
+            _archive_pdf_before_overwrite(invoice)
             invoice.generate_latest_pdf()
         except Exception:
             logger.exception("Failed to regenerate PDF for invoice %s", invoice.code)

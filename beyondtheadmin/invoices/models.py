@@ -102,6 +102,27 @@ class Invoice(UUIDModel, StatusModel):
         )
 
     @property
+    def client_needs_bank_details(self):
+        """A foreign client's bank generally can't process a Swiss QR-bill payment
+        slip, so they need the IBAN/BIC in plain text regardless of the company's
+        show_bank_details preference (which only lets domestic CH/LI clients, who
+        can just scan the QR code, hide that section)."""
+        return bool(self.client.country) and self.client.country.code not in ("CH", "LI")
+
+    @property
+    def should_display_bank_details(self):
+        """Whether the invoice body should show the "Bank details" section.
+
+        Combines the company's show_bank_details preference with
+        client_needs_bank_details as a single flag: Django template {% if %}
+        tags don't support parenthesized boolean grouping, so this can't be
+        expressed directly in the template.
+        """
+        if not self.company.iban:
+            return False
+        return self.company.show_bank_details or self.client_needs_bank_details
+
+    @property
     def displayed_datetime(self):
         if self.due_date:
             return datetime.datetime(

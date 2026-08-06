@@ -116,7 +116,7 @@
           </table>
         </section>
 
-        <section class="row" id="bank" v-if="company.iban && company.showBankDetails">
+        <section class="row" id="bank" v-if="company.iban && (company.showBankDetails || clientNeedsBankDetails)">
           <div class="col-6">{{ $t("Bank details") }}</div>
           <div class="col-6">
             {{ company.nameForBank || company.name }}, {{ company.zipCode }} {{ company.city }}<br>
@@ -158,6 +158,12 @@ export default {
   computed: {
     displayCountry() {
       return this.company.country !== "CH";
+    },
+    // A foreign client's bank generally can't process a Swiss QR-bill payment
+    // slip, so they need the IBAN/BIC in plain text regardless of showBankDetails
+    // (mirrors Invoice.client_needs_bank_details in beyondtheadmin/invoices/models.py).
+    clientNeedsBankDetails() {
+      return this.client.country !== "CH" && this.client.country !== "LI";
     },
     vat_rate() {
       if (!this.company.vatEnabled) {
