@@ -196,6 +196,8 @@
         return s.join(dec);
       }
 
+      let earningsChart = null;
+
       let updateEarnings = function (year) {
         let ctx = document.getElementById('earnings').getContext('2d');
         $.ajax({
@@ -205,7 +207,10 @@
           type: 'get',
           success: function (response) {
             $('#yearly_total').text('CHF ' + number_format(response.total))
-            let chart = new Chart(ctx, {
+            if (earningsChart) {
+              earningsChart.destroy();
+            }
+            earningsChart = new Chart(ctx, {
               type: 'line',
               data: {
                 labels: response.monthly_sums.labels,
@@ -324,7 +329,8 @@
 
       let updateOpenInvoices = function () {
         $('.open-invoices').each(function () {
-          let url = $(this).data('url');
+          let $container = $(this);
+          let url = $container.data('url');
           let $total = $('.open-total', $(this));
           let ctx = $('canvas', this)[0].getContext('2d');
           $.ajax({
@@ -332,7 +338,10 @@
             type: 'get',
             success: function (response) {
               $total.text('CHF ' + number_format(response.total))
-              let chart = new Chart(ctx, {
+              if ($container.data('chart')) {
+                $container.data('chart').destroy();
+              }
+              $container.data('chart', new Chart(ctx, {
                   type: 'horizontalBar',
                   data: {
                     datasets: [
@@ -408,7 +417,7 @@
                     },
                   }
                 }
-              )
+              ))
             }
           })
 
