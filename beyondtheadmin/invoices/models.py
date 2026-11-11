@@ -340,6 +340,10 @@ class Invoice(UUIDModel, StatusModel):
             return {"status": Invoice.STATUS.sent, "due_date__lt": now().date()}
         return {"status": Invoice.STATUS.sent, "due_date__gt": now().date()}
 
+    @staticmethod
+    def get_year_query_params(values):
+        return {"displayed_date__year__in": [int(value) for value in values]}
+
 
 class InvoicePDF(UUIDModel, StatusModel):
     STATUS = Choices(("generating", _("Generating")), ("ready", _("Ready")), ("error", _("Error")))

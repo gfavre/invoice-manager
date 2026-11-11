@@ -104,7 +104,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
         return obj.get_absolute_url()
 
     def get_year(self, obj):
-        return obj.displayed_date.year
+        return obj.displayed_date.year if obj.displayed_date else None
 
 
 # noinspection PyMethodMayBeStatic
@@ -217,7 +217,7 @@ class InvoiceListSerializer(serializers.ModelSerializer):
         return obj.get_api_url()
 
     def get_year(self, obj):
-        return obj.displayed_date.year
+        return obj.displayed_date.year if obj.displayed_date else None
 
 
 class InvoicePDFSerializer(serializers.ModelSerializer):

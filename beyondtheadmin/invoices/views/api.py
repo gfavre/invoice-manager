@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.db.models import Count, Q
+from django.db.models.functions import ExtractYear
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils.text import gettext_lazy as _
@@ -76,6 +77,13 @@ class CompanyInvoiceListView(generics.ListAPIView):
         overdue_invoices_qs = invoices.filter(
             due_date__lt=current_date, status=Invoice.STATUS.sent
         )
+        invoice_years = (
+            invoices.exclude(displayed_date__isnull=True)
+            .annotate(year=ExtractYear("displayed_date"))
+            .values("year")
+            .annotate(total=Count("id"))
+            .order_by("-year")
+        )
 
         return "searchPanes", {
             "options": {
@@ -110,6 +118,15 @@ class CompanyInvoiceListView(generics.ListAPIView):
                         "count": overdue_invoices_qs.count(),
                         "total": overdue_invoices_qs.count(),
                     },
+                ],
+                "year": [
+                    {
+                        "label": invoice_year.get("year"),
+                        "value": invoice_year.get("year"),
+                        "count": invoice_year.get("total"),
+                        "total": invoice_year.get("total"),
+                    }
+                    for invoice_year in invoice_years
                 ],
             }
         }
