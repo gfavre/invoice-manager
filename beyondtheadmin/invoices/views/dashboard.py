@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponseRedirect
 from django.template.loader import render_to_string
@@ -119,11 +120,20 @@ class InvoiceSendMailView(LoginRequiredMixin, HasCompanyMixin, UserInvoiceMixin,
     model = Invoice
     form_class = EmailForm
     template_name = "invoices/send.html"
+    is_reminder = False
 
     def form_valid(self, form):
         invoice: Invoice = self.get_object()
-        send_invoice_email.delay(
-            invoice.pk, form.cleaned_data["subject"], form.cleaned_data["message"] + "\n\n"
+        # marked as sent right away so lists and charts are up to date; the task records
+        # when the email actually went out, and puts the invoice back to draft if it fails
+        if invoice.is_draft and not self.is_reminder:
+            invoice.set_sent()
+        subject = form.cleaned_data["subject"]
+        message = form.cleaned_data["message"] + "\n\n"
+        transaction.on_commit(
+            lambda: send_invoice_email.delay(
+                invoice.pk, subject, message, reminder=self.is_reminder
+            )
         )
         messages.success(self.request, self.get_success_message())
         return HttpResponseRedirect(self.get_success_url())
@@ -163,6 +173,7 @@ class InvoiceSendMailView(LoginRequiredMixin, HasCompanyMixin, UserInvoiceMixin,
 
 class InvoiceSendReminderEmailView(InvoiceSendMailView):
     template_name = "invoices/send-reminder.html"
+    is_reminder = True
 
     def get_initial(self):
         invoice: Invoice = self.get_object()

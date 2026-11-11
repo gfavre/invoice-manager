@@ -22,6 +22,7 @@ class InvoiceAdmin(admin.ModelAdmin):
     date_hierarchy = "displayed_date"
     fields = (
         ("status", "status_changed"),
+        ("sent_date", "email_sent_date", "last_reminder_date"),
         ("company", "client"),
         "code",
         "displayed_date",
@@ -47,7 +48,14 @@ class InvoiceAdmin(admin.ModelAdmin):
     )
     list_filter = ("status", "company", "client")
     raw_id_fields = ("company", "client")
-    readonly_fields = ["status_changed", "total", "version"]
+    readonly_fields = [
+        "status_changed",
+        "total",
+        "version",
+        "sent_date",
+        "email_sent_date",
+        "last_reminder_date",
+    ]
     search_fields = (
         "code",
         "company__name",

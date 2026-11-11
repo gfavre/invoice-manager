@@ -33,9 +33,24 @@ def generate_pdf(self, invoice_id, version, content):
         return
 
 
-@celery_app.task(bind=True, max_retries=17, soft_time_limit=30)
-def send_invoice_email(self, invoice_id, subject, message):
-    """Send an invoice email."""
+class SendInvoiceEmailTask(celery_app.Task):
+    def on_failure(self, exc, task_id, args, kwargs, einfo):
+        """Called once all retries are exhausted."""
+        call_kwargs = dict(zip(("invoice_id", "subject", "message", "reminder"), args), **kwargs)
+        if call_kwargs.get("reminder"):
+            return
+        invoice = Invoice.objects.filter(
+            id=call_kwargs["invoice_id"], status=Invoice.STATUS.sent, email_sent_date__isnull=True
+        ).first()
+        if invoice:
+            logger.error(f"Invoice {invoice.pk} could not be sent, back to draft: {exc}")
+            invoice.set_sending_failed()
+
+
+@celery_app.task(bind=True, base=SendInvoiceEmailTask, max_retries=17, soft_time_limit=30)
+def send_invoice_email(self, invoice_id, subject, message, reminder=False):
+    """Send an invoice email (or a reminder). The invoice is already marked as sent,
+    this records when the email actually went out."""
     try:
         invoice = Invoice.objects.get(id=invoice_id)
     except Invoice.DoesNotExist:
@@ -65,9 +80,15 @@ def send_invoice_email(self, invoice_id, subject, message):
     email.attach_file(invoice.latest_pdf.path, "application/pdf")
     try:
         email.send()
-        invoice.set_sent()
     except AnymailError as exc:
         self.retry(countdown=2**self.request.retries, exc=exc)
+    if reminder:
+        invoice.set_reminder_sent()
+        return
+    if invoice.is_draft:
+        # queued before invoices were marked as sent by the view
+        invoice.set_sent()
+    invoice.set_email_sent()
 
 
 @celery_app.task(bind=True, max_retries=3, soft_time_limit=120)

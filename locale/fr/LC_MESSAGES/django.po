@@ -750,6 +750,14 @@ msgstr "QR Facture"
 msgid "Sent date"
 msgstr "Date d’envoi"
 
+#: beyondtheadmin/invoices/models.py:77
+msgid "Email sent date"
+msgstr "Date d’envoi de l’email"
+
+#: beyondtheadmin/invoices/models.py:81
+msgid "When the invoice email actually went out"
+msgstr "Moment où l’email de la facture est réellement parti"
+
 #: beyondtheadmin/invoices/models.py:76
 msgid "Last reminder date"
 msgstr "Date du dernier rappel"

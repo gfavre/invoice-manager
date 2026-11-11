@@ -750,6 +750,14 @@ msgstr "QR-Rechnung"
 msgid "Sent date"
 msgstr "Gesendetes Datum"
 
+#: beyondtheadmin/invoices/models.py:77
+msgid "Email sent date"
+msgstr "Versanddatum der E-Mail"
+
+#: beyondtheadmin/invoices/models.py:81
+msgid "When the invoice email actually went out"
+msgstr "Zeitpunkt, an dem die Rechnungs-E-Mail tatsächlich versendet wurde"
+
 #: beyondtheadmin/invoices/models.py:76
 msgid "Last reminder date"
 msgstr "Letztes Erinnerungsdatum"

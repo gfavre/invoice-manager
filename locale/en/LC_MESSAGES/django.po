@@ -730,6 +730,14 @@ msgstr ""
 msgid "Sent date"
 msgstr ""
 
+#: beyondtheadmin/invoices/models.py:77
+msgid "Email sent date"
+msgstr ""
+
+#: beyondtheadmin/invoices/models.py:81
+msgid "When the invoice email actually went out"
+msgstr ""
+
 #: beyondtheadmin/invoices/models.py:76
 msgid "Last reminder date"
 msgstr ""

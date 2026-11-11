@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.test import TestCase
@@ -8,6 +10,7 @@ from beyondtheadmin.clients.tests.factories import ClientFactory
 from beyondtheadmin.companies.tests.factories import CompanyFactory
 from beyondtheadmin.users.tests.factories import UserFactory
 
+from ..models import Invoice
 from ..views.dashboard import InvoiceCreateView, InvoiceUpdateView
 from .factories import InvoiceFactory
 
@@ -99,3 +102,43 @@ class InvoiceUpdateViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("invoice", response.context_data)
         self.assertEqual(response.context_data["invoice"], self.invoice)
+
+
+class InvoiceSendMailViewTests(TestCase):
+    def setUp(self) -> None:
+        self.user = UserFactory()
+        self.invoice = InvoiceFactory()
+        self.user.companies.add(self.invoice.company)
+        self.client.force_login(self.user)
+
+    def _post(self, url_name):
+        url = reverse(url_name, kwargs={"pk": self.invoice.pk})
+        with self.captureOnCommitCallbacks(execute=True):
+            self.response = self.client.post(url, {"subject": "Invoice", "message": "Hello"})
+        self.invoice.refresh_from_db()
+
+    @patch("beyondtheadmin.invoices.views.dashboard.send_invoice_email")
+    def test_invoice_is_marked_sent_right_away(self, send_invoice_email):
+        self._post("invoices:send")
+
+        self.assertRedirects(
+            self.response, self.invoice.company.detail_url, fetch_redirect_response=False
+        )
+        self.assertEqual(self.invoice.status, Invoice.STATUS.sent)
+        self.assertIsNotNone(self.invoice.sent_date)
+        self.assertIsNone(self.invoice.email_sent_date)
+        send_invoice_email.delay.assert_called_once_with(
+            self.invoice.pk, "Invoice", "Hello\n\n", reminder=False
+        )
+
+    @patch("beyondtheadmin.invoices.views.dashboard.send_invoice_email")
+    def test_reminder_keeps_sent_date(self, send_invoice_email):
+        self.invoice.set_sent()
+        sent_date = self.invoice.sent_date
+
+        self._post("invoices:reminder")
+
+        self.assertEqual(self.invoice.sent_date, sent_date)
+        send_invoice_email.delay.assert_called_once_with(
+            self.invoice.pk, "Invoice", "Hello\n\n", reminder=True
+        )

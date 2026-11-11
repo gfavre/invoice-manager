@@ -73,6 +73,13 @@ class Invoice(UUIDModel, StatusModel):
 
     qr_bill = models.TextField(_("QR Bill"), blank=True, null=True)
     sent_date = models.DateTimeField(_("Sent date"), blank=True, null=True)
+    email_sent_date = models.DateTimeField(
+        _("Email sent date"),
+        blank=True,
+        null=True,
+        editable=False,
+        help_text=_("When the invoice email actually went out"),
+    )
     last_reminder_date = models.DateTimeField(_("Last reminder date"), blank=True, null=True)
 
     created_by = models.ForeignKey(
@@ -332,6 +339,21 @@ class Invoice(UUIDModel, StatusModel):
     def set_sent(self):
         self.status = self.STATUS.sent
         self.sent_date = now()
+        self.save(update_fields=["status", "sent_date"])
+
+    def set_email_sent(self):
+        self.email_sent_date = now()
+        self.save(update_fields=["email_sent_date"])
+
+    def set_reminder_sent(self):
+        self.last_reminder_date = now()
+        self.save(update_fields=["last_reminder_date"])
+
+    def set_sending_failed(self):
+        """The invoice was marked as sent when its email was queued: back to draft
+        so it can be fixed and sent again."""
+        self.status = self.STATUS.draft
+        self.sent_date = None
         self.save(update_fields=["status", "sent_date"])
 
     @staticmethod
