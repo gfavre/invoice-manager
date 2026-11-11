@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+## [1.12.0] 2026-11-11
+# Changed
+- An invoice is marked as sent as soon as its email is queued, so the company page's charts and list are right away up to date; if the email finally can't be sent, the invoice goes back to draft
+- New "Email sent date" on invoices, recorded when the email actually went out (visible in the Django admin)
+
+# Fixed
+- Invoice list on a company's detail page crashed when typing in the search box; the "Year" filter now works
+- Invoice list on a company's detail page keeps its search, filters and page when coming back from an invoice
+- Clicking a selected filter value in the invoice list now deselects it (several values can be combined without ctrl/cmd)
+- Sending a reminder no longer overwrites the invoice's sent date, and now records the last reminder date
+- Earnings chart no longer stacks several charts on top of each other when browsing years
+
 ## [1.11.1] 2026-08-06
 # Added
 - Regenerating an already-sent invoice's PDF now archives a copy of the previous file first, instead of silently overwriting it
