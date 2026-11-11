@@ -602,9 +602,18 @@
         order: [[3, "desc"]],
         responsive: true,
         searchPanes: {
-          collapse: false
+          collapse: false,
+          // a click toggles a filter value on or off, no need for ctrl/cmd
+          dtOpts: {
+            select: {
+              style: 'multi'
+            }
+          }
         },
         serverSide: true,
+        // keep search, filters, page and order when coming back from an invoice
+        stateSave: true,
+        stateDuration: -1,
 
       });
 
