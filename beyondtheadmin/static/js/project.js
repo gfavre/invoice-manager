@@ -2,37 +2,39 @@
 (function ($) {
   "use strict"; // Start of use strict
 
-  // Toggle the side navigation
-  $("#sidebarToggle, #sidebarToggleTop").on('click', function(e) {
-    $("body").toggleClass("sidebar-toggled");
-    $(".sidebar").toggleClass("toggled");
-    if ($(".sidebar").hasClass("toggled")) {
-      $('.sidebar .collapse').collapse('hide');
-    };
-  });
+  // Navigation drawer of phones and tablets
+  var $body = $("body");
+  var $nav = $("#app-nav");
+  var $openButton = $("[data-app-nav-open]");
 
-  // Close any open menu accordions when window is resized below 768px
-  $(window).resize(function() {
-    if ($(window).width() < 768) {
-      $('.sidebar .collapse').collapse('hide');
-    };
-
-    // Toggle the side navigation when window is resized below 480px
-    if ($(window).width() < 480 && !$(".sidebar").hasClass("toggled")) {
-      $("body").addClass("sidebar-toggled");
-      $(".sidebar").addClass("toggled");
-      $('.sidebar .collapse').collapse('hide');
-    };
-  });
-
-  // Prevent the content wrapper from scrolling when the fixed side navigation hovered over
-  $('body.fixed-nav .sidebar').on('mousewheel DOMMouseScroll wheel', function(e) {
-    if ($(window).width() > 768) {
-      var e0 = e.originalEvent,
-        delta = e0.wheelDelta || -e0.detail;
-      this.scrollTop += (delta < 0 ? 1 : -1) * 30;
-      e.preventDefault();
+  function setNavOpen(open) {
+    $body.toggleClass("app-nav-open", open);
+    $(".app-nav-backdrop").prop("hidden", !open);
+    $openButton.attr("aria-expanded", open ? "true" : "false");
+    if (open) {
+      $nav.find("a, button").filter(":visible").first().trigger("focus");
+    } else {
+      $openButton.trigger("focus");
     }
+  }
+
+  $openButton.on("click", function () {
+    setNavOpen(true);
+  });
+  $("[data-app-nav-close]").on("click", function () {
+    setNavOpen(false);
+  });
+  $(document).on("keydown", function (e) {
+    if (e.key === "Escape" && $body.hasClass("app-nav-open")) {
+      setNavOpen(false);
+    }
+  });
+
+  // the user menu closes when clicking elsewhere
+  $(document).on("click", function (e) {
+    $(".app-nav-user[open]").filter(function () {
+      return !this.contains(e.target);
+    }).prop("open", false);
   });
 
   // Scroll to top button appear

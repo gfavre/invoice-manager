@@ -13,8 +13,10 @@ $pink: #f2dede;
 $dark-pink: #eed3d7;
 $red: #b94a48;
 
+@import "app-nav";
 @import "badges";
 @import "buttons";
+@import "client-list";
 @import "datatables";
 @import "invoice-list";
 @import "page-header";
@@ -97,15 +99,6 @@ fieldset {
 
 .topbar.navbar-light .navbar-nav .nav-item .nav-link {
   color: #3a3b45;
-}
-.sidebar #sidebarToggle::after {
-  content: "\f22d";
-  font-family: bootstrap-icons !important;
-
-}
-.sidebar.toggled #sidebarToggle::after {
-   content: "\f231";
-  font-family: bootstrap-icons !important;
 }
 .btn-primary-soft {
   background-color: #dae7fb;

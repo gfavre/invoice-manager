@@ -1,0 +1,386 @@
+// Main navigation: a light, always expanded column on desktop, a drawer on smaller screens.
+// Same palette as the invoice and client workspaces.
+$nav-width: 248px;
+$nav-bg: #f4f6fa;
+$nav-line: #e3e8f0;
+$nav-ink: #18263d;
+$nav-text: #3c4a60;
+$nav-muted: #68758a;
+$nav-accent: #4e73df;
+$nav-accent-soft: #e4ebfc;
+$nav-breakpoint: 992px;
+
+.app-nav {
+  display: flex;
+  flex-direction: column;
+  width: $nav-width;
+  flex: none;
+  padding: 1.1rem 0.85rem 0.85rem;
+  background: $nav-bg;
+  border-right: 1px solid $nav-line;
+  color: $nav-text;
+  font-size: 0.9rem;
+  overflow-y: auto;
+  z-index: 1040;
+
+  a,
+  button,
+  summary {
+    &:focus-visible {
+      outline: 2px solid $nav-accent;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.app-nav-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.4rem 1.1rem;
+}
+
+.app-nav-brand {
+  color: $nav-ink;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02rem;
+  white-space: nowrap;
+
+  &:hover {
+    color: $nav-ink;
+    text-decoration: none;
+  }
+}
+
+.app-nav-close {
+  display: none;
+  padding: 0.35rem 0.5rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0.4rem;
+  color: $nav-muted;
+}
+
+.app-nav-create {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  margin: 0 0.15rem 1.1rem;
+  border-radius: 0.55rem;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(48, 86, 178, 0.18);
+}
+
+.app-nav-list {
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+
+  li + li {
+    margin-top: 0.1rem;
+  }
+}
+
+.app-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.5rem;
+  color: $nav-text;
+  font-weight: 600;
+
+  > .bi {
+    width: 1.1rem;
+    color: $nav-muted;
+    font-size: 1.05rem;
+    text-align: center;
+  }
+  > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &:hover {
+    background: #e9edf4;
+    color: $nav-ink;
+    text-decoration: none;
+  }
+  &.active {
+    background: $nav-accent-soft;
+    color: darken($nav-accent, 12%);
+
+    > .bi {
+      color: $nav-accent;
+    }
+  }
+}
+
+.app-nav-quiet {
+  color: $nav-muted;
+  font-weight: 500;
+}
+
+// "+" next to an entry: quick creation without a second menu entry
+.app-nav-item-with-action {
+  position: relative;
+
+  .app-nav-link {
+    padding-right: 2.6rem;
+  }
+}
+
+.app-nav-action {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.4rem;
+  color: $nav-muted;
+  transform: translateY(-50%);
+
+  &:hover {
+    background: #fff;
+    color: $nav-accent;
+    box-shadow: 0 1px 3px rgba(30, 46, 75, 0.12);
+  }
+}
+
+.app-nav-heading {
+  margin: 0.9rem 0.65rem 0.4rem;
+  color: $nav-muted;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.app-nav-monogram,
+.app-nav-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 0.4rem;
+  background: #fff;
+  border: 1px solid $nav-line;
+  color: $nav-ink;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.app-nav-company.active .app-nav-monogram {
+  background: $nav-accent;
+  border-color: $nav-accent;
+  color: #fff;
+}
+
+.app-nav-footer {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid $nav-line;
+}
+
+.app-nav-user {
+  position: relative;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 0.5rem;
+    color: $nav-ink;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:hover {
+      background: #e9edf4;
+    }
+    .bi {
+      margin-left: auto;
+      color: $nav-muted;
+    }
+  }
+  .app-nav-avatar {
+    border-radius: 50%;
+    background: $nav-ink;
+    border-color: $nav-ink;
+    color: #fff;
+  }
+}
+
+.app-nav-user-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// opens upwards, above the user
+.app-nav-user-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.35rem);
+  left: 0;
+  padding: 0.35rem;
+  background: #fff;
+  border: 1px solid $nav-line;
+  border-radius: 0.6rem;
+  box-shadow: 0 10px 30px rgba(30, 46, 75, 0.14);
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.4rem;
+    color: $nav-text;
+
+    &:hover {
+      background: $nav-bg;
+      text-decoration: none;
+    }
+  }
+}
+
+// language switch: a small segmented control
+.app-nav-lang {
+  display: flex;
+  gap: 0.2rem;
+  margin: 0.6rem 0.55rem 0;
+  padding: 0;
+  list-style: none;
+
+  .nav-link {
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.35rem;
+    color: $nav-muted;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+
+    &:hover {
+      background: #e9edf4;
+      color: $nav-ink;
+      text-decoration: none;
+    }
+  }
+  .hreflang_current_language .nav-link {
+    background: #fff;
+    border: 1px solid $nav-line;
+    color: $nav-ink;
+  }
+}
+
+// bar of phones and tablets, holding the drawer button
+.app-topbar {
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  height: 56px;
+  padding: 0 0.75rem;
+  background: #fff;
+  border-bottom: 1px solid $nav-line;
+
+  .app-nav-brand {
+    flex: 1;
+  }
+}
+
+.app-topbar-toggle,
+.app-topbar-create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  font-size: 1.35rem;
+}
+
+.app-topbar-toggle {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: $nav-ink;
+}
+
+.app-topbar-create {
+  background: $nav-accent;
+  color: #fff;
+  font-size: 1.1rem;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.app-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1035;
+  background: rgba(24, 38, 61, 0.4);
+}
+
+@media (min-width: $nav-breakpoint) {
+  .app-nav {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .app-nav-backdrop {
+    display: none !important;
+  }
+}
+
+@media (max-width: $nav-breakpoint - 0.02px) {
+  .app-topbar {
+    display: flex;
+  }
+  .app-nav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(300px, 86vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+    box-shadow: 0 0 40px rgba(24, 38, 61, 0.2);
+  }
+  .app-nav-close {
+    display: inline-flex;
+  }
+  .app-nav-open .app-nav {
+    transform: none;
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-nav {
+    transition: none;
+  }
+}
+
+@media print {
+  .app-nav,
+  .app-topbar {
+    display: none !important;
+  }
+}

@@ -8,8 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Email texts: each company gets a formal (default) and an informal text for invoice and reminder emails, in every language; texts can be renamed, edited, duplicated or created from the company page, assigned to each client, and switched on the send page
+- Form of address (Mr / Ms) on clients, used by the formal email texts ("Dear Mr Martin"); without it, the first and last name are used
 
 ### Changed
+- New navigation: always expanded on desktop and a drawer on phones, with a single "New invoice" action, quick client creation, every company listed, and the user menu and language switch at the bottom
+- Redesigned client list: instant search (accents ignored), sort by name, last invoice or amount to collect, amount to collect and overdue invoices per client, stacked layout on phones
 - Redesigned invoice lists with status shortcuts and counts, compact client/year filters, clearer references and amounts, contextual actions, and a mobile layout that keeps client, status and amount visible
 - Direct access to all invoices in the navigation, persistent list filters, clearer invoice actions and a return link from the preview
 - Accessible client/company suggestions with literal search, keyboard navigation and explicit empty results; more compact invoice lines on small screens

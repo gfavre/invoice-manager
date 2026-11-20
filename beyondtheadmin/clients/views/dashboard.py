@@ -1,9 +1,14 @@
 import uuid
 
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count, Max, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
+from django.utils.timezone import now
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import DeleteView, ListView, TemplateView
+
+from model_utils import Choices
 
 from beyondtheadmin.companies.models import Company
 from beyondtheadmin.dashboard.permissions import HasCompanyMixin
@@ -73,7 +78,29 @@ class ClientListView(LoginRequiredMixin, HasCompanyMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["has_multiple_companies"] = self.request.user.companies.count() > 1
+        context["sort_options"] = self.SORT_OPTIONS
         return context
 
+    # client-side sort keys of the list (data-sort-* attributes of the rows)
+    SORT_OPTIONS = Choices(
+        ("name", _("Name")),
+        ("last_invoice", _("Last invoice")),
+        ("open_total", _("Amount to collect")),
+    )
+
     def get_queryset(self):
-        return Client.objects.filter(company__users=self.request.user)
+        sent = Q(invoices__status=Invoice.STATUS.sent)
+        return (
+            Client.objects.filter(company__users=self.request.user)
+            .select_related("company")
+            .annotate(
+                last_invoice=Max(
+                    "invoices__displayed_date",
+                    filter=~Q(invoices__status=Invoice.STATUS.canceled),
+                ),
+                open_total=Sum("invoices__total", filter=sent),
+                overdue_count=Count(
+                    "invoices", filter=sent & Q(invoices__due_date__lt=now().date())
+                ),
+            )
+        )

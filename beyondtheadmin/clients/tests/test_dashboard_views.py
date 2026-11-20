@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.test import TestCase
@@ -5,6 +7,7 @@ from django.test.client import RequestFactory
 from django.urls import reverse
 
 from beyondtheadmin.companies.tests.factories import CompanyFactory
+from beyondtheadmin.invoices.models import Invoice
 from beyondtheadmin.invoices.tests.factories import InvoiceFactory
 from beyondtheadmin.users.tests.factories import UserFactory
 
@@ -65,3 +68,117 @@ class ClientAppViewTests(TestCase):
     def test_update(self):
         response = self.view(self.request)
         self.assertEqual(response.status_code, 200)
+
+
+class ClientListViewTests(TestCase):
+    def setUp(self) -> None:
+        self.user = UserFactory()
+        self.company = CompanyFactory()
+        self.user.companies.add(self.company)
+        self.client.force_login(self.user)
+        self.url = reverse("clients:list")
+
+    def _client_list(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        return response, {client.pk: client for client in response.context["client_list"]}
+
+    def test_lists_only_the_users_clients(self):
+        own = ClientFactory(company=self.company)
+        ClientFactory()
+
+        _response, clients = self._client_list()
+
+        self.assertEqual(list(clients), [own.pk])
+
+    def test_open_amount_last_invoice_and_overdue_count(self):
+        client = ClientFactory(company=self.company)
+        today = date.today()
+        overdue = InvoiceFactory(
+            company=self.company,
+            client=client,
+            status=Invoice.STATUS.sent,
+            due_date=today - timedelta(days=3),
+            displayed_date=today - timedelta(days=40),
+        )
+        on_time = InvoiceFactory(
+            company=self.company,
+            client=client,
+            status=Invoice.STATUS.sent,
+            due_date=today + timedelta(days=10),
+            displayed_date=today - timedelta(days=5),
+        )
+        InvoiceFactory(
+            company=self.company,
+            client=client,
+            status=Invoice.STATUS.paid,
+            displayed_date=today - timedelta(days=60),
+        )
+        # a canceled invoice is not the last invoice
+        InvoiceFactory(
+            company=self.company,
+            client=client,
+            status=Invoice.STATUS.canceled,
+            displayed_date=today,
+        )
+        overdue.refresh_from_db()
+        on_time.refresh_from_db()
+
+        _response, clients = self._client_list()
+
+        listed = clients[client.pk]
+        self.assertEqual(listed.open_total, overdue.total + on_time.total)
+        self.assertEqual(listed.overdue_count, 1)
+        self.assertEqual(listed.last_invoice, today - timedelta(days=5))
+
+    def test_client_without_invoice(self):
+        client = ClientFactory(company=self.company)
+
+        response, clients = self._client_list()
+
+        self.assertIsNone(clients[client.pk].open_total)
+        self.assertContains(response, "client-row")
+
+    def test_empty_list_invites_to_add_a_client(self):
+        response, _clients = self._client_list()
+        self.assertContains(response, 'class="client-empty"')
+        self.assertNotContains(response, 'id="client-list"')
+
+    def test_company_column_only_with_several_companies(self):
+        ClientFactory(company=self.company)
+        response, _clients = self._client_list()
+        self.assertNotContains(response, "client-company")
+
+        self.user.companies.add(CompanyFactory())
+        response, _clients = self._client_list()
+        self.assertContains(response, "client-company")
+
+
+class NavigationTests(TestCase):
+    def setUp(self) -> None:
+        self.user = UserFactory()
+        self.company = CompanyFactory()
+        self.user.companies.add(self.company)
+        self.client.force_login(self.user)
+
+    def test_current_section_is_marked(self):
+        response = self.client.get(reverse("clients:list"))
+        self.assertContains(
+            response,
+            f'<a class="app-nav-link active" href="{reverse("clients:list")}" aria-current="page">',
+            html=False,
+        )
+
+    def test_companies_are_listed_and_the_current_one_is_marked(self):
+        response = self.client.get(self.company.detail_url)
+        self.assertContains(
+            response,
+            f'<a class="app-nav-link app-nav-company active" href="{self.company.get_absolute_url()}" '
+            'aria-current="page">',
+        )
+
+    def test_anonymous_pages_render(self):
+        self.client.logout()
+        response = self.client.get(reverse("account_login"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "app-nav-company")

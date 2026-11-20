@@ -24,6 +24,15 @@ def money_html(value):
         return value
 
 
+@register.filter
+def swiss_amount(value):
+    """An amount without currency, Swiss style: 6’568.15"""
+    try:
+        return f"{float(value):,.2f}".replace(",", "’")
+    except (TypeError, ValueError):
+        return value
+
+
 @register.filter(is_safe=True)
 def money(value):
     try:

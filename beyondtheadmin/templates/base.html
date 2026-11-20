@@ -3,154 +3,107 @@
 
 {% block main_content %}
 <a class="sr-only sr-only-focusable" href="#main-content">{% trans "Skip to content" %}</a>
-<div id="wrapper">
-  <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion toggled" id="accordionSidebar">
-
-    <!-- Nav Item - Dashboard -->
-    <li class="nav-item{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}">
-      <a class="nav-link" href="{% url 'dashboard' %}">
-        <i class="bi bi-speedometer"></i>
-        <span>{% trans "Dashboard" %}</span></a>
-    </li>
-
+<div id="wrapper" class="app-shell">
+  {% with url_name=request.resolver_match.url_name namespace=request.resolver_match.namespace %}
+  <nav class="app-nav" id="app-nav" aria-label="{% trans 'Main navigation' %}">
+    <div class="app-nav-header">
+      <a class="app-nav-brand" href="{% url 'dashboard' %}">Beyond the admin</a>
+      <button type="button" class="app-nav-close" data-app-nav-close aria-label="{% trans 'Close navigation' %}">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
 
     {% if user.has_company %}
-    <!-- Divider -->
-    <hr class="sidebar-divider">
-    <!-- Heading -->
-    <div class="sidebar-heading">
-      {% trans "Invoices" %}
-    </div>
-
-    <li class="nav-item{% if request.resolver_match.namespace == 'invoices' %} active{% endif %}">
-      <a class="nav-link" href="{% url 'invoices:list' %}"{% if request.resolver_match.namespace == 'invoices' %} aria-current="page"{% endif %}>
-        <i class="bi bi-files" aria-hidden="true"></i>
-        <span>{% trans "All invoices" %}</span>
+      <a class="btn btn-primary app-nav-create" href="{% url 'invoices:create' %}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "New invoice" %}
       </a>
-    </li>
-    <!-- Nav Item - Pages Collapse Menu -->
-    <li class="nav-item">
-      <a class="nav-link" href="{% url 'invoices:create' %}" >
-        <i class="bi bi-file-earmark-plus"></i>
-        <span>{% trans "Add invoice" %}</span>
-      </a>
-    </li>
-
-      <!-- Divider -->
-    <hr class="sidebar-divider">
-      <div class="sidebar-heading">
-      {% trans "Clients" %}
-    </div>
-
-    <li class="nav-item{% if request.resolver_match.namespace == 'clients' %} active{% endif %}">
-      <a class="nav-link" href="{% url 'clients:list' %}" >
-        <i class="bi bi-people"></i>
-        <span>{% trans "All clients" %}</span>
-      </a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link" href="{% url 'clients:create' %}" >
-        <i class="bi bi-person-plus"></i>
-        <span>{% trans "Add Client" %}</span>
-      </a>
-    </li>
     {% endif %}
-     <!-- Divider -->
-    <hr class="sidebar-divider">
 
-    {% if companies.count > 1 %}
-      <div class="sidebar-heading">
-      {% trans "Companies" %}
-    </div>
-     <!-- Heading -->
-
-      {% for company in companies %}
-        <li class="nav-item">
-        <a class="nav-link" href="{{ company.get_absolute_url }}" >
-          <i class="bi bi-building"></i>
-          <span>{{ company }}</span>
+    <ul class="app-nav-list">
+      <li>
+        <a class="app-nav-link{% if url_name == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"{% if url_name == 'dashboard' %} aria-current="page"{% endif %}>
+          <i class="bi bi-house" aria-hidden="true"></i><span>{% trans "Dashboard" %}</span>
         </a>
       </li>
+      {% if user.has_company %}
+        <li>
+          <a class="app-nav-link{% if namespace == 'invoices' %} active{% endif %}" href="{% url 'invoices:list' %}"{% if namespace == 'invoices' %} aria-current="page"{% endif %}>
+            <i class="bi bi-files" aria-hidden="true"></i><span>{% trans "Invoices" %}</span>
+          </a>
+        </li>
+        <li class="app-nav-item-with-action">
+          <a class="app-nav-link{% if namespace == 'clients' %} active{% endif %}" href="{% url 'clients:list' %}"{% if namespace == 'clients' %} aria-current="page"{% endif %}>
+            <i class="bi bi-people" aria-hidden="true"></i><span>{% trans "Clients" %}</span>
+          </a>
+          <a class="app-nav-action" href="{% url 'clients:create' %}" title="{% trans 'New client' %}" aria-label="{% trans 'New client' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+
+    {% if request.user.is_authenticated %}
+    <h2 class="app-nav-heading">{% trans "Companies" %}</h2>
+    <ul class="app-nav-list">
+      {% for company in companies %}
+        <li>
+          {% if namespace == 'companies' and request.resolver_match.kwargs.pk == company.pk %}
+            <a class="app-nav-link app-nav-company active" href="{{ company.get_absolute_url }}" aria-current="page">
+          {% else %}
+            <a class="app-nav-link app-nav-company" href="{{ company.get_absolute_url }}">
+          {% endif %}
+            <span class="app-nav-monogram" aria-hidden="true">{{ company.name|first|upper }}</span><span>{{ company }}</span>
+          </a>
+        </li>
       {% endfor %}
+      <li>
+        <a class="app-nav-link app-nav-quiet{% if namespace == 'companies' and url_name == 'create' %} active{% endif %}" href="{% url 'companies:create' %}">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i><span>{% trans "Add company" %}</span>
+        </a>
+      </li>
+    </ul>
     {% endif %}
 
-    <li class="nav-item">
-      <a class="nav-link" href="{% url 'companies:create' %}" >
-        <i class="bi bi-building-add"></i>
-
-        <span>{% trans "Add company" %}</span>
-      </a>
-    </li>
-
-
-    <!-- Divider -->
-    <hr class="sidebar-divider">
-
-
-
-    <!-- Sidebar Toggler (Sidebar) -->
-    <div class="text-center d-none d-md-inline">
-      <button class="rounded-circle border-0" id="sidebarToggle" aria-label="{% trans 'Toggle navigation' %}"></button>
+    <div class="app-nav-footer">
+      {% if request.user.is_authenticated %}
+        <details class="app-nav-user">
+          <summary>
+            <span class="app-nav-avatar" aria-hidden="true">{{ request.user.name|default:request.user.username|first|upper }}</span>
+            <span class="app-nav-user-name">{{ request.user.name|default:request.user.username }}</span>
+            <i class="bi bi-chevron-expand" aria-hidden="true"></i>
+          </summary>
+          <div class="app-nav-user-menu">
+            <a href="{% url 'users:detail' username=request.user.username %}"><i class="bi bi-person" aria-hidden="true"></i> {% trans "My profile" %}</a>
+            {% if request.user.is_staff %}
+              <a href="{% url 'admin:index' %}"><i class="bi bi-window-dash" aria-hidden="true"></i> {% trans "Administration" %}</a>
+            {% endif %}
+            <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> {% trans "Sign Out" %}</a>
+          </div>
+        </details>
+      {% endif %}
+      <ul class="app-nav-lang" aria-label="{% trans 'Language' %}">{% lang_list %}</ul>
     </div>
-
-
-
-  </ul>
+  </nav>
+  {% endwith %}
+  <div class="app-nav-backdrop" data-app-nav-close hidden></div>
 
   <div id="content-wrapper" class="d-flex flex-column">
 
     <!-- Main Content -->
     <div id="content">
 
-      <!-- Topbar -->
-      <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-
-        <!-- Sidebar Toggle (Topbar) -->
-        <button aria-label="{% trans 'Toggle navigation' %}" id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
-          <i class="bi bi-three-dots"></i>
+      <!-- phones and tablets: the navigation opens as a drawer -->
+      <header class="app-topbar">
+        <button type="button" class="app-topbar-toggle" data-app-nav-open aria-controls="app-nav" aria-expanded="false" aria-label="{% trans 'Open navigation' %}">
+          <i class="bi bi-list" aria-hidden="true"></i>
         </button>
-
-
-        <!-- Topbar Navbar -->
-        <span class="brand">Beyond the admin</span>
-        <ul class="navbar-nav ml-auto">
-          <li class="nav-item "><ul class="navbar-nav lang-chooser d-none d-lg-flex">{% lang_list %}</ul></li>
-          <div class="topbar-divider d-none d-sm-block"></div>
-          {% if request.user.is_authenticated %}
-          <!-- Nav Item - User Information -->
-          <li class="nav-item dropdown no-arrow">
-            <a class="nav-link dropdown-toggle" href="#" id="userDropdown"
-               aria-label="{% trans 'My profile' %}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-              <span class="mr-2 d-none d-lg-inline text-gray-600 small">{{ request.user.name }}</span>
-              <img alt="" class="img-profile rounded-circle" src="{% static 'images/undraw_profile.svg' %}">
-            </a>
-            <!-- Dropdown - User Information -->
-            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
-              <a class="dropdown-item" href="{% url 'users:detail' username=request.user.username %}">
-                <i class="bi bi-person-fill mr-2 text-gray-400"></i>
-                {% trans "My profile" %}
-              </a>
-              {% if request.user.is_staff %}
-                             <div class="dropdown-divider"></div>
-
-                <a class="dropdown-item" href="{% url 'admin:index' %}">
-                <i class="bi bi-window-dash mr-2 text-gray-400"></i>
-                {% trans "Administration" %}
-              </a>
-
-              {% endif %}
-              <div class="dropdown-divider"></div>
-              <a class="dropdown-item" href="{% url 'account_logout' %}">
-                <i class="bi bi-box-arrow-right mr-2 text-gray-400"></i>
-                {% trans "Sign Out" %}
-              </a>
-            </div>
-          </li>
-{% endif %}
-        </ul>
-
-      </nav>
-      <!-- End of Topbar -->
+        <a class="app-nav-brand" href="{% url 'dashboard' %}">Beyond the admin</a>
+        {% if user.has_company %}
+          <a class="app-topbar-create" href="{% url 'invoices:create' %}" aria-label="{% trans 'New invoice' %}" title="{% trans 'New invoice' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </a>
+        {% endif %}
+      </header>
 
       <!-- Begin Page Content -->
       <div class="container-fluid p-0 p-sm-2" id="main-content" role="main" tabindex="-1">

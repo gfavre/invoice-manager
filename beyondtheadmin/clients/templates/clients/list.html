@@ -1,106 +1,214 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n l10n clients switzerland %}
 
-{% block title %}{% trans "All clients" %}{% endblock %}
-
-{% block css %}
-  {{ block.super }}
-  <link rel="stylesheet" type="text/css"
-        href="https://cdn.datatables.net/v/bs4/jszip-2.5.0/dt-1.10.23/b-1.6.5/b-html5-1.6.5/r-2.2.7/sc-2.0.3/sb-1.0.1/sp-1.2.2/sl-1.3.1/datatables.min.css"/>
-{% endblock %}
-{% block javascript %}
-  {{ block.super }}
-  <script type="text/javascript"
-          src="https://cdn.datatables.net/v/bs4/jszip-2.5.0/dt-1.10.23/b-1.6.5/b-html5-1.6.5/r-2.2.7/sc-2.0.3/sb-1.0.1/sp-1.2.2/sl-1.3.1/datatables.min.js"></script>
-  <script>
-    $(function () {
-      let table = $("#clients").DataTable({
-        {% if LANGUAGE_CODE == 'fr' %}
-          "language": {
-            "url": "//cdn.datatables.net/plug-ins/1.10.22/i18n/French.json"
-          },
-        {% elif LANGUAGE_CODE == 'de' %}
-          "language": {
-            "url": "//cdn.datatables.net/plug-ins/1.10.22/i18n/German.json"
-          },
-        {% endif %}
-
-        "columnDefs": [
-          {
-            "orderable": false,
-            "searchable": false,
-            "targets": [-1]
-          },
-        ],
-        "lengthMenu": [10, 25, 50, 100]
-      });
-    });
-  </script>
-{% endblock %}
+{% block title %}{% trans "Clients" %}{% endblock %}
 
 {% block content %}
-  <header class="page-header page-header-dark bg-gradient-primary">
-    <div class="container">
-      <div class="page-header-content pt-4">
-        <div class="row align-items-center justify-content-between">
-          <div class="col-auto mt-4">
-            <h1 class="page-header-title">
-              {% trans "Clients" %}
-            </h1>
-            <div class="page-header-subtitle">
-            </div>
+  <div class="client-workspace">
+    <header class="client-workspace-heading">
+      <div>
+        <h1>{% trans "Clients" %}</h1>
+        <p class="client-count" data-total="{{ client_list|length }}">
+          {% blocktrans count counter=client_list|length %}{{ counter }} client{% plural %}{{ counter }} clients{% endblocktrans %}
+        </p>
+      </div>
+      <a class="btn btn-primary client-create" href="{% url 'clients:create' %}">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> {% trans "New client" %}
+      </a>
+    </header>
+
+    {% if client_list %}
+      <section class="client-list-panel" id="client-list" aria-label="{% trans 'Clients' %}">
+        <div class="client-toolbar">
+          <div class="client-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label class="sr-only" for="client-search">{% trans "Search clients" %}</label>
+            <input type="search" id="client-search" class="form-control" autocomplete="off"
+                   placeholder="{% trans 'Search by name, contact, email or city' %}">
+          </div>
+          <div class="client-sort">
+            <label for="client-sort">{% trans "Sort by" %}</label>
+            <select id="client-sort" class="custom-select">
+              {% for value, label in sort_options %}
+                <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
           </div>
         </div>
-      </div>
-    </div>
-  </header>
-  <section class="container headed-content">
-    <div class="datatable card">
-      <div class="card-body">
-        <p>
-          <a class="btn btn-success btn-large" href="{% url 'clients:create' %}">
-            <i class="bi bi-person-plus-fill"></i>&nbsp; {% trans "New client" %}</a>
-        </p>
-        <table class="table" id="clients">
+
+        <table class="client-table">
           <thead>
           <tr>
-            <th class="client-name">{% trans "Name" %}</th>
-            <th class="client-last-invoice-date">{% trans "Last invoice" %}</th>
-            {% if has_multiple_companies %}
-              <th>{% trans "Client for" %}</th>
-            {% endif %}
-            <th data-data="actions" class="invoice-actions d-print-none">{% trans "Actions" %}</th>
+            <th scope="col">{% trans "Client" %}</th>
+            {% if has_multiple_companies %}<th scope="col">{% trans "Client of" %}</th>{% endif %}
+            <th scope="col">{% trans "Last invoice" %}</th>
+            <th scope="col" class="text-right">{% trans "To collect" %}</th>
+            <th scope="col"><span class="sr-only">{% trans "Actions" %}</span></th>
           </tr>
           </thead>
           <tbody>
           {% for client in client_list %}
-            <tr>
-              <td>{{ client | linebreaksbr }}</td>
-              <td>{{ client.last_invoice_date|default:"n/a" }}</td>
+            <tr class="client-row"
+                data-search="{{ client.name }} {{ client.contact_fullname }} {{ client.contact_email }} {{ client.city }}{% if has_multiple_companies %} {{ client.company }}{% endif %}"
+                data-sort-name="{{ client.name }}"
+                data-sort-last_invoice="{{ client.last_invoice|date:'Y-m-d' }}"
+                data-sort-open_total="{{ client.open_total|default:0|unlocalize }}">
+              <td class="client-identity"><div class="client-identity-inner">
+                <span class="client-type client-type-{{ client.client_type }}"
+                      title="{{ client.get_client_type_display }}">
+                  <i class="bi {% if client.is_company %}bi-building{% else %}bi-person{% endif %}" aria-hidden="true"></i>
+                  <span class="sr-only">{{ client.get_client_type_display }}</span>
+                </span>
+                <div class="client-identity-text">
+                  <a class="client-name" href="{{ client.get_update_url }}">{{ client.name|linebreaksbr }}</a>
+                  <div class="client-details">
+                    {% if client.is_company and client.contact_fullname %}<span>{{ client.contact_fullname }}</span>{% endif %}
+                    {% if client.city %}<span>{{ client.city }}</span>{% endif %}
+                    {% if client.contact_email %}<a href="mailto:{{ client.contact_email }}">{{ client.contact_email }}</a>{% endif %}
+                  </div>
+                </div>
+              </div></td>
               {% if has_multiple_companies %}
-                <td>
+                <td class="client-company" data-label="{% trans 'Client of' %}">
                   <a href="{{ client.company.detail_url }}">{{ client.company }}</a>
                 </td>
               {% endif %}
-              <td>
-                <ul class="list-unstyled">
-                  <li>
-                    <a href="{{ client.create_invoice_url }}" class="btn btn-sm">
-                      <i class="bi bi-file-earmark-plus"></i> {% trans "New invoice" %}
-                    </a>
-                  </li>
-                  <li><a href="{{ client.get_update_url }}" class="btn btn-sm"><i
-                    class="bi bi-pencil"></i> {% trans "Edit" %}</a></li>
-                  <li><a href="{{ client.get_delete_url }}" class="btn btn-sm"><i
-                    class="bi bi-trash"></i> {% trans "Delete" %}</a></li>
-
-                </ul>
+              <td class="client-last-invoice" data-label="{% trans 'Last invoice' %}">
+                {% if client.last_invoice %}
+                  <time datetime="{{ client.last_invoice|date:'Y-m-d' }}">{{ client.last_invoice|swiss_date:LANGUAGE_CODE }}</time>
+                  {% with since=client.last_invoice|age %}{% if since %}<small>{{ since }}</small>{% endif %}{% endwith %}
+                {% else %}
+                  <span class="client-muted">{% trans "No invoice yet" %}</span>
+                {% endif %}
+              </td>
+              <td class="client-open text-right" data-label="{% trans 'To collect' %}">
+                {% if client.open_total %}
+                  <span class="client-amount">
+                    <span class="client-currency">{{ client.currency }}</span> {{ client.open_total|swiss_amount }}
+                  </span>
+                  {% if client.overdue_count %}
+                    <small class="client-overdue">
+                      {% blocktrans count counter=client.overdue_count %}{{ counter }} overdue invoice{% plural %}{{ counter }} overdue invoices{% endblocktrans %}
+                    </small>
+                  {% endif %}
+                {% else %}
+                  <span class="client-muted">{% trans "Nothing to collect" %}</span>
+                {% endif %}
+              </td>
+              <td class="client-actions">
+                <a href="{{ client.create_invoice_url }}" class="btn btn-sm client-invoice">
+                  <i class="bi bi-file-earmark-plus" aria-hidden="true"></i>
+                  <span>{% trans "New invoice" %}</span>
+                </a>
+                <details class="client-menu">
+                  <summary aria-label="{% blocktrans with name=client.name %}More actions for {{ name }}{% endblocktrans %}">
+                    <i class="bi bi-three-dots" aria-hidden="true"></i>
+                  </summary>
+                  <div class="client-menu-items">
+                    <a href="{{ client.get_update_url }}"><i class="bi bi-pencil" aria-hidden="true"></i> {% trans "Edit" %}</a>
+                    <a href="{{ client.get_delete_url }}" class="client-menu-danger"><i class="bi bi-trash" aria-hidden="true"></i> {% trans "Delete" %}</a>
+                  </div>
+                </details>
               </td>
             </tr>
           {% endfor %}
           </tbody>
         </table>
-      </div>
-    </div>
-  </section>
+
+        <div class="client-no-result" hidden>
+          <p>{% trans "No client matches your search." %}</p>
+          <button type="button" class="btn btn-sm btn-outline-primary" data-clear-search>{% trans "Clear search" %}</button>
+        </div>
+      </section>
+    {% else %}
+      <section class="client-empty">
+        <i class="bi bi-people" aria-hidden="true"></i>
+        <h2>{% trans "No client yet" %}</h2>
+        <p>{% trans "Add a client to send them your first invoice." %}</p>
+        <a class="btn btn-primary" href="{% url 'clients:create' %}">{% trans "Add a client" %}</a>
+      </section>
+    {% endif %}
+  </div>
 {% endblock content %}
+
+{% block javascript %}
+  {{ block.super }}
+  <script>
+    $(function () {
+      const $panel = $('#client-list');
+      if (!$panel.length) return;
+      const $tbody = $panel.find('tbody');
+      const $rows = $tbody.children('.client-row');
+      const $search = $('#client-search');
+      const $sort = $('#client-sort');
+      const $count = $('.client-count');
+      const total = $count.data('total');
+      const storageKey = 'client-list';
+      const collator = new Intl.Collator(document.documentElement.lang, {sensitivity: 'base', numeric: true});
+      const countLabel = "{% trans 'Showing COUNT of TOTAL clients' %}";
+      const totalLabel = $count.text().trim();
+
+      // accent and case insensitive: "zurich" finds "Zürich"
+      const normalize = text => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      $rows.each(function () {
+        this.dataset.searchNormalized = normalize(this.dataset.search);
+      });
+
+      const comparators = {
+        name: (a, b) => collator.compare(a.dataset.sortName, b.dataset.sortName),
+        // most recent first, clients without invoice last
+        last_invoice: (a, b) => (b.dataset.sortLast_invoice || '').localeCompare(a.dataset.sortLast_invoice || ''),
+        open_total: (a, b) => parseFloat(b.dataset.sortOpen_total) - parseFloat(a.dataset.sortOpen_total),
+      };
+
+      function apply() {
+        const terms = normalize($search.val()).split(/\s+/).filter(Boolean);
+        let visible = 0;
+        const sorted = $rows.get().sort(comparators[$sort.val()] || comparators.name);
+        sorted.forEach(row => {
+          const match = terms.every(term => row.dataset.searchNormalized.includes(term));
+          row.hidden = !match;
+          if (match) visible += 1;
+          $tbody[0].appendChild(row);
+        });
+        $count.text(terms.length ? countLabel.replace('COUNT', visible).replace('TOTAL', total) : totalLabel);
+        $panel.find('.client-no-result').prop('hidden', visible > 0);
+        $panel.find('.client-table').prop('hidden', visible === 0);
+        try {
+          sessionStorage.setItem(storageKey, JSON.stringify({search: $search.val(), sort: $sort.val()}));
+        } catch (e) { /* storage unavailable: the list just won't remember */ }
+      }
+
+      // keep search and sort when coming back from a client
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(storageKey) || '{}');
+        if (saved.search) $search.val(saved.search);
+        if (saved.sort && comparators[saved.sort]) $sort.val(saved.sort);
+      } catch (e) { /* ignore */ }
+
+      $search.on('input', apply);
+      $sort.on('change', apply);
+      $panel.on('click', '[data-clear-search]', function () {
+        $search.val('');
+        apply();
+        $search.trigger('focus');
+      });
+      // a single open row menu at a time, closed by Escape or a click elsewhere
+      // (toggle doesn't bubble: listen while capturing)
+      $panel[0].addEventListener('toggle', function (event) {
+        if (event.target.open) $panel.find('.client-menu[open]').not(event.target).prop('open', false);
+      }, true);
+      $(document).on('click', function (event) {
+        $panel.find('.client-menu[open]').filter(function () {
+          return !this.contains(event.target);
+        }).prop('open', false);
+      }).on('keydown', function (event) {
+        if (event.key === 'Escape') {
+          const $open = $panel.find('.client-menu[open]');
+          $open.prop('open', false).find('summary').trigger('focus');
+        }
+      });
+      apply();
+    });
+  </script>
+{% endblock %}

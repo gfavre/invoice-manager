@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 19:25+0100\n"
+"POT-Creation-Date: 2026-11-20 20:33+0100\n"
 "PO-Revision-Date: 2026-08-06 10:20+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -34,27 +34,27 @@ msgid "Last name"
 msgstr "Name"
 
 #: beyondtheadmin/clients/forms.py:21 beyondtheadmin/companies/models.py:32
-#: beyondtheadmin/companies/models.py:309
+#: beyondtheadmin/companies/models.py:311
 msgid "Company name"
 msgstr "Firmenname"
 
-#: beyondtheadmin/clients/forms.py:23 beyondtheadmin/clients/models.py:23
-#: beyondtheadmin/companies/models.py:33 beyondtheadmin/companies/models.py:319
+#: beyondtheadmin/clients/forms.py:23 beyondtheadmin/clients/models.py:32
+#: beyondtheadmin/companies/models.py:33 beyondtheadmin/companies/models.py:321
 msgid "Address"
 msgstr "Adresse"
 
-#: beyondtheadmin/clients/forms.py:25 beyondtheadmin/clients/models.py:26
-#: beyondtheadmin/companies/models.py:36 beyondtheadmin/companies/models.py:322
+#: beyondtheadmin/clients/forms.py:25 beyondtheadmin/clients/models.py:35
+#: beyondtheadmin/companies/models.py:36 beyondtheadmin/companies/models.py:324
 msgid "Country"
 msgstr "Land"
 
-#: beyondtheadmin/clients/forms.py:26 beyondtheadmin/clients/models.py:24
-#: beyondtheadmin/companies/models.py:34 beyondtheadmin/companies/models.py:320
+#: beyondtheadmin/clients/forms.py:26 beyondtheadmin/clients/models.py:33
+#: beyondtheadmin/companies/models.py:34 beyondtheadmin/companies/models.py:322
 msgid "Postal code"
 msgstr "Postleitzahl"
 
-#: beyondtheadmin/clients/forms.py:27 beyondtheadmin/clients/models.py:25
-#: beyondtheadmin/companies/models.py:35 beyondtheadmin/companies/models.py:321
+#: beyondtheadmin/clients/forms.py:27 beyondtheadmin/clients/models.py:34
+#: beyondtheadmin/companies/models.py:35 beyondtheadmin/companies/models.py:323
 msgid "City"
 msgstr "Ort"
 
@@ -63,11 +63,10 @@ msgid "Email"
 msgstr "E-Mail"
 
 #: beyondtheadmin/clients/forms.py:30
-#: beyondtheadmin/clients/templates/clients/list.html:70
 msgid "Client for"
 msgstr "Kunde für"
 
-#: beyondtheadmin/clients/forms.py:36 beyondtheadmin/clients/models.py:67
+#: beyondtheadmin/clients/forms.py:36 beyondtheadmin/clients/models.py:76
 msgid "Slug"
 msgstr "Slug"
 
@@ -76,7 +75,7 @@ msgid "Used to generate invoice codes"
 msgstr "Wird verwendet, um Rechnungscodes zu erzeugen"
 
 #: beyondtheadmin/clients/forms.py:102 beyondtheadmin/clients/forms.py:151
-#: beyondtheadmin/clients/models.py:12 beyondtheadmin/clients/models.py:75
+#: beyondtheadmin/clients/models.py:12 beyondtheadmin/clients/models.py:84
 #: beyondtheadmin/companies/models.py:115
 #: beyondtheadmin/companies/models.py:208 beyondtheadmin/invoices/models.py:38
 msgid "Company"
@@ -97,7 +96,7 @@ msgstr "Über den Kunden"
 #: beyondtheadmin/invoices/templates/invoices/list.html:4
 #: beyondtheadmin/invoices/templates/invoices/list.html:17
 #: beyondtheadmin/invoices/templates/invoices/update.html:4
-#: beyondtheadmin/templates/base.html:22
+#: beyondtheadmin/templates/base.html:31
 msgid "Invoices"
 msgstr "Rechnungen"
 
@@ -111,71 +110,88 @@ msgid "Client type"
 msgstr "Typ"
 
 #: beyondtheadmin/clients/models.py:17
-#: beyondtheadmin/clients/templates/clients/list.html:67
+#: beyondtheadmin/clients/views/dashboard.py:86
 #: beyondtheadmin/companies/models.py:213
-#: beyondtheadmin/companies/templates/companies/detail.html:121
+#: beyondtheadmin/companies/templates/companies/detail.html:122
 msgid "Name"
 msgstr "Name"
 
-#: beyondtheadmin/clients/models.py:19 beyondtheadmin/companies/models.py:304
+#: beyondtheadmin/clients/models.py:20
+msgid "Mr"
+msgstr "Herr"
+
+#: beyondtheadmin/clients/models.py:20
+msgid "Ms"
+msgstr "Frau"
+
+#: beyondtheadmin/clients/models.py:22
+msgid "Form of address"
+msgstr "Anrede"
+
+#: beyondtheadmin/clients/models.py:26
+msgid "Used in formal emails (Mr Martin). Empty: first and last name"
+msgstr "Für formelle E-Mails (Herr Martin). Leer: Vor- und Nachname"
+
+#: beyondtheadmin/clients/models.py:28 beyondtheadmin/companies/models.py:305
 msgid "Contact first name"
 msgstr "Kontakt Vorname"
 
-#: beyondtheadmin/clients/models.py:20 beyondtheadmin/companies/models.py:305
+#: beyondtheadmin/clients/models.py:29 beyondtheadmin/companies/models.py:306
 msgid "Contact last name"
 msgstr "Kontakt Nachname"
 
-#: beyondtheadmin/clients/models.py:21
+#: beyondtheadmin/clients/models.py:30
 msgid "Contact email"
 msgstr "Kontakt E-Mail"
 
-#: beyondtheadmin/clients/models.py:29 beyondtheadmin/companies/models.py:215
-#: beyondtheadmin/companies/templates/companies/detail.html:122
+#: beyondtheadmin/clients/models.py:38 beyondtheadmin/companies/models.py:215
+#: beyondtheadmin/companies/templates/companies/detail.html:123
+#: beyondtheadmin/templates/base.html:84
 msgid "Language"
 msgstr "Sprache"
 
-#: beyondtheadmin/clients/models.py:35
+#: beyondtheadmin/clients/models.py:44
 msgid "Currency"
 msgstr "Währung"
 
-#: beyondtheadmin/clients/models.py:41 beyondtheadmin/companies/models.py:56
+#: beyondtheadmin/clients/models.py:50 beyondtheadmin/companies/models.py:56
 msgid "Payment delay"
 msgstr "Zahlungsverzug"
 
-#: beyondtheadmin/clients/models.py:41 beyondtheadmin/companies/models.py:56
+#: beyondtheadmin/clients/models.py:50 beyondtheadmin/companies/models.py:56
 msgid "Default delay in days to due date"
 msgstr "Verzug in Tagen bis zur Fälligkeit"
 
-#: beyondtheadmin/clients/models.py:44 beyondtheadmin/companies/models.py:46
+#: beyondtheadmin/clients/models.py:53 beyondtheadmin/companies/models.py:46
 #: beyondtheadmin/invoices/models.py:52
 msgid "VAT rate"
 msgstr "MwSt.-Satz"
 
-#: beyondtheadmin/clients/models.py:51
+#: beyondtheadmin/clients/models.py:60
 msgid "Default hourly rate"
 msgstr "Standard-Stundensatz"
 
-#: beyondtheadmin/clients/models.py:55 beyondtheadmin/companies/models.py:234
+#: beyondtheadmin/clients/models.py:64 beyondtheadmin/companies/models.py:234
 #: beyondtheadmin/invoices/templates/invoices/send.html:34
 msgid "Email text"
 msgstr "E-Mail-Text"
 
-#: beyondtheadmin/clients/models.py:59
+#: beyondtheadmin/clients/models.py:68
 msgid ""
 "Text of invoice and reminder emails. Empty: the default text of its language"
 msgstr ""
 "Text der Rechnungs- und Erinnerungs-E-Mails. Leer: der Standardtext seiner "
 "Sprache"
 
-#: beyondtheadmin/clients/models.py:67 beyondtheadmin/clients/models.py:71
+#: beyondtheadmin/clients/models.py:76 beyondtheadmin/clients/models.py:80
 msgid "Used to generate invoice code"
 msgstr "Wird verwendet, um den Rechnungscode zu erzeugen"
 
-#: beyondtheadmin/clients/models.py:70
+#: beyondtheadmin/clients/models.py:79
 msgid "Current count of invoices"
 msgstr "Aktueller Zählerstand der Rechnungen"
 
-#: beyondtheadmin/clients/serializers.py:56
+#: beyondtheadmin/clients/serializers.py:57
 msgid "This email text belongs to another company."
 msgstr "Dieser E-Mail-Text gehört zu einem anderen Unternehmen."
 
@@ -196,39 +212,98 @@ msgid "Confirm"
 msgstr "Bestätigen"
 
 #: beyondtheadmin/clients/templates/clients/list.html:4
-#: beyondtheadmin/templates/base.html:48
-msgid "All clients"
-msgstr "Alle Kunden"
-
-#: beyondtheadmin/clients/templates/clients/list.html:48
-#: beyondtheadmin/companies/templates/companies/detail.html:123
-#: beyondtheadmin/templates/base.html:42
+#: beyondtheadmin/clients/templates/clients/list.html:10
+#: beyondtheadmin/clients/templates/clients/list.html:21
+#: beyondtheadmin/companies/templates/companies/detail.html:124
+#: beyondtheadmin/templates/base.html:36
 msgid "Clients"
 msgstr "Kunden"
 
-#: beyondtheadmin/clients/templates/clients/list.html:62
+#: beyondtheadmin/clients/templates/clients/list.html:12
+#, python-format
+msgid "%(counter)s client"
+msgid_plural "%(counter)s clients"
+msgstr[0] "%(counter)s Kunde"
+msgstr[1] "%(counter)s Kunden"
+
+#: beyondtheadmin/clients/templates/clients/list.html:16
+#: beyondtheadmin/templates/base.html:38
 msgid "New client"
 msgstr "Neuer Kunde"
 
-#: beyondtheadmin/clients/templates/clients/list.html:68
+#: beyondtheadmin/clients/templates/clients/list.html:25
+msgid "Search clients"
+msgstr "Kunden suchen"
+
+#: beyondtheadmin/clients/templates/clients/list.html:27
+msgid "Search by name, contact, email or city"
+msgstr "Nach Name, Kontakt, E-Mail oder Ort suchen"
+
+#: beyondtheadmin/clients/templates/clients/list.html:30
+msgid "Sort by"
+msgstr "Sortieren nach"
+
+#: beyondtheadmin/clients/templates/clients/list.html:42
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:64
+#: beyondtheadmin/invoices/models.py:46
+#: beyondtheadmin/invoices/templates/invoices/_list.html:18
+#: beyondtheadmin/invoices/templates/invoices/_list.html:19
+#: beyondtheadmin/invoices/templates/invoices/_list.html:36
+msgid "Client"
+msgstr "Kunde"
+
+#: beyondtheadmin/clients/templates/clients/list.html:43
+#: beyondtheadmin/clients/templates/clients/list.html:72
+msgid "Client of"
+msgstr "Kunde von"
+
+#: beyondtheadmin/clients/templates/clients/list.html:44
+#: beyondtheadmin/clients/templates/clients/list.html:76
+#: beyondtheadmin/clients/views/dashboard.py:87
 msgid "Last invoice"
 msgstr "Letzte Rechnung"
 
-#: beyondtheadmin/clients/templates/clients/list.html:72
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:66
+#: beyondtheadmin/clients/templates/clients/list.html:45
+#: beyondtheadmin/clients/templates/clients/list.html:84
+msgid "To collect"
+msgstr "Offen"
+
+#: beyondtheadmin/clients/templates/clients/list.html:46
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:67
 #: beyondtheadmin/invoices/templates/invoices/_list.html:41
 msgid "Actions"
 msgstr "Aktionen"
 
-#: beyondtheadmin/clients/templates/clients/list.html:89
+#: beyondtheadmin/clients/templates/clients/list.html:81
+msgid "No invoice yet"
+msgstr "Noch keine Rechnung"
+
+#: beyondtheadmin/clients/templates/clients/list.html:91
+#, python-format
+msgid "%(counter)s overdue invoice"
+msgid_plural "%(counter)s overdue invoices"
+msgstr[0] "%(counter)s überfällige Rechnung"
+msgstr[1] "%(counter)s überfällige Rechnungen"
+
+#: beyondtheadmin/clients/templates/clients/list.html:95
+msgid "Nothing to collect"
+msgstr "Nichts offen"
+
+#: beyondtheadmin/clients/templates/clients/list.html:101
 #: beyondtheadmin/invoices/templates/invoices/_list.html:6
 #: beyondtheadmin/invoices/templates/invoices/_list_script.html:8
 #: beyondtheadmin/invoices/templates/invoices/list.html:20
 #: beyondtheadmin/invoices/templates/invoices_app/index.html:4
+#: beyondtheadmin/templates/base.html:18 beyondtheadmin/templates/base.html:102
 msgid "New invoice"
 msgstr "Neue Rechnung"
 
-#: beyondtheadmin/clients/templates/clients/list.html:93
+#: beyondtheadmin/clients/templates/clients/list.html:104
+#, python-format
+msgid "More actions for %(name)s"
+msgstr "Weitere Aktionen für %(name)s"
+
+#: beyondtheadmin/clients/templates/clients/list.html:108
 #: beyondtheadmin/companies/templates/companies/detail.html:38
 #: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:31
 #: beyondtheadmin/invoices/serializers.py:172
@@ -236,13 +311,37 @@ msgstr "Neue Rechnung"
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: beyondtheadmin/clients/templates/clients/list.html:95
+#: beyondtheadmin/clients/templates/clients/list.html:109
 #: beyondtheadmin/companies/templates/companies/detail.html:27
 #: beyondtheadmin/companies/templates/companies/email_template_form.html:24
 #: beyondtheadmin/companies/templates/companies/update.html:19
 #: beyondtheadmin/invoices/templates/invoices/update.html:80
 msgid "Delete"
 msgstr "Löschen"
+
+#: beyondtheadmin/clients/templates/clients/list.html:119
+msgid "No client matches your search."
+msgstr "Kein Kunde entspricht Ihrer Suche."
+
+#: beyondtheadmin/clients/templates/clients/list.html:120
+msgid "Clear search"
+msgstr "Suche löschen"
+
+#: beyondtheadmin/clients/templates/clients/list.html:126
+msgid "No client yet"
+msgstr "Noch keine Kunden"
+
+#: beyondtheadmin/clients/templates/clients/list.html:127
+msgid "Add a client to send them your first invoice."
+msgstr "Fügen Sie einen Kunden hinzu, um ihm Ihre erste Rechnung zu senden."
+
+#: beyondtheadmin/clients/templates/clients/list.html:128
+msgid "Add a client"
+msgstr "Kunde hinzufügen"
+
+#: beyondtheadmin/clients/templates/clients/list.html:148
+msgid "Showing COUNT of TOTAL clients"
+msgstr "COUNT von TOTAL Kunden"
 
 #: beyondtheadmin/clients/templates/clients/update.html:6
 #: beyondtheadmin/clients/templates/clients_app/index.html:4
@@ -253,6 +352,15 @@ msgstr "Kundendaten bearbeiten"
 #: beyondtheadmin/clients/templates/clients_app/index.html:4
 msgid "Add client"
 msgstr "Kunde hinzufügen"
+
+#: beyondtheadmin/clients/templatetags/clients.py:15
+#, python-format
+msgid "%(age)s ago"
+msgstr "%(age)s her"
+
+#: beyondtheadmin/clients/views/dashboard.py:88
+msgid "Amount to collect"
+msgstr "Offener Betrag"
 
 #: beyondtheadmin/companies/admin.py:17 beyondtheadmin/users/apps.py:7
 msgid "Users"
@@ -272,7 +380,7 @@ msgstr "Sie"
 
 #: beyondtheadmin/companies/email_texts.py:16
 msgid ""
-"Dear {{ first_name }} {{ last_name }},\n"
+"Dear {{ formal_name }},\n"
 "\n"
 "I hope you are well. Please find attached invoice {{ invoice_code }}. The "
 "invoice is due by {{ due_date }}.\n"
@@ -282,7 +390,7 @@ msgid ""
 "\n"
 "{{ signature }}"
 msgstr ""
-"Guten Tag {{ first_name }} {{ last_name }}\n"
+"Guten Tag {{ formal_name }}\n"
 "\n"
 "Ich hoffe, es geht Ihnen gut. Anbei erhalten Sie die Rechnung "
 "{{ invoice_code }}. Sie ist bis {{ due_date }} fällig.\n"
@@ -294,7 +402,7 @@ msgstr ""
 
 #: beyondtheadmin/companies/email_texts.py:28
 msgid ""
-"Dear {{ first_name }} {{ last_name }},\n"
+"Dear {{ formal_name }},\n"
 "\n"
 "I hope you are well. This is just to remind you that payment on invoice "
 "{{ invoice_code }}, which was sent on {{ sent_date }}, hasn't been received "
@@ -307,7 +415,7 @@ msgid ""
 "\n"
 "{{ signature }}"
 msgstr ""
-"Guten Tag {{ first_name }} {{ last_name }}\n"
+"Guten Tag {{ formal_name }}\n"
 "\n"
 "Ich hoffe, es geht Ihnen gut. Ich möchte Sie daran erinnern, dass die "
 "Zahlung für die Rechnung {{ invoice_code }}, die am {{ sent_date }} versandt "
@@ -433,7 +541,7 @@ msgstr "Stundensatz"
 msgid "Bank account's owner name"
 msgstr "Name des Inhabers des Bankkontos"
 
-#: beyondtheadmin/companies/models.py:60 beyondtheadmin/companies/models.py:326
+#: beyondtheadmin/companies/models.py:60 beyondtheadmin/companies/models.py:328
 msgid "Bank"
 msgstr "Bank"
 
@@ -473,7 +581,7 @@ msgstr "Unterschrift als Text"
 msgid "Signature as image"
 msgstr "Unterschrift als Bild"
 
-#: beyondtheadmin/companies/models.py:77 beyondtheadmin/companies/models.py:310
+#: beyondtheadmin/companies/models.py:77 beyondtheadmin/companies/models.py:312
 msgid "Email signature"
 msgstr "E-Mail-Signatur"
 
@@ -514,14 +622,14 @@ msgstr ""
 "auf jeder Rechnung, unabhängig von der Sprache"
 
 #: beyondtheadmin/companies/models.py:105
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:65
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:66
 #: beyondtheadmin/invoices/templates/invoices/_list.html:39
 msgid "Status"
 msgstr "Status"
 
 #: beyondtheadmin/companies/models.py:116
 #: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:7
-#: beyondtheadmin/templates/base.html:63 beyondtheadmin/users/models.py:13
+#: beyondtheadmin/templates/base.html:46 beyondtheadmin/users/models.py:13
 msgid "Companies"
 msgstr "Unternehmen"
 
@@ -558,39 +666,43 @@ msgid "Reminder email message"
 msgstr "Text der Erinnerungs-E-Mail"
 
 #: beyondtheadmin/companies/models.py:235
-#: beyondtheadmin/companies/templates/companies/detail.html:112
+#: beyondtheadmin/companies/templates/companies/detail.html:113
 msgid "Email texts"
 msgstr "E-Mail-Texte"
 
-#: beyondtheadmin/companies/models.py:306
+#: beyondtheadmin/companies/models.py:307
+msgid "Mr / Ms and last name, or first and last name"
+msgstr "Herr / Frau und Nachname, sonst Vor- und Nachname"
+
+#: beyondtheadmin/companies/models.py:308
 msgid "Invoice number"
 msgstr "Rechnungsnummer"
 
-#: beyondtheadmin/companies/models.py:307 beyondtheadmin/invoices/models.py:49
+#: beyondtheadmin/companies/models.py:309 beyondtheadmin/invoices/models.py:49
 #: beyondtheadmin/invoices/templates/invoices/_list.html:38
 #: beyondtheadmin/invoices/templates/invoices/detail.html:320
 msgid "Due date"
 msgstr "Fälligkeitsdatum"
 
-#: beyondtheadmin/companies/models.py:308
+#: beyondtheadmin/companies/models.py:310
 msgid "Date the invoice was sent"
 msgstr "Versanddatum der Rechnung"
 
-#: beyondtheadmin/companies/models.py:315
+#: beyondtheadmin/companies/models.py:317
 msgid "Bank name"
 msgstr "Name der Bank"
 
-#: beyondtheadmin/companies/models.py:316
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:63
+#: beyondtheadmin/companies/models.py:318
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:64
 #: beyondtheadmin/invoices/models.py:48
 msgid "Code"
 msgstr "Code"
 
-#: beyondtheadmin/companies/models.py:317
+#: beyondtheadmin/companies/models.py:319
 msgid "BIC/Swift"
 msgstr "BIC/Swift"
 
-#: beyondtheadmin/companies/models.py:327
+#: beyondtheadmin/companies/models.py:329
 msgid "Banks"
 msgstr "Banken"
 
@@ -643,32 +755,32 @@ msgstr "Nächstes Jahr"
 msgid "Open Invoices"
 msgstr "Offene Rechnungen"
 
-#: beyondtheadmin/companies/templates/companies/detail.html:114
+#: beyondtheadmin/companies/templates/companies/detail.html:115
 msgid "New text"
 msgstr "Neuer Text"
 
-#: beyondtheadmin/companies/templates/companies/detail.html:132
+#: beyondtheadmin/companies/templates/companies/detail.html:133
 msgid "default"
 msgstr "Standard"
 
-#: beyondtheadmin/companies/templates/companies/detail.html:138
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:96
+#: beyondtheadmin/companies/templates/companies/detail.html:139
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:97
 #: beyondtheadmin/invoices/serializers.py:163
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: beyondtheadmin/companies/templates/companies/detail.html:145
+#: beyondtheadmin/companies/templates/companies/detail.html:146
 msgid "No email text yet: emails use the built-in text."
 msgstr "Noch kein E-Mail-Text: E-Mails verwenden den eingebauten Text."
 
-#: beyondtheadmin/companies/templates/companies/detail.html:347
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:182
+#: beyondtheadmin/companies/templates/companies/detail.html:348
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:184
 #: beyondtheadmin/invoices/views/api.py:74
 msgid "Waiting"
 msgstr "Ausstehend"
 
-#: beyondtheadmin/companies/templates/companies/detail.html:354
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:189
+#: beyondtheadmin/companies/templates/companies/detail.html:355
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:191
 #: beyondtheadmin/invoices/serializers.py:229
 #: beyondtheadmin/invoices/templates/invoices/_list.html:42
 #: beyondtheadmin/invoices/templates/invoices/_list_script.html:18
@@ -719,7 +831,7 @@ msgstr "Unternehmen bearbeiten"
 
 #: beyondtheadmin/companies/templates/companies_app/index.html:4
 #: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:9
-#: beyondtheadmin/templates/base.html:81
+#: beyondtheadmin/templates/base.html:61
 msgid "Add company"
 msgstr "Unternehmen hinzufügen"
 
@@ -750,47 +862,37 @@ msgstr ""
 msgid "Open invoices"
 msgstr "Offene Rechnungen"
 
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:63
-#: beyondtheadmin/invoices/models.py:46
-#: beyondtheadmin/invoices/templates/invoices/_list.html:18
-#: beyondtheadmin/invoices/templates/invoices/_list.html:19
-#: beyondtheadmin/invoices/templates/invoices/_list.html:36
-msgid "Client"
-msgstr "Kunde"
-
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:64
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:65
 msgctxt "compact"
 msgid "Due date"
 msgstr "Fk."
 
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:65
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:66
 #: beyondtheadmin/invoices/templates/invoices/_list.html:40
 msgid "Amount"
 msgstr "Menge"
 
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:91
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:92
 msgctxt "compact"
 msgid "Payment received"
 msgstr "Bezahlt"
 
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:100
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:101
 #: beyondtheadmin/invoices/serializers.py:157
 #: beyondtheadmin/invoices/templates/invoices/_list_script.html:26
 msgid "View"
 msgstr "Anzeigen"
 
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:105
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:106
 msgid "No invoices to follow up."
 msgstr "Keine Rechnungen nachzuverfolgen."
 
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:106
-#: beyondtheadmin/templates/base.html:35
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:107
 msgid "Add invoice"
 msgstr "Rechnung hinzufügen"
 
-#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:115
+#: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:116
 #: beyondtheadmin/invoices/templates/invoices/_list_script.html:12
-#: beyondtheadmin/templates/base.html:28
 msgid "All invoices"
 msgstr "Alle Rechnungen"
 
@@ -1180,7 +1282,7 @@ msgid "Send by email"
 msgstr "Per E-Mail senden"
 
 #: beyondtheadmin/invoices/templates/invoices/detail.html:257
-#: beyondtheadmin/templates/base.html:161
+#: beyondtheadmin/templates/base.html:114
 msgid "Close"
 msgstr "Schliessen"
 
@@ -1538,7 +1640,7 @@ msgstr "Passwort vergessen?"
 #: beyondtheadmin/templates/account/logout.html:5
 #: beyondtheadmin/templates/account/logout.html:8
 #: beyondtheadmin/templates/account/logout.html:17
-#: beyondtheadmin/templates/base.html:145
+#: beyondtheadmin/templates/base.html:80
 msgid "Sign Out"
 msgstr "Abmelden"
 
@@ -1696,26 +1798,29 @@ msgstr ""
 msgid "Skip to content"
 msgstr "Zum Inhalt springen"
 
-#: beyondtheadmin/templates/base.html:13
+#: beyondtheadmin/templates/base.html:8
+msgid "Main navigation"
+msgstr "Hauptnavigation"
+
+#: beyondtheadmin/templates/base.html:11
+msgid "Close navigation"
+msgstr "Menü schliessen"
+
+#: beyondtheadmin/templates/base.html:25
 msgid "Dashboard"
 msgstr "Übersicht"
 
-#: beyondtheadmin/templates/base.html:54
-msgid "Add Client"
-msgstr "Kunde hinzufügen"
-
-#: beyondtheadmin/templates/base.html:93 beyondtheadmin/templates/base.html:109
-msgid "Toggle navigation"
-msgstr "Navigation ein- oder ausblenden"
-
-#: beyondtheadmin/templates/base.html:123
-#: beyondtheadmin/templates/base.html:131
+#: beyondtheadmin/templates/base.html:76
 msgid "My profile"
 msgstr "Mein Profil"
 
-#: beyondtheadmin/templates/base.html:138
+#: beyondtheadmin/templates/base.html:78
 msgid "Administration"
 msgstr "Administration"
+
+#: beyondtheadmin/templates/base.html:97
+msgid "Open navigation"
+msgstr "Menü öffnen"
 
 #: beyondtheadmin/templates/socialaccount/login.html:4
 #: beyondtheadmin/templates/socialaccount/login.html:9
@@ -1757,3 +1862,9 @@ msgstr "Name des Nutzers/der Nutzerin"
 #: beyondtheadmin/users/views.py:32
 msgid "Infos successfully updated"
 msgstr "Infos erfolgreich aktualisiert"
+
+#~ msgid "All clients"
+#~ msgstr "Alle Kunden"
+
+#~ msgid "Add Client"
+#~ msgstr "Kunde hinzufügen"
