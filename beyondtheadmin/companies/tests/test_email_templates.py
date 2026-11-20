@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse
+from django.utils.translation import override
 
 from beyondtheadmin.clients.tests.factories import ClientFactory
 from beyondtheadmin.invoices.tests.factories import InvoiceFactory, InvoiceLineFactory
@@ -89,6 +90,26 @@ class EmailTemplateRenderTests(TestCase):
         self.assertIn(f"la facture {self.invoice.code}", message)
         self.assertIn("31 décembre 2026", message)
         self.assertTrue(message.endswith("-- ACME"))
+
+    def test_formal_text_uses_the_form_of_address(self):
+        self.client_obj.salutation = self.client_obj.SALUTATIONS.ms
+        formal = get_template(self.company, FR, is_default=True)
+
+        with override(FR):
+            _subject, message = formal.render(self.invoice)
+        self.assertTrue(message.startswith("Bonjour Mme Martin,"))
+
+        self.client_obj.language = DE
+        with override(DE):
+            _subject, message = get_template(self.company, DE, is_default=True).render(
+                self.invoice
+            )
+        self.assertTrue(message.startswith("Guten Tag Frau Martin"))
+
+    def test_form_of_address_without_last_name_falls_back_to_full_name(self):
+        self.client_obj.salutation = self.client_obj.SALUTATIONS.mr
+        self.client_obj.contact_last_name = ""
+        self.assertEqual(self.client_obj.formal_name, "Alice")
 
     def test_reminder_texts(self):
         subject, message = get_template(self.company, FR, is_default=False).render(
@@ -302,3 +323,23 @@ class ClientApiEmailTemplateTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.client_obj.refresh_from_db()
         self.assertIsNone(self.client_obj.email_template)
+
+
+class FormalNameMigrationTests(TestCase):
+    def test_existing_texts_use_the_form_of_address(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        migration = import_module(
+            "beyondtheadmin.companies.migrations.0023_email_templates_formal_name"
+        )
+        company = CompanyFactory()
+        email_template = get_template(company, FR, is_default=True)
+        email_template.invoice_message = "Bonjour {{ first_name }} {{ last_name }},"
+        email_template.save()
+
+        migration.use_formal_name(apps, None)
+
+        email_template.refresh_from_db()
+        self.assertEqual(email_template.invoice_message, "Bonjour {{ formal_name }},")

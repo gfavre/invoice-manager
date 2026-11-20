@@ -42,5 +42,9 @@
   "Email text": "E-Mail-Text",
   "Default text ({name})": "Standardtext ({name})",
   "Built-in text": "Eingebauter Text",
-  "Text of invoice and reminder emails": "Text der Rechnungs- und Erinnerungs-E-Mails"
+  "Text of invoice and reminder emails": "Text der Rechnungs- und Erinnerungs-E-Mails",
+  "Form of address": "Anrede",
+  "Mr": "Herr",
+  "Ms": "Frau",
+  "Used in formal emails (Mr Martin). Empty: first and last name": "Für formelle E-Mails (Herr Martin). Leer: Vor- und Nachname"
 }

@@ -42,5 +42,9 @@
   "Email text": "Texte des emails",
   "Default text ({name})": "Texte par défaut ({name})",
   "Built-in text": "Texte standard",
-  "Text of invoice and reminder emails": "Texte des emails de facture et de rappel"
+  "Text of invoice and reminder emails": "Texte des emails de facture et de rappel",
+  "Form of address": "Forme de politesse",
+  "Mr": "M.",
+  "Ms": "Mme",
+  "Used in formal emails (Mr Martin). Empty: first and last name": "Utilisée dans les emails formels (M. Martin). Vide : prénom et nom"
 }

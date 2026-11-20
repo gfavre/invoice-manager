@@ -13,7 +13,7 @@ FORMAL = {
     "is_default": True,
     "invoice_subject": INVOICE_SUBJECT,
     "invoice_message": _(
-        "Dear {{ first_name }} {{ last_name }},\n"
+        "Dear {{ formal_name }},\n"
         "\n"
         "I hope you are well. Please find attached invoice {{ invoice_code }}. "
         "The invoice is due by {{ due_date }}.\n"
@@ -25,7 +25,7 @@ FORMAL = {
     ),
     "reminder_subject": REMINDER_SUBJECT,
     "reminder_message": _(
-        "Dear {{ first_name }} {{ last_name }},\n"
+        "Dear {{ formal_name }},\n"
         "\n"
         "I hope you are well. This is just to remind you that payment on invoice "
         "{{ invoice_code }}, which was sent on {{ sent_date }}, hasn't been received yet. "

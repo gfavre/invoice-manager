@@ -42,5 +42,9 @@
   "Email text": "Email text",
   "Default text ({name})": "Default text ({name})",
   "Built-in text": "Built-in text",
-  "Text of invoice and reminder emails": "Text of invoice and reminder emails"
+  "Text of invoice and reminder emails": "Text of invoice and reminder emails",
+  "Form of address": "Form of address",
+  "Mr": "Mr",
+  "Ms": "Ms",
+  "Used in formal emails (Mr Martin). Empty: first and last name": "Used in formal emails (Mr Martin). Empty: first and last name"
 }

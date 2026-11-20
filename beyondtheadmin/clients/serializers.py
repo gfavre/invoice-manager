@@ -16,6 +16,7 @@ class ClientSerializer(serializers.ModelSerializer):
             "id",
             "client_type",
             "company_name",
+            "salutation",
             "contact_first_name",
             "contact_last_name",
             "contact_email",

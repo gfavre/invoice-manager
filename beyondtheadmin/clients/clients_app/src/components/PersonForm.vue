@@ -1,5 +1,16 @@
 <template>
   <div class="form-row ">
+    <div class="col-md-2">
+      <div class="form-group">
+        <label for="id_salutation">{{ $t("Form of address") }}</label>
+        <select name="salutation" class="select custom-select" id="id_salutation"
+                v-model="salutation" aria-describedby="hint_id_salutation">
+          <option value="">—</option>
+          <option value="mr">{{ $t("Mr") }}</option>
+          <option value="ms">{{ $t("Ms") }}</option>
+        </select>
+      </div>
+    </div>
     <div class="col-md ">
       <div class="form-group">
         <label for="id_first_name" class="requiredField">{{ $t("First name") }}
@@ -25,6 +36,9 @@
       </div>
     </div>
   </div>
+  <small id="hint_id_salutation" class="form-text text-muted mt-n2 mb-3">
+    {{ $t("Used in formal emails (Mr Martin). Empty: first and last name") }}
+  </small>
   <div class="form-group">
     <label for="id_address">{{ $t("Address") }}</label>
     <textarea name="address" cols="40" rows="2" class="textarea form-control" id="id_address"
@@ -70,6 +84,7 @@ export default {
   data() {
     return {
       'client': {},
+      'salutation': '',
       'firstName': '',
       'lastName': '',
       'address': '',
@@ -97,6 +112,7 @@ export default {
     },
     setClient(client) {
       this.client = client;
+      this.salutation = client.salutation || '';
       this.firstName = client.contact_first_name;
       this.lastName = client.contact_last_name;
       this.address = client.address;
@@ -107,6 +123,7 @@ export default {
     },
     getData() {
       return {
+        salutation: this.salutation,
         contact_first_name: this.firstName,
         contact_last_name: this.lastName,
         contact_email: this.email,

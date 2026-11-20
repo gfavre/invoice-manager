@@ -266,6 +266,7 @@ class EmailTemplate(UUIDModel):
         return {
             EMAIL_TEMPLATE_PLACEHOLDERS.first_name: invoice.client.contact_first_name,
             EMAIL_TEMPLATE_PLACEHOLDERS.last_name: invoice.client.contact_last_name,
+            EMAIL_TEMPLATE_PLACEHOLDERS.formal_name: invoice.client.formal_name,
             EMAIL_TEMPLATE_PLACEHOLDERS.invoice_code: invoice.code,
             EMAIL_TEMPLATE_PLACEHOLDERS.due_date: (
                 swiss_date(invoice.due_date, language) if invoice.due_date else ""
@@ -303,6 +304,7 @@ class EmailTemplate(UUIDModel):
 EMAIL_TEMPLATE_PLACEHOLDERS = Choices(
     ("first_name", _("Contact first name")),
     ("last_name", _("Contact last name")),
+    ("formal_name", _("Mr / Ms and last name, or first and last name")),
     ("invoice_code", _("Invoice number")),
     ("due_date", _("Due date")),
     ("sent_date", _("Date the invoice was sent")),

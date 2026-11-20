@@ -16,6 +16,15 @@ class Client(UUIDModel):
 
     company_name = models.TextField(_("Name"), blank=True)
 
+    # abbreviated forms of address, translated in the client's language when an email is written
+    SALUTATIONS = Choices(("mr", _("Mr")), ("ms", _("Ms")))
+    salutation = models.CharField(
+        _("Form of address"),
+        max_length=2,
+        choices=SALUTATIONS,
+        blank=True,
+        help_text=_("Used in formal emails (Mr Martin). Empty: first and last name"),
+    )
     contact_first_name = models.CharField(_("Contact first name"), max_length=255, blank=True)
     contact_last_name = models.CharField(_("Contact last name"), max_length=255, blank=True)
     contact_email = models.EmailField(_("Contact email"), blank=True)
@@ -104,6 +113,14 @@ class Client(UUIDModel):
         if self.contact_last_name:
             return f"{self.contact_first_name} {self.contact_last_name}"
         return self.contact_first_name
+
+    @property
+    def formal_name(self):
+        """The contact's name for a formal email: "Mr Martin" when the form of address is
+        known, else the first and last name."""
+        if self.salutation and self.contact_last_name:
+            return f"{self.get_salutation_display()} {self.contact_last_name}"
+        return self.contact_fullname
 
     @property
     def full_contact_email(self):

@@ -40,6 +40,17 @@
   </div>
   <hr>
   <div class="form-row ">
+    <div class="col-md-2">
+      <div class="form-group">
+        <label for="id_contact_salutation">{{ $t("Form of address") }}</label>
+        <select name="salutation" class="select custom-select" id="id_contact_salutation"
+                v-model="salutation" aria-describedby="hint_id_contact_salutation">
+          <option value="">—</option>
+          <option value="mr">{{ $t("Mr") }}</option>
+          <option value="ms">{{ $t("Ms") }}</option>
+        </select>
+      </div>
+    </div>
     <div class="col-md ">
       <div id="div_id_contact_first_name" class="form-group">
         <label for="id_contact_first_name">{{ $t("Contact's first name") }}</label>
@@ -59,6 +70,9 @@
       </div>
     </div>
   </div>
+  <small id="hint_id_contact_salutation" class="form-text text-muted mt-n2 mb-3">
+    {{ $t("Used in formal emails (Mr Martin). Empty: first and last name") }}
+  </small>
   <div id="div_id_contact_email" class="form-group">
     <label for="id_contact_email">{{ $t("Contact's email") }}</label>
     <input type="email" name="contact_email" maxlength="254"
@@ -87,6 +101,7 @@ export default {
   data() {
     return {
       name: "",
+      salutation: "",
       address: "",
       country: "CH",
       zipcode: "",
@@ -118,6 +133,7 @@ export default {
         country: this.country,
         city: this.city,
         zip_code: this.zipcode,
+        salutation: this.salutation,
         contact_first_name: this.contactFirstName,
         contact_last_name: this.contactLastName,
         contact_email: this.contactEmail,
@@ -130,6 +146,7 @@ export default {
       this.country = client.country;
       this.city = client.city;
       this.zipcode = client.zip_code;
+      this.salutation = client.salutation || '';
       this.contactFirstName = client.contact_first_name;
       this.contactLastName = client.contact_last_name;
       this.contactEmail = client.contact_email;
