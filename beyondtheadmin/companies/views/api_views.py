@@ -72,6 +72,8 @@ class CompaniesViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user: User = self.request.user
+        if self.action == "list":
+            return user.companies.prefetch_related("email_templates")
         return user.companies.all()
 
     def perform_create(self, serializer):

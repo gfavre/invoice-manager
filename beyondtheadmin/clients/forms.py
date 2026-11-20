@@ -64,7 +64,6 @@ class ClientForm(forms.ModelForm):
             "slug",
             "invoice_current_count",
             "company",
-            "email_template",
             "first_name",
             "last_name",
             "person_address",

@@ -1,17 +1,17 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponseRedirect
 from django.template.loader import render_to_string
-from django.utils.translation import activate, get_language
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import override
 from django.views.generic import DetailView, FormView, RedirectView, TemplateView, UpdateView
 from django.views.generic.detail import SingleObjectMixin
 
 from beyondtheadmin.clients.models import Client
-from beyondtheadmin.companies.models import Company
+from beyondtheadmin.companies.models import Company, EmailTemplate
 from beyondtheadmin.dashboard.permissions import HasCompanyMixin
 from beyondtheadmin.users.models import User
 
@@ -121,6 +121,9 @@ class InvoiceSendMailView(LoginRequiredMixin, HasCompanyMixin, UserInvoiceMixin,
     form_class = EmailForm
     template_name = "invoices/send.html"
     is_reminder = False
+    subject_template_name = "invoices/mail_subject.txt"
+    message_template_name = "invoices/mail_message.txt"
+    EMAIL_TEMPLATE_PARAM = "template"
 
     def form_valid(self, form):
         invoice: Invoice = self.get_object()
@@ -152,14 +155,43 @@ class InvoiceSendMailView(LoginRequiredMixin, HasCompanyMixin, UserInvoiceMixin,
     def get_failure_message(self):
         return _("Your invoice could not be sent, administrators have been warned.")
 
+    def get_email_template(self):
+        """The text picked on the send page, else the client's one."""
+        invoice: Invoice = self.get_object()
+        template_id = self.request.GET.get(self.EMAIL_TEMPLATE_PARAM)
+        if template_id:
+            try:
+                return invoice.company.email_templates.get(pk=template_id)
+            except (EmailTemplate.DoesNotExist, ValidationError):
+                pass
+        return invoice.client.get_email_template()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        invoice: Invoice = self.get_object()
+        context["email_templates"] = invoice.company.email_templates.all()
+        context["email_template"] = self.get_email_template()
+        context["email_template_param"] = self.EMAIL_TEMPLATE_PARAM
+        context["form_action_url"] = self.get_form_action_url(invoice)
+        return context
+
+    def get_form_action_url(self, invoice: Invoice):
+        return invoice.get_send_url()
+
     def get_initial(self):
         invoice: Invoice = self.get_object()
-        current_lang = get_language()
-        activate(invoice.client.language)
         initial = super().get_initial()
-        initial["subject"] = render_to_string("invoices/mail_subject.txt", {"invoice": invoice})
-        initial["message"] = render_to_string("invoices/mail_message.txt", {"invoice": invoice})
-        activate(current_lang)
+        with override(invoice.client.language):
+            email_template = self.get_email_template()
+            if email_template:
+                initial["subject"], initial["message"] = email_template.render(
+                    invoice, reminder=self.is_reminder
+                )
+            else:
+                # no text of the client's language: the built-in translated one
+                context = {"invoice": invoice}
+                initial["subject"] = render_to_string(self.subject_template_name, context)
+                initial["message"] = render_to_string(self.message_template_name, context)
         return initial
 
     def get_success_message(self):
@@ -174,20 +206,11 @@ class InvoiceSendMailView(LoginRequiredMixin, HasCompanyMixin, UserInvoiceMixin,
 class InvoiceSendReminderEmailView(InvoiceSendMailView):
     template_name = "invoices/send-reminder.html"
     is_reminder = True
+    subject_template_name = "invoices/reminder_subject.txt"
+    message_template_name = "invoices/reminder_message.txt"
 
-    def get_initial(self):
-        invoice: Invoice = self.get_object()
-        current_lang = get_language()
-        activate(invoice.client.language)
-        initial = super().get_initial()
-        initial["subject"] = render_to_string(
-            "invoices/reminder_subject.txt", {"invoice": invoice}
-        )
-        initial["message"] = render_to_string(
-            "invoices/reminder_message.txt", {"invoice": invoice}
-        )
-        activate(current_lang)
-        return initial
+    def get_form_action_url(self, invoice: Invoice):
+        return invoice.get_reminder_url()
 
     def get_failure_message(self):
         return _("Your reminder could not be sent, administrators have been warned.")

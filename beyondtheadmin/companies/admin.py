@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
-from .models import Bank, Company
+from .models import Bank, Company, EmailTemplate
 
 
 @admin.register(Company)
@@ -27,3 +27,11 @@ class CompanyAdmin(admin.ModelAdmin):
 class BankAdmin(admin.ModelAdmin):
     search_fields = ["name", "swift", "city"]
     list_display = ["name", "code", "swift", "city"]
+
+
+@admin.register(EmailTemplate)
+class EmailTemplateAdmin(admin.ModelAdmin):
+    search_fields = ["name", "company__name"]
+    list_display = ["name", "company", "language", "is_default"]
+    list_filter = ["language", "is_default"]
+    raw_id_fields = ["company"]

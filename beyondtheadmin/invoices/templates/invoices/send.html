@@ -29,7 +29,23 @@
         {% endblock%}
         </p>
 
-        <form action="{{ invoice.get_send_url }}" method="post">
+        {% if email_templates %}
+          <form method="get" class="mb-3 row" id="email-template-form">
+            <label for="email-template" class="col-sm-2 col-form-label">{% trans "Email text" %}</label>
+            <div class="col-sm-10">
+              <select name="{{ email_template_param }}" id="email-template" class="custom-select"
+                      onchange="this.form.submit()">
+                {% if not email_template %}<option value="" selected>{% trans "Built-in text" %}</option>{% endif %}
+                {% for template in email_templates %}
+                  <option value="{{ template.pk }}"{% if template == email_template %} selected{% endif %}>{{ template.name }} ({{ template.language|upper }})</option>
+                {% endfor %}
+              </select>
+              <noscript><button type="submit" class="btn btn-sm btn-secondary">{% trans "Change text" %}</button></noscript>
+            </div>
+          </form>
+        {% endif %}
+
+        <form action="{{ form_action_url }}" method="post">
           {% csrf_token %}
           <div class="mb-3 row">
             <label for="recipient" class="col-sm-2 col-form-label">{% trans "To" %}</label>

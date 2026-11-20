@@ -1,7 +1,7 @@
 from django_countries.serializers import CountryFieldMixin
 from rest_framework import serializers
 
-from .models import Bank, Company
+from .models import Bank, Company, EmailTemplate
 
 
 class BankSerializer(serializers.ModelSerializer):
@@ -40,8 +40,15 @@ class IBANInfosSerializer(serializers.Serializer):
         )
 
 
+class EmailTemplateListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EmailTemplate
+        fields = ("id", "name", "language", "is_default")
+
+
 class CompanyListSerializer(serializers.ModelSerializer):
     url = serializers.SerializerMethodField()
+    email_templates = EmailTemplateListSerializer(many=True, read_only=True)
 
     class Meta:
         model = Company
@@ -53,6 +60,7 @@ class CompanyListSerializer(serializers.ModelSerializer):
             "vat_rate",
             "default_hourly_rate",
             "payment_delay_days",
+            "email_templates",
         )
 
     def get_url(self, obj: Company):

@@ -67,6 +67,23 @@
       <option value="it">{{ $t('Italian') }}</option>
     </select>
   </div>
+  <div id="div_id_email_template" class="form-group">
+    <label for="id_email_template">{{ $t('Email text') }}</label>
+    <select name="email_template" class="select custom-select" id="id_email_template"
+            v-model="emailTemplate">
+      <option :value="null">
+        {{ defaultEmailTemplate
+          ? $t('Default text ({name})', {name: defaultEmailTemplate.name})
+          : $t('Built-in text') }}
+      </option>
+      <option v-for="template in emailTemplates" :key="template.id" :value="template.id">
+        {{ template.name }} ({{ template.language.toUpperCase() }})
+      </option>
+    </select>
+    <small id="hint_id_email_template" class="form-text text-muted">
+      {{ $t('Text of invoice and reminder emails') }}
+    </small>
+  </div>
   <div id="div_id_payment_delay_days" class="form-group">
     <label for="id_payment_delay_days" class=" requiredField">
       {{ $t('Payment delay') }}<span class="asteriskField">*</span>
@@ -131,6 +148,7 @@ export default {
     return {
       currency: 'CHF',
       defaultHourlyRate: null,
+      emailTemplate: null,
       invoiceCurrentCount: 0,
       language: "",
       paymentDelayDays: null,
@@ -145,6 +163,14 @@ export default {
     }
   },
   computed: {
+    emailTemplates() {
+      return (this.company && this.company.email_templates) || [];
+    },
+    defaultEmailTemplate() {
+      return this.emailTemplates.find(
+          template => template.is_default && template.language === this.language
+      );
+    },
     vatWarning() {
       return this.isVatEnabled && this.company && (this.vatRate !== this.company.vat_rate);
     },
@@ -176,6 +202,7 @@ export default {
     },
     setClient(client) {
       this.currency = client.currency;
+      this.emailTemplate = client.email_template;
       this.invoiceCurrentCount = client.invoice_current_count;
       this.language = client.language;
       this.paymentDelayDays = client.payment_delay_days;
@@ -196,6 +223,7 @@ export default {
     getData() {
       return {
         currency: this.currency,
+        email_template: this.emailTemplate,
         invoice_current_count: this.invoiceCurrentCount,
         language: this.language,
         default_hourly_rate: this.defaultHourlyRate,
@@ -245,6 +273,10 @@ export default {
       }
     },
     company: function(value){
+      // texts belong to a company
+      if (this.emailTemplate && !this.emailTemplates.some(template => template.id === this.emailTemplate)) {
+        this.emailTemplate = null;
+      }
       if (this.defaultHourlyRate === null) {
         this.defaultHourlyRate = value.default_hourly_rate;
       }

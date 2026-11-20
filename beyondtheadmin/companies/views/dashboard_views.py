@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
@@ -60,6 +61,13 @@ class CompanyDetailView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         return super().get_queryset().filter(users=self.request.user).prefetch_related("invoices")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["email_templates"] = self.object.email_templates.annotate(
+            clients_count=Count("clients")
+        )
+        return context
 
 
 class CompanyUpdateView(LoginRequiredMixin, UpdateView):

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load i18n crispy_forms_tags %}
+
+{% block title %}{% if object %}{{ object.name }}{% else %}{% trans "New email text" %}{% endif %}{% endblock %}
+
+{% block content %}
+  <section class="card card-header-actions mb-4">
+    <header class="card-header">
+      {% if object %}
+        {% blocktrans with name=object.name %}Email text "{{ name }}"{% endblocktrans %}
+      {% else %}
+        {% trans "New email text" %}
+      {% endif %}
+      <a href="{{ company.detail_url }}" class="btn btn-sm btn-secondary">{{ company }}</a>
+    </header>
+    <article class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {% crispy form %}
+      </form>
+      {% if object %}
+        <hr>
+        <a href="{{ object.get_delete_url }}" class="btn btn-sm btn-danger"><i
+          class="icon bi-trash"></i> {% trans "Delete" %}</a>
+      {% endif %}
+    </article>
+  </section>
+{% endblock content %}

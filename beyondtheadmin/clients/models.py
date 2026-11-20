@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from django_countries.fields import CountryField
 from model_utils import Choices
 
-from beyondtheadmin.utils.model_utils import VAT_RATE, UUIDModel
+from beyondtheadmin.utils.model_utils import CLIENT_LANGUAGES, VAT_RATE, UUIDModel
 
 
 class Client(UUIDModel):
@@ -28,13 +28,8 @@ class Client(UUIDModel):
     language = models.CharField(
         _("Language"),
         max_length=2,
-        choices=(
-            ("en", "English"),
-            ("de", "Deutsch"),
-            ("fr", "Français"),
-            ("it", "Italiano"),
-        ),
-        default="fr",
+        choices=CLIENT_LANGUAGES,
+        default=CLIENT_LANGUAGES.fr,
     )
     currency = models.CharField(
         _("Currency"),
@@ -56,11 +51,15 @@ class Client(UUIDModel):
         _("Default hourly rate"), max_digits=5, decimal_places=2, default="0.00"
     )
 
-    email_template = models.TextField(
-        verbose_name=_("Email Template"),
+    email_template = models.ForeignKey(
+        verbose_name=_("Email text"),
+        to="companies.EmailTemplate",
+        related_name="clients",
         help_text=_(
-            "Default text for invoices sent by mail. Use double curly braces {{ and }} as delimiters for variables."
+            "Text of invoice and reminder emails. Empty: the default text of its language"
         ),
+        on_delete=models.SET_NULL,
+        null=True,
         blank=True,
     )
 
@@ -126,6 +125,13 @@ class Client(UUIDModel):
         if last_invoice:
             return last_invoice.displayed_date
         return None
+
+    def get_email_template(self):
+        """The email text assigned to this client, or the company's default one for the
+        client's language; None when there is none (the built-in texts are used)."""
+        if self.email_template_id:
+            return self.email_template
+        return self.company.email_templates.filter(language=self.language, is_default=True).first()
 
     def get_absolute_url(self):
         return reverse_lazy("clients:update", kwargs={"pk": self.pk})

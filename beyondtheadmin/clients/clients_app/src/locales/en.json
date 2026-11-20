@@ -38,5 +38,9 @@
   "The client could not be saved. Your changes are still here. Please try again.": "The client could not be saved. Your changes are still here. Please try again.",
   "The client could not be loaded. Reload the page to try again.": "The client could not be loaded. Reload the page to try again.",
   "Email": "Email",
-  "Invoice code prefix": "Invoice code prefix"
+  "Invoice code prefix": "Invoice code prefix",
+  "Email text": "Email text",
+  "Default text ({name})": "Default text ({name})",
+  "Built-in text": "Built-in text",
+  "Text of invoice and reminder emails": "Text of invoice and reminder emails"
 }

@@ -1,0 +1,9 @@
+{% load i18n %}
+<div class="alert alert-light border small">
+  <p class="mb-1">{% trans "These placeholders are replaced when the email is written:" %}</p>
+  <ul class="list-unstyled mb-0">
+    {% for value, label in placeholders %}
+      <li><code>{% templatetag openvariable %} {{ value }} {% templatetag closevariable %}</code> {{ label }}</li>
+    {% endfor %}
+  </ul>
+</div>

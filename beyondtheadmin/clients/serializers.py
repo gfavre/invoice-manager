@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as _
+
 from rest_framework import serializers
 
 from .models import Client
@@ -43,6 +45,21 @@ class ClientSerializer(serializers.ModelSerializer):
 
     def get_url(self, obj: Client):
         return obj.api_url
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        company = attrs.get("company", getattr(self.instance, "company", None))
+        if "email_template" in attrs:
+            email_template = attrs["email_template"]
+            if email_template and email_template.company_id != getattr(company, "pk", None):
+                raise serializers.ValidationError(
+                    {"email_template": _("This email text belongs to another company.")}
+                )
+        elif self.instance and self.instance.email_template_id and company:
+            # moved to another company: its texts are not available any more
+            if self.instance.email_template.company_id != company.pk:
+                attrs["email_template"] = None
+        return attrs
 
     def update(self, instance, validated_data):
         for key, value in validated_data.items():

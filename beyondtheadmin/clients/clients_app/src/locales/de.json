@@ -38,5 +38,9 @@
   "The client could not be saved. Your changes are still here. Please try again.": "Der Kunde konnte nicht gespeichert werden. Ihre Eingaben bleiben erhalten. Versuchen Sie es erneut.",
   "The client could not be loaded. Reload the page to try again.": "Der Kunde konnte nicht geladen werden. Laden Sie die Seite erneut.",
   "Email": "E-Mail",
-  "Invoice code prefix": "Präfix der Rechnungsnummer"
+  "Invoice code prefix": "Präfix der Rechnungsnummer",
+  "Email text": "E-Mail-Text",
+  "Default text ({name})": "Standardtext ({name})",
+  "Built-in text": "Eingebauter Text",
+  "Text of invoice and reminder emails": "Text der Rechnungs- und Erinnerungs-E-Mails"
 }

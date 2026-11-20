@@ -106,6 +106,47 @@
         </div>
       </section>
     </div>
+    <div class="col-md-6">
+      <section class="card card-header-actions shadow mb-4" id="email-texts">
+        <div class="card-header py-3">
+          <h6 class="m-0 font-weight-bold text-primary">{% trans "Email texts" %}</h6>
+          <a href="{{ company.create_email_template_url }}" class="btn btn-sm btn-primary"><i
+            class="icon bi-plus"></i> {% trans "New text" %}</a>
+        </div>
+        <div class="card-body">
+          {% if email_templates %}
+            <table class="table table-sm mb-0">
+              <thead>
+              <tr>
+                <th>{% trans "Name" %}</th>
+                <th>{% trans "Language" %}</th>
+                <th>{% trans "Clients" %}</th>
+                <th></th>
+              </tr>
+              </thead>
+              <tbody>
+              {% for email_template in email_templates %}
+                <tr>
+                  <td>
+                    <a href="{{ email_template.get_update_url }}">{{ email_template.name }}</a>
+                    {% if email_template.is_default %}<span class="badge badge-secondary">{% trans "default" %}</span>{% endif %}
+                  </td>
+                  <td>{{ email_template.get_language_display }}</td>
+                  <td>{{ email_template.clients_count }}</td>
+                  <td class="text-right">
+                    <a href="{{ email_template.get_duplicate_url }}" class="btn btn-sm btn-link"
+                       title="{% trans "Duplicate" %}" aria-label="{% trans "Duplicate" %}"><i class="bi bi-files" aria-hidden="true"></i></a>
+                  </td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p class="mb-0">{% trans "No email text yet: emails use the built-in text." %}</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
   </div>
 
   {% include "invoices/_list.html" with invoice_api_url=company.all_invoices_api_url create_invoice_url=company.create_invoice_url %}

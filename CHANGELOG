@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+### Added
+- Email texts: each company gets a formal (default) and an informal text for invoice and reminder emails, in every language; texts can be renamed, edited, duplicated or created from the company page, assigned to each client, and switched on the send page
+
 ### Changed
 - Redesigned invoice lists with status shortcuts and counts, compact client/year filters, clearer references and amounts, contextual actions, and a mobile layout that keeps client, status and amount visible
 - Direct access to all invoices in the navigation, persistent list filters, clearer invoice actions and a return link from the preview
