@@ -109,6 +109,14 @@ class InvoiceSerializer(serializers.ModelSerializer):
 
 # noinspection PyMethodMayBeStatic
 class InvoiceListSerializer(serializers.ModelSerializer):
+    ACTION_VIEW = "view"
+    ACTION_DUPLICATE = "duplicate"
+    ACTION_EDIT = "edit"
+    ACTION_SEND = "send"
+    ACTION_CANCEL = "cancel"
+    ACTION_PAID = "paid"
+    ACTION_REMINDER = "reminder"
+
     client = ClientListSerializer()
     url = serializers.HyperlinkedIdentityField(view_name="api:invoice-detail", lookup_field="pk")
     actions = serializers.SerializerMethodField()
@@ -119,6 +127,7 @@ class InvoiceListSerializer(serializers.ModelSerializer):
     year = serializers.SerializerMethodField()
 
     class Meta:
+        datatables_always_serialize = ("id", "title")
         model = Invoice
         fields = (
             "id",
@@ -143,11 +152,13 @@ class InvoiceListSerializer(serializers.ModelSerializer):
     def get_actions(self, obj):
         actions = [
             {
+                "key": self.ACTION_VIEW,
                 "url": obj.get_absolute_url(),
                 "label": _("View"),
                 "icon_class": "bi-file-earmark-text",
             },
             {
+                "key": self.ACTION_DUPLICATE,
                 "url": obj.get_duplicate_url(),
                 "label": _("Duplicate"),
                 "icon_class": "bi-files",
@@ -156,16 +167,19 @@ class InvoiceListSerializer(serializers.ModelSerializer):
         if obj.is_draft:
             actions += [
                 {
+                    "key": self.ACTION_EDIT,
                     "url": obj.get_edit_url(),
                     "label": _("Edit"),
                     "icon_class": "bi-pencil",
                 },
                 {
+                    "key": self.ACTION_SEND,
                     "url": obj.get_send_url(),
                     "label": _("Send"),
                     "icon_class": "bi-box-arrow-right",
                 },
                 {
+                    "key": self.ACTION_CANCEL,
                     "url": obj.get_cancel_url(),
                     "label": _("Cancel"),
                     "icon_class": "bi-trash",
@@ -174,6 +188,7 @@ class InvoiceListSerializer(serializers.ModelSerializer):
         if obj.is_sent:
             actions += [
                 {
+                    "key": self.ACTION_PAID,
                     "url": obj.get_set_paid_url(),
                     "label": _("Payment received"),
                     "icon_class": "bi-credit-card",
@@ -182,6 +197,7 @@ class InvoiceListSerializer(serializers.ModelSerializer):
         if obj.is_overdue:
             actions += [
                 {
+                    "key": self.ACTION_REMINDER,
                     "url": obj.get_reminder_url(),
                     "label": _("Send reminder"),
                     "icon_class": "bi-box-arrow-right",

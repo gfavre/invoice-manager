@@ -94,8 +94,21 @@ class InvoiceUpdateViewTests(TestCase):
         self.invoice.company = CompanyFactory()
         self.invoice.created_by = UserFactory()
         self.invoice.save()
-        with self.assertRaises(PermissionDenied):
+        with self.assertRaises(Http404):
             self.view(self.request, pk=self.invoice.id)
+
+    def test_client_return_selects_a_client_of_the_same_company(self):
+        client = ClientFactory(company=self.company)
+        request = self._get_request(self.url + f"?client={client.pk}")
+        response = self.view(request, pk=self.invoice.pk)
+        self.assertEqual(response.context_data["client"], client.pk)
+
+    def test_client_return_cannot_select_another_companys_client(self):
+        client = ClientFactory()
+        self.user.companies.add(client.company)
+        request = self._get_request(self.url + f"?client={client.pk}")
+        with self.assertRaises(Http404):
+            self.view(request, pk=self.invoice.pk)
 
     def test_invoice_in_context(self):
         response = self.view(self.request, pk=self.invoice.id)

@@ -38,6 +38,7 @@
     ],
     "scripts": {
         "dev": "gulp",
-        "build": "gulp generate-assets"
+        "build": "gulp generate-assets",
+        "test:ui": "node --test tests/frontend/*.test.cjs"
     }
 }

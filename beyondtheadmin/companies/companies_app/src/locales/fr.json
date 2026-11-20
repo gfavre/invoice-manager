@@ -34,7 +34,7 @@
   "Country": "Pays",
   "Phone number": "Numéro de téléphone",
   "Additional phone number": "Numéro de téléphone supplémentaire",
-  "Email": "E-mail",
+  "Email": "Email",
   "Website": "Site web",
   "Invoice": "Facture",
   "Tel": "Tél.",
@@ -79,5 +79,10 @@
   "Default delay in days to due date": "Délai par défaut en jours pour la date d'échéance",
   "Enable VAT calculation": "Activer le calcul de la TVA",
   "Show bank details on invoice": "Indiquer les coordonnées bancaires sur la facture",
-  "The QR-bill payment slip always includes them regardless of this setting": "Le bulletin de versement QR les indique toujours, quel que soit ce réglage"
+  "The QR-bill payment slip always includes them regardless of this setting": "Le bulletin de versement QR les indique toujours, quel que soit ce réglage",
+  "Loading…": "Chargement…",
+  "Saving…": "Enregistrement…",
+  "The company could not be saved. Your changes are still here. Please try again.": "L’entreprise n’a pas pu être enregistrée. Votre saisie est conservée. Réessayez.",
+  "The company could not be loaded. Reload the page to try again.": "L’entreprise n’a pas pu être chargée. Rechargez la page pour réessayer.",
+  "Company settings": "Réglages de l’entreprise"
 }

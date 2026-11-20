@@ -1,0 +1,74 @@
+<script>
+  (function () {
+    const PDF_STATUS = {READY: 'ready', ERROR: 'error'};
+    const PDF_POLL_INTERVAL_MS = 1000;
+    const PDF_REQUEST_TIMEOUT_MS = 10000;
+    const PDF_GENERATION_TIMEOUT_MS = 60000;
+    const button = document.getElementById('download-button');
+    if (!button) return;
+    let generating = false;
+
+    function show(selector, visible) {
+      button.querySelector(selector).classList.toggle('d-none', !visible);
+    }
+
+    function showError() {
+      generating = false;
+      button.disabled = false;
+      button.setAttribute('aria-busy', 'false');
+      show('.loading', false);
+      show('.label', false);
+      show('.error', true);
+      button.classList.add('btn-danger');
+    }
+
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      if (generating) return;
+      generating = true;
+      const startedAt = Date.now();
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      button.classList.remove('btn-danger');
+      show('.label', false);
+      show('.error', false);
+      show('.loading', true);
+
+      async function poll() {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), PDF_REQUEST_TIMEOUT_MS);
+        try {
+          const response = await fetch('{{ invoice.get_pdf_generation_url|escapejs }}', {
+            signal: controller.signal,
+            headers: {'Accept': 'application/json'}
+          });
+          if (!response.ok) { showError(); return; }
+          const data = await response.json();
+          if (data.status === PDF_STATUS.READY) {
+            if (!data.pdf) { showError(); return; }
+            const link = document.createElement('a');
+            link.href = data.pdf;
+            link.download = '';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            generating = false;
+            button.disabled = false;
+            button.setAttribute('aria-busy', 'false');
+            show('.loading', false);
+            show('.label', true);
+          } else if (data.status === PDF_STATUS.ERROR || Date.now() - startedAt >= PDF_GENERATION_TIMEOUT_MS) {
+            showError();
+          } else {
+            setTimeout(poll, PDF_POLL_INTERVAL_MS);
+          }
+        } catch (error) {
+          showError();
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+      poll();
+    });
+  })();
+</script>

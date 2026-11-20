@@ -11,7 +11,9 @@ axios.get("/api/csrf-token/").then((response) => {
 const app = createApp(App);
 app.config.globalProperties.$http = axios;
 app.config.globalProperties.$formatAmount = function (float) {
-  let formatted = float.toFixed(2);
+  let formatted = Number(float).toFixed(2);
+  const [whole, decimals] = formatted.split(".");
+  formatted = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "'") + "." + decimals;
   formatted = formatted.replace(/\.00$/, ".-");
   return formatted;
 };

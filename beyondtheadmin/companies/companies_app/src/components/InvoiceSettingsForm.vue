@@ -130,7 +130,7 @@ export default {
     },
   },
 
-  emits: ["prev", "next"],
+  emits: ["prev", "next", "error", "busy"],
 
   data: function () {
     return {
@@ -232,16 +232,12 @@ export default {
       if (!fileObj) {
         return;
       }
-      try {
-        await this.$http.put(url, fileObj, {
-          headers: {
-            'Content-Type': fileObj.type,
-            'X-File-Name': fileObj.name,
-          },
-        });
-      } catch (e) {
-        console.log(e);
-      }
+      await this.$http.put(url, fileObj, {
+        headers: {
+          'Content-Type': fileObj.type,
+          'X-File-Name': fileObj.name,
+        },
+      });
     },
     async uploadLogo() {
       await this.uploadImage(this.updateLogoUrl, this.logo);
@@ -257,6 +253,15 @@ export default {
     },
 
     async handleSubmit(step) {
+      const saved = await this.onUpdate({
+        contrastColor: this.contrastColor,
+        invoiceNote: this.invoiceNote,
+        thanksMessage: this.thanksMessage,
+        signatureText: this.signatureText,
+      });
+      if (!saved) return;
+      this.$emit('busy', true);
+      try {
       if (this.logo) {
         await this.uploadLogo();
       }
@@ -267,6 +272,11 @@ export default {
         this.$emit("prev");
       } else {
         this.$emit("next");
+      }
+      } catch (error) {
+        this.$emit('error', error);
+      } finally {
+        this.$emit('busy', false);
       }
     },
 

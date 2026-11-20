@@ -35,5 +35,14 @@
   "At least one line is required": "At least one line is required",
   "Should be > 0": "Should be > 0",
   "Has to be later than start of invoice period": "Has to be later than start of invoice period",
-  "New client": "New client"
+  "New client": "New client",
+  "Loading…": "Loading…",
+  "Saving…": "Saving…",
+  "Check the highlighted fields before saving.": "Check the highlighted fields before saving.",
+  "Draft saved.": "Draft saved.",
+  "The invoice could not be saved. Your changes are still here. Please try again.": "The invoice could not be saved. Your changes are still here. Please try again.",
+  "The invoice could not be loaded. Reload the page to try again.": "The invoice could not be loaded. Reload the page to try again.",
+  "Your changes could not be preserved. Save the draft before creating a client.": "Your changes could not be preserved. Save the draft before creating a client.",
+  "Clear selection": "Clear selection",
+  "No results found": "No results found"
 }

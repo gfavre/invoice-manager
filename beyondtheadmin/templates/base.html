@@ -2,11 +2,12 @@
 {% load static i18n lang %}
 
 {% block main_content %}
+<a class="sr-only sr-only-focusable" href="#main-content">{% trans "Skip to content" %}</a>
 <div id="wrapper">
   <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion toggled" id="accordionSidebar">
 
     <!-- Nav Item - Dashboard -->
-    <li class="nav-item active">
+    <li class="nav-item{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}">
       <a class="nav-link" href="{% url 'dashboard' %}">
         <i class="bi bi-speedometer"></i>
         <span>{% trans "Dashboard" %}</span></a>
@@ -21,6 +22,12 @@
       {% trans "Invoices" %}
     </div>
 
+    <li class="nav-item{% if request.resolver_match.namespace == 'invoices' %} active{% endif %}">
+      <a class="nav-link" href="{% url 'invoices:list' %}"{% if request.resolver_match.namespace == 'invoices' %} aria-current="page"{% endif %}>
+        <i class="bi bi-files" aria-hidden="true"></i>
+        <span>{% trans "All invoices" %}</span>
+      </a>
+    </li>
     <!-- Nav Item - Pages Collapse Menu -->
     <li class="nav-item">
       <a class="nav-link" href="{% url 'invoices:create' %}" >
@@ -35,7 +42,7 @@
       {% trans "Clients" %}
     </div>
 
-    <li class="nav-item">
+    <li class="nav-item{% if request.resolver_match.namespace == 'clients' %} active{% endif %}">
       <a class="nav-link" href="{% url 'clients:list' %}" >
         <i class="bi bi-people"></i>
         <span>{% trans "All clients" %}</span>
@@ -83,7 +90,7 @@
 
     <!-- Sidebar Toggler (Sidebar) -->
     <div class="text-center d-none d-md-inline">
-      <button class="rounded-circle border-0" id="sidebarToggle"></button>
+      <button class="rounded-circle border-0" id="sidebarToggle" aria-label="{% trans 'Toggle navigation' %}"></button>
     </div>
 
 
@@ -99,7 +106,7 @@
       <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
 
         <!-- Sidebar Toggle (Topbar) -->
-        <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+        <button aria-label="{% trans 'Toggle navigation' %}" id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
           <i class="bi bi-three-dots"></i>
         </button>
 
@@ -113,9 +120,9 @@
           <!-- Nav Item - User Information -->
           <li class="nav-item dropdown no-arrow">
             <a class="nav-link dropdown-toggle" href="#" id="userDropdown"
-               role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+               aria-label="{% trans 'My profile' %}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
               <span class="mr-2 d-none d-lg-inline text-gray-600 small">{{ request.user.name }}</span>
-              <img class="img-profile rounded-circle" src="{% static 'images/undraw_profile.svg' %}">
+              <img alt="" class="img-profile rounded-circle" src="{% static 'images/undraw_profile.svg' %}">
             </a>
             <!-- Dropdown - User Information -->
             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
@@ -146,12 +153,12 @@
       <!-- End of Topbar -->
 
       <!-- Begin Page Content -->
-      <div class="container-fluid p-0 p-sm-2">
+      <div class="container-fluid p-0 p-sm-2" id="main-content" role="main" tabindex="-1">
 
         {% if messages %}
           {% for message in messages %}
             <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">{{ message }}
-              <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span
+              <button type="button" class="close" data-dismiss="alert" aria-label="{% trans 'Close' %}"><span
                   aria-hidden="true">&times;</span></button>
             </div>
           {% endfor %}

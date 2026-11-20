@@ -39,12 +39,12 @@
     ></city-auto-complete>
   </div>
   <div class="form-group">
-    <label for="id_country">Pays</label>
-    <country-select v-model="country" :country="country" topCountry="CH" :autocomplete="true"
+    <label for="id_country">{{ $t("Country") }}</label>
+    <country-select id="id_country" v-model="country" :country="country" topCountry="CH" :autocomplete="true"
                     class-name="form-control"/>
   </div>
   <div class="form-group">
-    <label for="id__email">E-mail</label>
+    <label for="id_email">{{ $t("Email") }}</label>
     <input type="email" name="email" maxlength="254"
            class="emailinput form-control" id="id_email"
            v-model="email"
@@ -105,9 +105,8 @@ export default {
       this.zipCode = client.zip_code;
       this.email = client.contact_email;
     },
-    save(clientUpdateUrl) {
-      this.errors = {};
-      this.$http.patch(clientUpdateUrl, {
+    getData() {
+      return {
         contact_first_name: this.firstName,
         contact_last_name: this.lastName,
         contact_email: this.email,
@@ -116,15 +115,7 @@ export default {
         zip_code: this.zipCode,
         country: this.country,
         client_type: 'person',
-      }).then(response => {
-        this.$emit('saved', response.data)
-      }).catch(error => {
-        if (error.response && error.response.data) {
-            this.errors = error.response.data;
-          } else {
-            console.error(error);
-          }
-      })
+      };
     },
   },
   setup(){

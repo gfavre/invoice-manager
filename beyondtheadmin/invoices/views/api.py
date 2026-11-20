@@ -12,65 +12,29 @@ from beyondtheadmin.api.filters import DatatablesFilterAndPanesBackend
 from beyondtheadmin.clients.models import Client
 from beyondtheadmin.companies.models import Company
 
+from .. import serializers
 from ..models import Invoice, InvoiceLine, InvoicePDF
 from ..pdf import build_content_for_pdf
-from ..serializers import (
-    InvoiceLineSerializer,
-    InvoiceListSerializer,
-    InvoicePDFSerializer,
-    InvoiceSerializer,
-)
 from ..tasks import generate_pdf
 
 
-class InvoiceViewSet(viewsets.ModelViewSet):
-    queryset = Invoice.objects.all()
-    serializer_class = InvoiceSerializer
-
-    def get_object(self):
-        return super().get_object()
-
-    def get_queryset(self):
-        return (
-            Invoice.objects.filter(
-                Q(company__users=self.request.user) | Q(created_by=self.request.user)  # type: ignore
-            )
-            .exclude(status=Invoice.STATUS.canceled)
-            .distinct()
-            .select_related("client", "company")
-        )
-
-    def get_serializer_class(self):
-        if self.action == "list":
-            return InvoiceListSerializer
-        return self.serializer_class
-
-
-class CompanyInvoiceListView(generics.ListAPIView):
+class InvoiceListFiltersMixin:
     filter_backends = (DatatablesFilterAndPanesBackend,)
-    serializer_class = InvoiceListSerializer
-    permission_classes = [permissions.IsAuthenticated]
 
     class Meta:
-        """Meta class for viewset."""
-
         datatables_extra_json = ("get_search_panes",)
 
-    def get_queryset(self):
-        company_obj = get_object_or_404(
-            Company, pk=self.kwargs.get("company_pk"), users=self.request.user
-        )
-        return Invoice.objects.filter(company=company_obj).select_related("client")
-
     def get_search_panes(self):
-        clients = Client.objects.filter(company=self.kwargs.get("company_pk")).annotate(
-            invoice_count=Count("invoices")
-        )
         invoices = self.get_queryset()
+        clients = (
+            Client.objects.filter(invoices__in=invoices)
+            .annotate(invoice_count=Count("invoices"))
+            .order_by("company_name", "contact_last_name")
+        )
         invoice_status = (
             invoices.values("status").annotate(total=Count("status")).order_by("total")
         )
-        current_date = now()
+        current_date = now().date()
         waiting_invoices_qs = invoices.filter(
             due_date__gte=current_date, status=Invoice.STATUS.sent
         )
@@ -132,8 +96,42 @@ class CompanyInvoiceListView(generics.ListAPIView):
         }
 
 
+class InvoiceViewSet(InvoiceListFiltersMixin, viewsets.ModelViewSet):
+    queryset = Invoice.objects.all()
+    serializer_class = serializers.InvoiceSerializer
+
+    def get_object(self):
+        return super().get_object()
+
+    def get_queryset(self):
+        return (
+            Invoice.objects.filter(
+                Q(company__users=self.request.user) | Q(created_by=self.request.user)  # type: ignore
+            )
+            .exclude(status=Invoice.STATUS.canceled)
+            .distinct()
+            .select_related("client", "company")
+        )
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return serializers.InvoiceListSerializer
+        return self.serializer_class
+
+
+class CompanyInvoiceListView(InvoiceListFiltersMixin, generics.ListAPIView):
+    serializer_class = serializers.InvoiceListSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        company_obj = get_object_or_404(
+            Company, pk=self.kwargs.get("company_pk"), users=self.request.user
+        )
+        return Invoice.objects.filter(company=company_obj).select_related("client")
+
+
 class InvoiceLineViewSet(viewsets.ModelViewSet):
-    serializer_class = InvoiceLineSerializer
+    serializer_class = serializers.InvoiceLineSerializer
 
     def get_queryset(self):
         if "invoice_pk" not in self.kwargs:
@@ -145,7 +143,7 @@ class InvoiceLineViewSet(viewsets.ModelViewSet):
 
 
 class InvoicePDFViewSet(viewsets.ReadOnlyModelViewSet):
-    serializer_class = InvoicePDFSerializer
+    serializer_class = serializers.InvoicePDFSerializer
     lookup_field = "version"
 
     def get_queryset(self):

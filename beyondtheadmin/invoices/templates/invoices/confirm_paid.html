@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n crispy_forms_tags switzerland %}
 
-{% block title %}{% trans "Send Invoice" %}{% endblock %}
+{% block title %}{% trans "Payment received" %}{% endblock %}
 
 
 {% block content %}
@@ -29,6 +29,7 @@
         </p>
 
         <form action="" method="post">
+          {% csrf_token %}
           {% crispy form %}
         </form>
       </div>

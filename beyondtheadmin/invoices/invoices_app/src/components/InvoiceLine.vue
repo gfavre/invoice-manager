@@ -1,25 +1,25 @@
 <template>
   <div class="row mb-2">
     <div class="col-md-4">
-      <label :for="'description-' + uuid" class="form-label">
+      <label :for="'description-' + line.uid" class="form-label">
         {{$t("Description")}}<span class="asteriskField">*</span>
       </label>
       <textarea class="form-control" rows="2"
-                :id="'description-' + uuid"
+                :id="'description-' + line.uid"
                 v-model="localDescription" required ref="firstLineField"
                 :class="{'is-invalid': v$.localDescription.$error}"
                 @input="updateLine"
       ></textarea>
       <span class="invalid-feedback" v-if="v$.localDescription.$error">{{ $t("This field is required") }}</span>
     </div>
-    <div class="col-md">
-      <label :for="'quantity-' + uuid" class="form-label">
+    <div class="col-6 col-md">
+      <label :for="'quantity-' + line.uid" class="form-label">
         {{$t("Quantity")}}<span class="asteriskField">*</span>
       </label>
-      <input type="number" class="form-control"
-             :id="'quantity-' + uuid" v-model.number="localQuantity"
+      <input type="number" class="form-control" step="any"
+             :id="'quantity-' + line.uid" v-model.number="localQuantity"
              :class="{'is-invalid': v$.localQuantity.$error}"
-             @change="updateLine"
+             @input="updateLine"
       />
        <span class="invalid-feedback" v-if="v$.localQuantity.required.$invalid">
          {{ $t("This field is required") }}
@@ -28,12 +28,12 @@
          {{ $t("Should be > 0") }}
        </span>
     </div>
-    <div class="col-md">
-      <label :for="'unit-' + uuid" class="form-label">
+    <div class="col-6 col-md">
+      <label :for="'unit-' + line.uid" class="form-label">
         {{$t("Unit")}}<span class="asteriskField">*</span>
       </label>
       <select class="form-control"
-              v-model="localUnit" :id="'unit-' + uuid"
+              v-model="localUnit" :id="'unit-' + line.uid"
               :class="{'is-invalid': v$.localUnit.$error}"
               @change="updateLine"
       >
@@ -44,12 +44,12 @@
         {{ $t("This field is required") }}
       </span>
     </div>
-    <div class="col-md">
-      <label :for="'price-' + uuid" class="form-label">
+    <div class="col-6 col-md">
+      <label :for="'price-' + line.uid" class="form-label">
         {{$t("Unit price")}}<span class="asteriskField">*</span>
       </label>
       <input type="number" class="form-control" step="0.01"
-             v-model.number="localPrice" :id="'price-' + uuid"
+             v-model.number="localPrice" :id="'price-' + line.uid"
               :class="{'is-invalid': v$.localPrice.$error}"
              @input="updateLine"
       />
@@ -57,13 +57,13 @@
         {{ $t("This field is required") }}
       </span>
     </div>
-    <div class="col-md">
-      <label class="form-label" :for="'total-' + uuid">
+    <div class="col-6 col-md">
+      <label class="form-label" :for="'total-' + line.uid">
         {{ $t("Total" )}}
       </label>
-      <span class="form-text total" :id="'total-' + uuid">{{ $formatAmount(total) }}</span>
+      <span class="form-text total" :id="'total-' + line.uid">{{ $formatAmount(total) }}</span>
     </div>
-    <div class="col-md">
+    <div class="col-6 col-md">
       <label>&nbsp;</label><br>
       <a href="#" class="btn btn-link remove-line " @click.prevent="removeLine()">{{ $t("Remove") }}</a>
     </div>
@@ -104,6 +104,7 @@ export default {
     },
     updateLine() {
      this.$emit('update-line', {
+        id: this.line.id,
         description: this.localDescription,
         quantity: this.localQuantity,
         unit: this.localUnit,

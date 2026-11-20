@@ -35,5 +35,14 @@
   "At least one line is required": "Au moins une ligne est requise",
   "Should be > 0": "Doit être > 0",
   "Has to be later than start of invoice period": "Doit être postérieur au début de la période de facturation",
-  "New client": "Nouveau client"
+  "New client": "Nouveau client",
+  "Loading…": "Chargement…",
+  "Saving…": "Enregistrement…",
+  "Check the highlighted fields before saving.": "Vérifiez les champs signalés avant d’enregistrer.",
+  "Draft saved.": "Brouillon enregistré.",
+  "The invoice could not be saved. Your changes are still here. Please try again.": "La facture n’a pas pu être enregistrée. Votre saisie est conservée. Réessayez.",
+  "The invoice could not be loaded. Reload the page to try again.": "La facture n’a pas pu être chargée. Rechargez la page pour réessayer.",
+  "Your changes could not be preserved. Save the draft before creating a client.": "Votre saisie n’a pas pu être conservée. Enregistrez le brouillon avant de créer un client.",
+  "Clear selection": "Effacer la sélection",
+  "No results found": "Aucun résultat"
 }

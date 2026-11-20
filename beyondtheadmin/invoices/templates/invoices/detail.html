@@ -210,16 +210,20 @@
 <body>
 {% block navigation %}
   <nav class="navbar navbar-expand-lg navbar-light bg-dark d-print-none">
-    <div class="container-fluid">
+    <div class="container-fluid d-flex flex-wrap" style="gap: .5rem">
+      {% if user.is_authenticated %}
+        <a class="btn btn-outline-light" href="{{ invoice.company.get_absolute_url }}">{% trans "Back to invoices" %}</a>
+        <span class="text-white">{{ invoice.code }} · {{ invoice.get_status_display }}</span>
+      {% endif %}
       {% if invoice.is_ready %}
-        <button class="btn btn-lg btn-primary " id="download-button">
+        <button class="btn btn-lg btn-primary " type="button" id="download-button" aria-live="polite">
           <span class="label"><i class="bi bi-file-earmark-text"></i>&nbsp; {% trans "Download" %}</span>
           <span class="loading d-none">
           <div class="spinner-border spinner-border-sm" role="status"></div>
           {% trans "Generating PDF..." %}
         </span>
           <span class="error d-none">
-          <i class="bi bi-exclamation-triangle"></i>&nbsp; {% trans "Error" %}
+          <i class="bi bi-exclamation-triangle"></i>&nbsp; {% trans "PDF unavailable. Retry" %}
         </span>
         </button>
       {% endif %}
@@ -228,17 +232,19 @@
         {% if invoice.is_draft and invoice.is_ready %}
           <span>
             <a class="btn btn-lg btn-success" href="{{ invoice.get_send_url }}">
-              <i class="bi bi-box-arrow-right"></i>&nbsp; {% trans "Send" %}
+              <i class="bi bi-box-arrow-right"></i>&nbsp; {% trans "Send by email" %}
             </a>
-            <a class="btn btn-lg btn-success" href="{{ invoice.get_snail_mail_url }}">
-              <i class="bi bi-mailbox"></i>&nbsp; {% trans "Mark as sent" %}
+            <a class="btn btn-lg btn-outline-light" href="{{ invoice.get_snail_mail_url }}">
+              <i class="bi bi-mailbox"></i>&nbsp; {% trans "Mark as sent by post" %}
             </a>
           </span>
         {% endif %}
 
+        {% if invoice.is_draft %}
         <a class="btn btn-lg btn-secondary" href="{{ invoice.get_edit_url }}">
           <i class="bi bi-pencil"></i>&nbsp; {% trans "Edit" %}
         </a>
+        {% endif %}
       {% endif %}
     </div>
 
@@ -419,51 +425,7 @@
 
 {% block js %}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-  <script>
-    $(document).ready(function () {
-
-      let refresh = function () {
-        $('#qrbill').html('<img src="{% buildfullurl invoice.get_qrbill_url %}" style="width:100%">');
-      };
-
-
-      $('body').on('click', '#download-button:not(.btn-danger)', function (event) {
-        event.preventDefault();
-        function doPoll() {
-          const url = "{{ invoice.get_pdf_generation_url }}";
-          $('#download-button .label').addClass('d-none');
-          $('#download-button .loading').removeClass('d-none');
-          $.get(url).done(function (data) {
-            if (data.status === 'ready') {
-              const a = document.createElement('a');
-              document.body.appendChild(a);
-              a.style = 'display: none';
-              a.href = data.pdf;
-              a.download = ''
-              a.click();
-              $('#download-button .label').removeClass('d-none');
-              $('#download-button .loading').addClass('d-none');
-            } else if (data.status === 'error') {
-              $('#download-button .loading').addClass('d-none');
-              $('#download-button .error').removeClass('d-none');
-              $('#download-button').toggleClass(['btn-primary', 'btn-danger']);
-
-            } else {
-              setTimeout(doPoll, 500);
-            }
-          }).fail(function () {
-            $('#download-button .loading').addClass('d-none');
-            $('#download-button .error').removeClass('d-none');
-            $('#download-button').toggleClass(['btn-primary', 'btn-danger']);
-          })
-        }
-
-        doPoll()
-      });
-
-      //$(this).attr('href', '{% buildfullurl invoice.get_pdf_generation_url %}');
-    });
-  </script>
+  {% include "invoices/_pdf_download_script.html" %}
 {% endblock %}
 
 </body>

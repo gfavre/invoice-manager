@@ -30,5 +30,13 @@
   "First name": "First name",
   "Last name": "Last name",
   "Default VAT rate for {company} is {vatRate}%": "Default VAT rate for {company} is {vatRate}%",
-  "Default hourly rate for {company} is {hourlyRate}": "Default hourly rate for {company} is {hourlyRate}"
+  "Default hourly rate for {company} is {hourlyRate}": "Default hourly rate for {company} is {hourlyRate}",
+  "Loading…": "Loading…",
+  "Saving…": "Saving…",
+  "Check the highlighted fields before saving.": "Check the highlighted fields before saving.",
+  "Save client": "Save client",
+  "The client could not be saved. Your changes are still here. Please try again.": "The client could not be saved. Your changes are still here. Please try again.",
+  "The client could not be loaded. Reload the page to try again.": "The client could not be loaded. Reload the page to try again.",
+  "Email": "Email",
+  "Invoice code prefix": "Invoice code prefix"
 }

@@ -1,56 +1,59 @@
 <template>
+  <p v-if="isLoading" role="status">{{ $t('Loading…') }}</p>
+  <p v-if="isSaving" role="status">{{ $t('Saving…') }}</p>
+  <div v-if="saveError" class="alert alert-danger" role="alert">{{ saveError }}</div>
 
   <div class="card-header border-bottom">
     <!-- Wizard navigation-->
-    <div class="nav nav-pills nav-justified flex-column flex-xl-row nav-wizard" id="wizard-steps" role="tablist">
+    <div class="nav nav-pills nav-justified flex-column flex-xl-row nav-wizard" id="wizard-steps" role="navigation" :aria-label="$t('Company settings')">
       <!-- Wizard navigation item 1-->
 
       <!-- find a way to add aria-selected="true" -->
-      <a class="nav-item nav-link" href="#wizard1" data-bs-toggle="tab" role="tab"
+      <button type="button" class="nav-item nav-link border-0"
          aria-controls="wizard1"
-         :class="{'active': stepIndex === 1}" @click="stepIndex=1">
+         :class="{'active': stepIndex === 1}" :disabled="loadFailed || isSaving || isLoading || !stepsFinished[0]" :aria-current="stepIndex === 1 ? 'step' : undefined" @click="goToStep(1)">
         <div class="wizard-step-icon">1</div>
         <div class="wizard-step-text">
           <div class="wizard-step-text-name">{{ $t("Company") }}</div>
           <div class="wizard-step-text-details">{{ $t("Contact informations") }}</div>
         </div>
-      </a>
+      </button>
       <!-- Wizard navigation item 2-->
-      <a class="nav-item nav-link" id="wizard2-tab" href="#wizard2" data-bs-toggle="tab" role="tab"
+      <button type="button" class="nav-item nav-link border-0" id="wizard2-tab"
          aria-controls="wizard2"
-         :class="{'active': stepIndex === 2, disabled: !stepsFinished[1]}" @click="stepIndex=2">
+         :class="{'active': stepIndex === 2, disabled: !stepsFinished[1]}" :disabled="loadFailed || isSaving || isLoading || !stepsFinished[1]" :aria-current="stepIndex === 2 ? 'step' : undefined" @click="goToStep(2)">
         <div class="wizard-step-icon">2</div>
         <div class="wizard-step-text">
           <div class="wizard-step-text-name">{{ $t("Payment") }}</div>
           <div class="wizard-step-text-details">{{ $t("How you will get paid") }}</div>
         </div>
-      </a>
+      </button>
       <!-- Wizard navigation item 3-->
-      <a class="nav-item nav-link" id="wizard3-tab" href="#wizard3" data-bs-toggle="tab" role="tab"
+      <button type="button" class="nav-item nav-link border-0" id="wizard3-tab"
          aria-controls="wizard3"
-         :class="{'active': stepIndex === 3, disabled: !stepsFinished[2]}" @click="stepIndex=3">
+         :class="{'active': stepIndex === 3, disabled: !stepsFinished[2]}" :disabled="loadFailed || isSaving || isLoading || !stepsFinished[2]" :aria-current="stepIndex === 3 ? 'step' : undefined" @click="goToStep(3)">
         <div class="wizard-step-icon">3</div>
         <div class="wizard-step-text">
           <div class="wizard-step-text-name">{{ $t("Invoices") }}</div>
           <div class="wizard-step-text-details">{{ $t("What invoices will look like") }}</div>
         </div>
-      </a>
+      </button>
 
-       <a class="nav-item nav-link" id="wizard3-tab" href="#wizard4" data-bs-toggle="tab" role="tab"
+       <button type="button" class="nav-item nav-link border-0" id="wizard3-tab"
          aria-controls="wizard3"
-         :class="{'active': stepIndex === 4, disabled: !stepsFinished[3]}" @click="stepIndex=4">
+         :class="{'active': stepIndex === 4, disabled: !stepsFinished[3]}" :disabled="loadFailed || isSaving || isLoading || !stepsFinished[3]" :aria-current="stepIndex === 4 ? 'step' : undefined" @click="goToStep(4)">
         <div class="wizard-step-icon">4</div>
         <div class="wizard-step-text">
           <div class="wizard-step-text-name">{{ $t("Emails") }}</div>
           <div class="wizard-step-text-details">{{ $t("How are the invoices sent") }}</div>
         </div>
-      </a>
+      </button>
 
 
     </div>
   </div>
 
-  <fieldset class="border-left-info shadow" v-if="stepIndex === 1">
+  <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-left-info shadow" id="wizard1" v-if="stepIndex === 1">
     <legend>{{ $t("Step 1") }}</legend>
     <p class="lead">{{ $t("Setup your company's contact informations") }}</p>
     <div class="form-group">
@@ -63,10 +66,10 @@
     <CompanyForm ref="companyForm"
                  :company="company"
                  @next="nextStep"
-                 @update="onCompanyUpdate"
+                 :on-update="onCompanyUpdate"
     />
   </fieldset>
-  <fieldset class="border-left-warning shadow" v-if="stepIndex === 2">
+  <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-left-warning shadow" id="wizard2" v-if="stepIndex === 2">
     <legend>{{ $t("Step 2") }}</legend>
     <p class="lead">{{ $t("Setup your payment and banking informations") }}</p>
     <BankingForm ref="bankingForm"
@@ -74,30 +77,30 @@
                  :ibanUrl="urls.ibanUrl"
                  @prev="previousStep"
                  @next="nextStep"
-                 @update="onCompanyUpdate"
+                 :on-update="onCompanyUpdate"
     />
   </fieldset>
-  <fieldset class="border-left-primary shadow" v-if="stepIndex === 3">
+  <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-left-primary shadow" id="wizard3" v-if="stepIndex === 3">
     <legend>{{ $t("Step 3") }}</legend>
     <p class="lead">{{ $t("Setup the invoices' look and feel") }}</p>
-    <InvoiceSettingsForm ref="invoiceSettingsForm"
+    <InvoiceSettingsForm @error="showSaveError" @busy="isSaving = $event" ref="invoiceSettingsForm"
                          :company="company"
                          :update-logo-url="urls.updateLogoUrl"
                          :update-signature-image-url="urls.updateSignatureImageUrl"
                          @prev="previousStep"
                          @next="nextStep"
-                         @update="onCompanyUpdate"
+                         :on-update="onCompanyUpdate"
     />
   </fieldset>
 
-    <fieldset class="border-left-primary shadow" v-if="stepIndex === 4">
+    <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-left-primary shadow" id="wizard4" v-if="stepIndex === 4">
     <legend>{{ $t("Step 4") }}</legend>
     <p class="lead">{{ $t("Setup the email used to send invoices") }}</p>
     <InvoiceEmailForm ref="invoiceEmailForm"
                          :company="company"
                          @prev="previousStep"
                          @submit="submit"
-                         @update="onCompanyUpdate"
+                         :on-update="onCompanyUpdate"
     />
   </fieldset>
 
@@ -127,6 +130,8 @@ import CompanySearch from "@/components/CompanySearch.vue";
 import BankingForm from "@/components/BankingForm.vue";
 import InvoiceSettingsForm from "@/components/InvoiceSettingsForm.vue";
 import InvoiceEmailForm from "@/components/InvoiceEmailForm.vue";
+
+const WIZARD_FORM_REFS = ['companyForm', 'bankingForm', 'invoiceSettingsForm', 'invoiceEmailForm'];
 
 const localToServerFieldMapping = {
   "zipCode": "zip_code",
@@ -170,7 +175,12 @@ export default {
     return {
       searchTerm: '',
       stepIndex: 1,
-      stepsFinished: [false, false, false, false],
+      pendingStep: null,
+      stepsFinished: [true, false, false, false],
+      isSaving: false,
+      isLoading: false,
+      loadFailed: false,
+      saveError: '',
       company: {
         id: '',
         name: '',
@@ -229,20 +239,33 @@ export default {
       this.company.zipCode = company.zip_code;
       this.company.vatId = company.vat_id;
       this.$refs.companyForm.setCompany(this.company);
-      this.$refs.bankingForm.setCompany(this.company);
+      this.$refs.bankingForm?.setCompany(this.company);
+    },
+    async goToStep(target) {
+      if (this.isSaving || this.isLoading || this.loadFailed || this.pendingStep !== null ||
+          target === this.stepIndex || !this.stepsFinished[target - 1]) return;
+      this.pendingStep = target;
+      try {
+        await this.$refs[WIZARD_FORM_REFS[this.stepIndex - 1]].handleSubmit(-1);
+      } finally {
+        this.pendingStep = null;
+      }
     },
     nextStep() {
       this.stepsFinished[this.stepIndex] = true;
-      this.stepIndex += 1;
+      this.stepIndex = this.pendingStep || this.stepIndex + 1;
     },
     previousStep() {
-      this.stepIndex -= 1;
+      this.stepIndex = this.pendingStep || this.stepIndex - 1;
     },
     submit() {
       this.stepsFinished[3] = true;
       window.location.href = this.urls.successUrl;
     },
-    onCompanyUpdate(fields) {
+    async onCompanyUpdate(fields) {
+      if (this.isSaving) return false;
+      this.isSaving = true;
+      this.saveError = "";
       let serverFields = {};
       for (const [field, value] of Object.entries(fields)) {
         this.company[field] = value; // update locally (for instant feedback, will be overwritten by server response)
@@ -251,13 +274,19 @@ export default {
       const url = this.company.id ? this.urls.companyUpdateUrl : this.urls.companiesUrl;
 
       const httpMethod = this.company.id ? 'patch' : 'post';
-      this.$http[httpMethod](url, serverFields)
-        .then(response => {
-          this.setCompany(response.data)
-        })
-        .catch(error => {
-          console.error('Error:', error);
-        });
+      try {
+        const response = await this.$http[httpMethod](url, serverFields);
+        this.setCompany(response.data);
+        return true;
+      } catch (error) {
+        this.showSaveError(error);
+        return false;
+      } finally {
+        this.isSaving = false;
+      }
+    },
+    showSaveError() {
+      this.saveError = this.$t('The company could not be saved. Your changes are still here. Please try again.');
     },
 
     cleanCompany(companyServerData) {
@@ -269,15 +298,19 @@ export default {
       this.urls.companyUpdateUrl = this.urls.companiesUrl + companyServerData.id + '/';
       this.company = this.cleanCompany(companyServerData);
       this.company.fromEmail = this.defaultFromEmail;
+      this.urls.updateLogoUrl = this.urls.companyUpdateUrl + 'update_logo/';
+      this.urls.updateSignatureImageUrl = this.urls.companyUpdateUrl + 'update_signature_image/';
     },
     loadCompany() {
+      this.isLoading = true;
       this.$http.get(this.urls.companyUpdateUrl).then(response => {
         const company = response.data;
         this.setCompany(company);
         this.$refs.companyForm.setCompany(this.company);
-      }).catch(error => {
-        console.log(error)
-      });
+      }).catch(() => {
+        this.loadFailed = true;
+        this.saveError = this.$t('The company could not be loaded. Reload the page to try again.');
+      }).finally(() => { this.isLoading = false; });
     },
   },
   computed: {

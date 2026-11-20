@@ -67,7 +67,7 @@
 
               </tr>
               </thead>
-              {% for invoice in company.open_invoices|slice:":5" %}
+              {% for invoice in company.pending_invoices %}
                 <tr>
                   <td
                     class="border-left-{% if invoice.is_paid %}success{% elif invoice.is_overdue %}danger{% elif invoice.is_sent %}primary{% else %}secondary{% endif %}">
@@ -101,6 +101,10 @@
                     </a>
                   </td>
                 </tr>
+              {% empty %}
+                <tr><td colspan="4">{% trans "No invoices to follow up." %}
+                  <a href="{{ company.create_invoice_url }}">{% trans "Add invoice" %}</a>
+                </td></tr>
               {% endfor %}
 
             </table>
@@ -108,7 +112,7 @@
 
           <a class="card-footer" href="{{ company.get_absolute_url }}">
             <div class="d-flex align-items-center justify-content-between small text-body">
-              {% trans "Details" %}
+              {% trans "All invoices" %}
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                    class="feather feather-arrow-right">
@@ -191,7 +195,7 @@
                   },
                   options: {
                     legend: {
-                      display: false,
+                      display: true,
                     },
                     tooltips: {
                       backgroundColor: "rgb(255,255,255)",

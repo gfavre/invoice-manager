@@ -51,7 +51,7 @@ export default {
       required: true
     },
   },
-  emits: ["prev", "next"],
+  emits: ["prev", "submit"],
   data: function () {
     return {
       emailSignature: this.company.emailSignature,
@@ -86,12 +86,13 @@ ${this.company.name}
     this.emailSignature = this.company.emailSignature || this.defaultSignature;
   },
   methods: {
-    handleSubmit(step) {
-      this.onUpdate({
+    async handleSubmit(step) {
+      const saved = await this.onUpdate({
         emailSignature: this.emailSignature,
         fromEmail: this.fromEmail,
         bccEmail: this.bccEmail,
       });
+      if (!saved) return;
       if (step === -1) {
         this.$emit("prev");
       } else {

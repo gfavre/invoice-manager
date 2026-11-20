@@ -79,5 +79,10 @@
   "Default delay in days to due date": "Standardverzug in Tagen bis zum Fälligkeitsdatum",
   "Enable VAT calculation": "MwSt.-Berechnung aktivieren",
   "Show bank details on invoice": "Bankverbindung auf der Rechnung anzeigen",
-  "The QR-bill payment slip always includes them regardless of this setting": "Der QR-Zahlteil enthält sie unabhängig von dieser Einstellung immer"
+  "The QR-bill payment slip always includes them regardless of this setting": "Der QR-Zahlteil enthält sie unabhängig von dieser Einstellung immer",
+  "Loading…": "Wird geladen…",
+  "Saving…": "Wird gespeichert…",
+  "The company could not be saved. Your changes are still here. Please try again.": "Das Unternehmen konnte nicht gespeichert werden. Ihre Eingaben bleiben erhalten. Versuchen Sie es erneut.",
+  "The company could not be loaded. Reload the page to try again.": "Das Unternehmen konnte nicht geladen werden. Laden Sie die Seite erneut.",
+  "Company settings": "Unternehmenseinstellungen"
 }

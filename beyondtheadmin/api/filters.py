@@ -32,7 +32,7 @@ def cleanup_value(model_class, accessor, values):
     if model_field.get_internal_type() == "ForeignKey":
         return f"{accessor}__in", values
     if model_field.get_internal_type() == "UUIDField":
-        return f"{accessor}", values[0]
+        return f"{accessor}__in", values
     return accessor, values
 
 

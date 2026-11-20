@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.views.generic import DeleteView, ListView, TemplateView
 
+from beyondtheadmin.companies.models import Company
 from beyondtheadmin.dashboard.permissions import HasCompanyMixin
 from beyondtheadmin.invoices.models import Invoice
 
@@ -24,6 +25,10 @@ class ClientAppView(LoginRequiredMixin, HasCompanyMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        company_pk = self.request.GET.get("company")
+        if company_pk:
+            company = get_object_or_404(Company, pk=company_pk, users=self.request.user)
+            context["company_id"] = company.pk
         if "pk" in self.kwargs:
             context["client_id"] = self.kwargs["pk"]
             context["client"] = get_object_or_404(
@@ -34,10 +39,13 @@ class ClientAppView(LoginRequiredMixin, HasCompanyMixin, TemplateView):
             context["redirect_to_invoice"] = 1
             if is_valid_uuid(invoice_param):
                 try:
-                    invoice = Invoice.objects.get(pk=invoice_param)
+                    invoice = Invoice.objects.get(
+                        pk=invoice_param, company__users=self.request.user
+                    )
                     if not invoice.check_rights(self.request.user):
                         raise Invoice.DoesNotExist()
                     success_url = invoice.get_edit_url()
+                    context["company_id"] = invoice.company_id
                 except Invoice.DoesNotExist:
                     success_url = reverse_lazy("invoices:create")
             else:

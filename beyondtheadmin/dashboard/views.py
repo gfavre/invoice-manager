@@ -35,7 +35,16 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["companies"] = Company.objects.filter(users=self.request.user)
+        companies = list(Company.objects.filter(users=self.request.user))
+        for company in companies:
+            company.pending_invoices = (
+                Invoice.objects.filter(
+                    company=company, status__in=(Invoice.STATUS.draft, Invoice.STATUS.sent)
+                )
+                .select_related("client")
+                .order_by("due_date")[:5]
+            )
+        context["companies"] = companies
         context["company_form"] = CompanyForm()
 
         return context

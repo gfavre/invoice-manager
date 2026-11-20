@@ -42,14 +42,14 @@
           <div class="mb-3 row">
             <label for="recipient" class="col-sm-2 col-form-label">{% trans "Attachment" %}</label>
             <div class="col-sm-10">
-              <button class="btn btn-link" id="download-button">
+              <button type="button" class="btn btn-link" id="download-button" aria-live="polite">
                 <span class="label"><i class="bi bi-file-earmark-text"></i>&nbsp; {% trans "Invoice" %}</span>
                 <span class="loading d-none">
                   <div class="spinner-border spinner-border-sm" role="status"></div>
                   {% trans "Generating PDF..." %}
                 </span>
                 <span class="error d-none">
-                  <i class="bi bi-exclamation-triangle"></i>&nbsp; {% trans "Error" %}
+                  <i class="bi bi-exclamation-triangle"></i>&nbsp; {% trans "PDF unavailable. Retry" %}
                 </span>
               </button>
             </div>
@@ -66,42 +66,5 @@
 
 {% block javascript %}
   {{ block.super }}
-  <script>
-    $(document).ready(function () {
-      $('body').on('click', '#download-button:not(.btn-danger)', function (event) {
-
-        event.preventDefault();
-
-        function doPoll() {
-          const url = "{{ invoice.get_pdf_generation_url }}";
-          $('#download-button .label').addClass('d-none');
-          $('#download-button .loading').removeClass('d-none');
-          $.get(url).done(function (data) {
-            if (data.status === 'ready') {
-              const a = document.createElement('a');
-              document.body.appendChild(a);
-              a.style = 'display: none';
-              a.href = data.pdf;
-              a.download = ''
-              a.click();
-              $('#download-button .label').removeClass('d-none');
-              $('#download-button .loading').addClass('d-none');
-            } else if (data.status === 'error') {
-              $('#download-button .loading').addClass('d-none');
-              $('#download-button .error').removeClass('d-none');
-              $('#download-button').toggleClass(['btn-primary', 'btn-danger']);
-
-            } else {
-              setTimeout(doPoll, 500);
-            }
-          }).fail(function () {
-            $('#download-button .loading').addClass('d-none');
-            $('#download-button .error').removeClass('d-none');
-            $('#download-button').toggleClass(['btn-primary', 'btn-danger']);
-          });
-        }
-        doPoll()
-      });
-    });
-  </script>
+  {% include "invoices/_pdf_download_script.html" %}
 {% endblock %}

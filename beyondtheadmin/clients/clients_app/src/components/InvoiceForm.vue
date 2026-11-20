@@ -92,7 +92,7 @@
     <div class="col-md ">
       <div id="div_id_slug" class="form-group">
         <label for="id_slug" class=" requiredField">
-          {{ $t('Slug') }}<span class="asteriskField">*</span>
+          {{ $t('Invoice code prefix') }}<span class="asteriskField">*</span>
         </label>
         <input type="text" name="slug" maxlength="15" class="textinput textInput form-control"
                required="" id="id_slug"
@@ -193,8 +193,8 @@ export default {
         }
       }
     },
-    save(clientUpdateUrl) {
-      this.$http.patch(clientUpdateUrl, {
+    getData() {
+      return {
         currency: this.currency,
         invoice_current_count: this.invoiceCurrentCount,
         language: this.language,
@@ -202,11 +202,7 @@ export default {
         payment_delay_days: this.paymentDelayDays,
         slug: this.slug,
         vat_rate: this.vatRate,
-      }).then(response => {
-        this.$emit('saved', response.data)
-      }).catch(error => {
-        console.error(error)
-      });
+      };
     },
     validateNumberInput(value) {
       return !isNaN(value) && value !== null && value !== '';

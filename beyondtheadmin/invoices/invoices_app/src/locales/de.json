@@ -35,5 +35,14 @@
   "At least one line is required": "Mindestens eine Zeile ist erforderlich",
   "Should be > 0": "Sollte > 0 sein",
   "Has to be later than start of invoice period": "Muss später als der Beginn des Rechnungszeitraums sein",
-  "New client": "Neuer Kunde"
+  "New client": "Neuer Kunde",
+  "Loading…": "Wird geladen…",
+  "Saving…": "Wird gespeichert…",
+  "Check the highlighted fields before saving.": "Prüfen Sie die markierten Felder vor dem Speichern.",
+  "Draft saved.": "Entwurf gespeichert.",
+  "The invoice could not be saved. Your changes are still here. Please try again.": "Die Rechnung konnte nicht gespeichert werden. Ihre Eingaben bleiben erhalten. Versuchen Sie es erneut.",
+  "The invoice could not be loaded. Reload the page to try again.": "Die Rechnung konnte nicht geladen werden. Laden Sie die Seite erneut.",
+  "Your changes could not be preserved. Save the draft before creating a client.": "Ihre Eingaben konnten nicht zwischengespeichert werden. Speichern Sie den Entwurf, bevor Sie einen Kunden erstellen.",
+  "Clear selection": "Auswahl löschen",
+  "No results found": "Keine Ergebnisse"
 }

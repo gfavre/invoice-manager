@@ -1,0 +1,53 @@
+{% load i18n %}
+<section class="invoice-list-panel" id="invoice-list" data-url="{{ invoice_api_url }}" data-create-url="{{ create_invoice_url }}" aria-label="{% trans 'Invoices' %}">
+  {% if not standalone %}
+    <header class="invoice-panel-heading">
+      <h2>{% trans "Invoices" %}</h2>
+      <a href="{{ create_invoice_url }}" class="btn btn-primary invoice-create"><span aria-hidden="true">+</span> {% trans "New invoice" %}</a>
+    </header>
+  {% endif %}
+  <div class="invoice-state-filters" aria-label="{% trans 'Invoice status' %}"></div>
+  <div class="invoice-toolbar">
+    <div class="invoice-search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <label class="sr-only" for="invoice-search">{% trans "Search invoices" %}</label>
+      <input type="search" id="invoice-search" class="form-control" placeholder="{% trans 'Search by client, reference or title' %}" autocomplete="off">
+    </div>
+    <div class="invoice-toolbar-filters">
+      <details class="invoice-filter" data-filter="client">
+        <summary><i class="bi bi-people" aria-hidden="true"></i> {% trans "Client" %}<span class="invoice-filter-count" hidden></span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+        <div class="invoice-filter-panel"><fieldset><legend class="sr-only">{% trans "Client" %}</legend><div class="invoice-filter-options"></div></fieldset></div>
+      </details>
+      <details class="invoice-filter" data-filter="year">
+        <summary><i class="bi bi-calendar3" aria-hidden="true"></i> {% trans "Year" %}<span class="invoice-filter-count" hidden></span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+        <div class="invoice-filter-panel"><fieldset><legend class="sr-only">{% trans "Year" %}</legend><div class="invoice-filter-options"></div></fieldset></div>
+      </details>
+      <button type="button" class="invoice-reset" hidden><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {% trans "Reset filters" %}</button>
+    </div>
+  </div>
+  <div class="invoice-list-error" role="alert" hidden>
+    <span>{% trans "Invoices could not be loaded. Please try again." %}</span>
+    <button class="btn btn-sm btn-outline-danger" type="button" data-retry>{% trans "Retry" %}</button>
+  </div>
+  <table class="table invoice-table" id="invoices" aria-label="{% trans 'Invoices' %}">
+    <thead>
+      <tr>
+        <th class="invoice-reference">{% trans "Invoice" %}</th>
+        <th>{% trans "Client" %}</th>
+        <th>{% trans "Invoice date" %}</th>
+        <th>{% trans "Due date" %}</th>
+        <th>{% trans "Status" %}</th>
+        <th class="text-right">{% trans "Amount" %}</th>
+        <th class="text-right"><span class="sr-only">{% trans "Actions" %}</span></th>
+        <th>{% trans "Overdue" %}</th>
+        <th>{% trans "Year" %}</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <div class="invoice-page-summary" hidden>
+    <span>{% trans "Total on this page" %}</span>
+    <output class="invoice-page-totals" aria-live="polite"></output>
+  </div>
+  <noscript><p class="p-4">{% trans "Enable JavaScript to search and filter your invoices." %}</p></noscript>
+</section>

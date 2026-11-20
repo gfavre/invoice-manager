@@ -16,18 +16,21 @@
     </header>
     <section class="container headed-content">
       <div class="card">
-        <div class="card-body">
+        <div class="card-body" :aria-busy="isSaving || isLoading">
+          <p v-if="isLoading" role="status">{{ $t('Loading…') }}</p>
+          <div v-if="saveError" ref="saveError" tabindex="-1" class="alert alert-danger" role="alert">{{ saveError }}</div>
+          <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-0 p-0 m-0">
           <div class="form-row form-row">
             <div class="form-group col-md-6 mb-0" v-if="companies.length > 1">
               <div id="div_id_company" class="form-group">
                 <label for="id_company" class=" requiredField">
                   {{ $t("Company") }}<span class="asteriskField">*</span>
                 </label>
-                <typeahead-input :items="companies" @select="handleCompanySelect"
+                <typeahead-input input-id="id_company" :items="companies" @select="handleCompanySelect"
                                  :value="selectedCompanyName"
                                  :class="{ 'is-invalid': v$.company.$error }"
                 ></typeahead-input>
-                <span class="invalid-feedback" v-if="v$.company.required.$invalid">
+                <span class="invalid-feedback" v-if="v$.company.id.required.$invalid">
                   {{ $t("This field is required") }}
                 </span>
               </div>
@@ -39,7 +42,7 @@
                   {{ $t("Client") }}<span class="asteriskField">*</span>
                 </label>
                 <div class="input-group">
-                  <typeahead-input :items="clients" @select="handleClientSelect"
+                  <typeahead-input input-id="id_client" :items="clients" @select="handleClientSelect"
                                    :value="selectedClientName"
                                    :class="{ 'is-invalid': v$.client.$error }"
                                    :is-grouped="true"
@@ -50,7 +53,7 @@
                     </button>
                   </div>
                 </div>
-                <span class="invalid-feedback" v-if="v$.client.required.$invalid">
+                <span class="invalid-feedback" v-if="v$.client.id.required.$invalid">
                   {{ $t("This field is required") }}
                 </span>
               </div>
@@ -59,10 +62,10 @@
           <div class="form-row form-row">
             <div class="form-group col-md-6 mb-0">
               <div id="div_id_displayed_date" class="form-group">
-                <label for="id_displayed_date" class="">
+                <label for="dp-input-invoice-date" class="">
                   {{ $t("Invoice date") }}<span class="asteriskField">*</span>
                 </label>
-                <VueDatePicker v-model="invoice.displayed_date"
+                <VueDatePicker uid="invoice-date" v-model="invoice.displayed_date"
                                :class="{ 'is-invalid': v$.invoice.displayed_date.$error }"
                                :enable-time-picker="false"
                                :format="formatDate"
@@ -79,10 +82,10 @@
             </div>
             <div class="form-group col-md-6 mb-0">
               <div id="div_id_due_date" class="form-group">
-                <label for="id_due_date" class="requiredField">
+                <label for="dp-input-due-date" class="requiredField">
                   {{ $t("Due date") }}<span class="asteriskField">*</span>
                 </label>
-                <VueDatePicker v-model="invoice.due_date"
+                <VueDatePicker uid="due-date" v-model="invoice.due_date"
                                :enable-time-picker="false"
                                :format="formatDate"
                                :min-date="invoice.displayed_date"
@@ -121,7 +124,7 @@
           </div>
           <div id="div_id_description" class="form-group">
             <label for="id_description" class="">{{ $t("Description") }}</label>
-            <Editor v-model="invoice.description"
+            <Editor id="id_description" v-model="invoice.description"
                     api-key="nf16mminr724hh5tj7jgizwldbt3wy1rhmriy9trfwefr4wq"
                     :init="{
       language: tinyMCELang,
@@ -138,8 +141,8 @@
           </div>
           <div class="form-row form-row">
             <div class="form-group col-md-6 mb-0">
-              <label for="id_period_start" class="">{{ $t("Start of invoice period") }}</label>
-              <VueDatePicker v-model="invoice.period_start"
+              <label for="dp-input-period-start" class="">{{ $t("Start of invoice period") }}</label>
+              <VueDatePicker uid="period-start" v-model="invoice.period_start"
                              :class="{ 'is-invalid': v$.invoice.period_start.$error }"
                              :enable-time-picker="false"
                              :format="formatDate"
@@ -153,8 +156,8 @@
               </span>
             </div>
             <div class="form-group col-md-6 mb-0">
-              <label for="id_period_end" class="">{{ $t("End of invoice period") }}</label>
-              <VueDatePicker v-model="invoice.period_end"
+              <label for="dp-input-period-end" class="">{{ $t("End of invoice period") }}</label>
+              <VueDatePicker uid="period-end" v-model="invoice.period_end"
                              :class="{ 'is-invalid': v$.invoice.period_end.$error }"
                              :enable-time-picker="false"
                              :format="formatDate"
@@ -242,8 +245,13 @@
             <dt class="col-3 text-right">{{ $t("Total") }}</dt>
             <dd class="col-9 text-left">{{ currency }} {{ $formatAmount(invoice.total) }}</dd>
           </dl>
-          <a href="#" @click.prevent="saveInvoice(true)" class="btn btn-primary">{{ $t('Save & Preview') }}</a>&nbsp;
-          <a href="#" @click.prevent="saveInvoice(false)" class="btn btn-secondary">{{ $t('Save draft') }}</a>
+          <p v-if="saveMessage" class="alert alert-success" role="status">{{ saveMessage }}</p>
+          <div class="d-flex flex-wrap" style="gap: .5rem">
+            <button type="button" @click="saveInvoice(true)" class="btn btn-primary">{{ $t('Save & Preview') }}</button>
+            <button type="button" @click="saveInvoice(false)" class="btn btn-secondary">{{ $t('Save draft') }}</button>
+            <span v-if="isSaving" role="status">{{ $t('Saving…') }}</span>
+          </div>
+          </fieldset>
         </div>
       </div>
     </section>
@@ -267,6 +275,12 @@ import '@vuepic/vue-datepicker/dist/main.css'
 import InvoiceLine from '@/components/InvoiceLine.vue'
 import TypeaheadInput from '@/components/TypeaheadInput.vue';
 
+
+const DRAFT_STORAGE_PREFIX = 'bta.invoice.client-return';
+const EMPTY_INVOICE_PARAM = 'new';
+const CLIENT_QUERY_PARAM = 'client';
+const COMPANY_QUERY_PARAM = 'company';
+const INVOICE_QUERY_PARAM = 'invoice';
 
 export default {
   name: 'App',
@@ -309,6 +323,12 @@ export default {
   },
   data() {
     return {
+      isSaving: false,
+      isLoading: true,
+      loadFailed: false,
+      saveError: "",
+      saveMessage: "",
+      draftStorageKey: "",
       companies: [],
       company: {},
       selectedCompanyName: '',
@@ -406,16 +426,19 @@ export default {
         this.company = {};
         return;
       }
+      this.client = {};
+      this.selectedClientName = '';
       this.fetchCompany(company.id).then(() => {
         this.regenVat();
-        this.updateClientsList();
+        return this.updateClientsList();
       });
     },
     async fetchCompany(companyId) {
       const response = await this.$http.get(`${this.urls.companiesUrl}${companyId}/`);
       this.company = response.data;
+      this.vatEnabled = this.company.enable_vat;
       this.selectedCompanyName = this.company.name;
-      this.updateClientsList();
+      return this.updateClientsList();
     },
     async fetchClient(clientId) {
       const response = await this.$http.get(`${this.urls.clientsUrl}${clientId}/`);
@@ -424,7 +447,7 @@ export default {
       this.updateDueDate();
     },
     async fetchInvoice() {
-      await this.$http.get(this.urls.invoiceUrl).then(response => {
+      await this.$http.get(this.urls.invoiceUrl).then(async response => {
         this.urls.previewUrl = response.data.preview_url;
         this.invoice.id = response.data.id;
         this.invoice.code = response.data.code;
@@ -453,34 +476,61 @@ export default {
         }
         this.updateTotal()
         if (response.data.client) {
-          this.fetchClient(response.data.client)
+          await this.fetchClient(response.data.client)
         }
         if (response.data.company) {
-          this.fetchCompany(response.data.company)
+          await this.fetchCompany(response.data.company)
         }
-      }).catch(error => {
-        console.error(error)
       });
     },
+    focusSaveError() {
+      nextTick(() => this.$refs?.saveError?.focus());
+    },
     async createClient() {
-      if (this.invoice.id) {
-        await this.saveInvoice(false);
-        window.location.href = this.urls.createClientUrl + `?invoice=${this.invoice.id}`;
-      } else {
-        window.location.href = this.urls.createClientUrl + `?invoice=new`;
+      try {
+        sessionStorage.setItem(this.draftStorageKey, JSON.stringify({
+          invoice: this.invoice,
+        }));
+      } catch (error) {
+        this.saveError = this.$t('Your changes could not be preserved. Save the draft before creating a client.');
+        this.focusSaveError();
+        return;
       }
+      const target = new URL(this.urls.createClientUrl, window.location.origin);
+      target.searchParams.set(INVOICE_QUERY_PARAM, this.invoice.id || EMPTY_INVOICE_PARAM);
+      if (this.company.id) target.searchParams.set(COMPANY_QUERY_PARAM, this.company.id);
+      window.location.href = target.href;
+    },
+    restoreClientReturn() {
+      if (!new URLSearchParams(window.location.search).has(CLIENT_QUERY_PARAM)) return false;
+      const stored = sessionStorage.getItem(this.draftStorageKey);
+      if (!stored) return false;
+      const draft = JSON.parse(stored);
+      this.invoice = draft.invoice;
+      for (const field of ['due_date', 'displayed_date', 'period_start', 'period_end']) {
+        if (this.invoice[field]) this.invoice[field] = new Date(this.invoice[field]);
+      }
+      sessionStorage.removeItem(this.draftStorageKey);
+      this.updateTotal();
+      return true;
     },
     async saveInvoice(redirect) {
-
-      const validationResult = await this.v$.$validate();
-      if (!validationResult) {
-        nextTick(() => {
+      if (this.loadFailed || this.isSaving || this.isLoading) return false;
+      this.isSaving = true;
+      this.saveError = '';
+      this.saveMessage = '';
+      try {
+        if (!await this.v$.$validate()) {
+          this.saveError = this.$t('Check the highlighted fields before saving.');
+          await nextTick();
+          this.isSaving = false;
+          await nextTick();
           this.focusFirstInvalidField();
-        });
-      } else {
+          return false;
+        }
         const data = {
-          company: this.company ? this.company.id : null,
-          client: this.client ? this.client.id : null,
+          company: this.company.id,
+          client: this.client.id,
           due_date: this.invoice.due_date ? moment(this.invoice.due_date).format('YYYY-MM-DD') : null,
           displayed_date: this.invoice.displayed_date ? moment(this.invoice.displayed_date).format('YYYY-MM-DD') : null,
           vat_rate: this.invoice.vat_rate,
@@ -488,35 +538,25 @@ export default {
           description: this.invoice.description,
           period_start: this.invoice.period_start ? moment(this.invoice.period_start).format('YYYY-MM-DD') : null,
           period_end: this.invoice.period_end ? moment(this.invoice.period_end).format('YYYY-MM-DD') : null,
-        }
-        data["lines"] = this.invoice.lines;
-        let success = false;
-        if (this.urls.invoiceUrl) {
-          // Update invoice
-          await this.$http.patch(this.urls.invoiceUrl, data).then(response => {
-            this.invoice.id = response.data.id;
-            this.invoice.code = response.data.code;
-            success = true;
-          }).catch(error => {
-            console.error(error)
-          });
-        } else {
-          // Create new invoice
-          await this.$http.post(this.urls.invoicesUrl, data).then(response => {
-            this.urls.invoiceUrl = response.data.url;
-            this.urls.previewUrl = response.data.preview_url;
-            this.invoice.id = response.data.id;
-            this.invoice.code = response.data.code;
-            success = true;
-          }).catch(error => {
-            console.error(error)
-          });
-        }
-        if (success && redirect) {
-            window.location.href = this.urls.previewUrl;
-        }
+          lines: this.invoice.lines,
+        };
+        const response = this.urls.invoiceUrl
+          ? await this.$http.patch(this.urls.invoiceUrl, data)
+          : await this.$http.post(this.urls.invoicesUrl, data);
+        this.urls.invoiceUrl = response.data.url;
+        this.urls.previewUrl = response.data.preview_url;
+        this.invoice.id = response.data.id;
+        this.invoice.code = response.data.code;
+        this.saveMessage = this.$t('Draft saved.');
+        if (redirect) window.location.href = this.urls.previewUrl;
+        return true;
+      } catch (error) {
+        this.saveError = this.$t('The invoice could not be saved. Your changes are still here. Please try again.');
+        this.focusSaveError();
+        return false;
+      } finally {
+        this.isSaving = false;
       }
-
     },
     regenVat() {
       this.vatEnabled = this.company.enable_vat;
@@ -538,27 +578,22 @@ export default {
       if (this.company.id) {
         url += `?company_uuid=${this.company.id}`;
       }
-      this.$http.get(url).then(response => {
+      return this.$http.get(url).then(response => {
         this.clients = response.data.results;
-        if (this.clients.length === 1) {
-          this.client = this.clients[0].id
-          this.fetchClient(this.clients[0].id);
-          this.regenVat();
+        if (this.clients.length === 1 && !this.client.id) {
+          this.client = this.clients[0]
+          return this.fetchClient(this.clients[0].id).then(() => this.regenVat());
         }
-      }).catch(error => {
-        console.error(error)
       });
     },
     updateCompaniesList() {
       let url = this.urls.companiesUrl;
-      this.$http.get(url).then(response => {
+      return this.$http.get(url).then(response => {
         this.companies = response.data.results;
         if (this.companies.length === 1) {
           this.company = this.companies[0]
           this.selectedCompanyName = this.companies[0].name;
         }
-      }).catch(error => {
-        console.error(error)
       });
     },
     updateDueDate() {
@@ -621,7 +656,7 @@ export default {
     },
   },
 
-  mounted() {
+  async mounted() {
     this.$i18n.locale = this.$el.parentNode.dataset.languageCode;
     this.urls.createClientUrl = this.$el.parentNode.dataset.createClientUrl;
     this.urls.companiesUrl = this.$el.parentNode.dataset.companiesUrl;
@@ -630,25 +665,34 @@ export default {
     this.urls.invoiceUrl = this.$el.parentNode.dataset.invoiceUrl;
     this.urls.linesUrl = this.$el.parentNode.dataset.linesUrl;
 
-    if (this.$el.parentNode.dataset.companyPk) {
-      this.fetchCompany(this.$el.parentNode.dataset.companyPk);
-    } else {
-      this.updateClientsList();
-    }
-    if (this.$el.parentNode.dataset.clientPk) {
-      this.fetchClient(this.$el.parentNode.dataset.clientPk);
-    }
-    if (this.urls.invoiceUrl) {
-      this.fetchInvoice();
+    this.draftStorageKey = [DRAFT_STORAGE_PREFIX, this.$el.parentNode.dataset.userId, window.location.pathname].join(':');
+    try {
+      await this.updateCompaniesList();
+      if (this.$el.parentNode.dataset.companyPk) {
+        await this.fetchCompany(this.$el.parentNode.dataset.companyPk);
+      } else {
+        await this.updateClientsList();
+      }
+      if (this.urls.invoiceUrl) await this.fetchInvoice();
+      const restored = this.restoreClientReturn();
+      if (this.$el.parentNode.dataset.clientPk) {
+        await this.fetchClient(this.$el.parentNode.dataset.clientPk);
+        if (!restored) this.invoice.vat_rate = this.client.vat_rate;
+        this.vatRatePercent = this.invoice.vat_rate * 100;
+      }
       this.updateTotal();
+    } catch (error) {
+      this.loadFailed = true;
+      this.saveError = this.$t('The invoice could not be loaded. Reload the page to try again.');
+    } finally {
+      this.isLoading = false;
     }
-    this.updateCompaniesList();
   },
 
   validations() {
     return {
-      client: {required},
-      company: {required},
+      client: {id: {required}},
+      company: {id: {required}},
       invoice: {
         displayed_date: {required},
         due_date: {

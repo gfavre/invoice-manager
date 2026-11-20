@@ -1,0 +1,54 @@
+{% load i18n static %}
+<script src="https://cdn.datatables.net/v/bs4/dt-1.11.3/r-2.2.9/datatables.min.js"></script>
+<script src="{% static 'js/invoice-list.min.js' %}"></script>
+<script>
+  BtaInvoiceList.mount(document.getElementById('invoice-list'), {
+    locale: '{{ request.LANGUAGE_CODE|escapejs }}',
+    labels: {
+      {% trans "New invoice" as label_create %}
+      create: '{{ label_create|escapejs }}',
+      {% trans "Reset filters" as label_reset %}
+      reset: '{{ label_reset|escapejs }}',
+      {% trans "All invoices" as label_all %}
+      all: '{{ label_all|escapejs }}',
+      {% trans "Drafts" as label_draft %}
+      draft: '{{ label_draft|escapejs }}',
+      {% trans "Awaiting payment" as label_sent %}
+      sent: '{{ label_sent|escapejs }}',
+      {% trans "Overdue" as label_overdue %}
+      overdue: '{{ label_overdue|escapejs }}',
+      {% trans "Paid invoices" as label_paid %}
+      paid: '{{ label_paid|escapejs }}',
+      {% trans "Canceled" as label_canceled %}
+      canceled: '{{ label_canceled|escapejs }}',
+      {% trans "More actions" as label_actions %}
+      actions: '{{ label_actions|escapejs }}',
+      {% trans "View" as label_view %}
+      view: '{{ label_view|escapejs }}',
+      {% trans "No options available" as label_noOptions %}
+      noOptions: '{{ label_noOptions|escapejs }}',
+      {% trans "Find a client" as label_clientSearch %}
+      clientSearch: '{{ label_clientSearch|escapejs }}',
+      {% trans "No invoices yet. Create your first invoice to get started." as label_empty %}
+      empty: '{{ label_empty|escapejs }}',
+      {% trans "No invoices match your filters." as label_noResults %}
+      noResults: '{{ label_noResults|escapejs }}',
+      {% trans "Loading invoices…" as label_loading %}
+      loading: '{{ label_loading|escapejs }}',
+      {% trans "_START_–_END_ of _TOTAL_ invoices" as label_info %}
+      info: '{{ label_info|escapejs }}',
+      {% trans "0 invoices" as label_infoEmpty %}
+      infoEmpty: '{{ label_infoEmpty|escapejs }}',
+      {% trans "(out of _MAX_)" as label_infoFiltered %}
+      infoFiltered: '{{ label_infoFiltered|escapejs }}',
+      {% trans "_MENU_ per page" as label_pageSize %}
+      pageSize: '{{ label_pageSize|escapejs }}',
+      {% trans "Previous" as label_previous %}
+      previous: '{{ label_previous|escapejs }}',
+      {% trans "Next" as label_next %}
+      next: '{{ label_next|escapejs }}',
+      {% trans "Show invoice details" as label_showDetails %}
+      showDetails: '{{ label_showDetails|escapejs }}'
+    }
+  });
+</script>

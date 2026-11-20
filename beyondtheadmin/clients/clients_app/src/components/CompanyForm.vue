@@ -111,8 +111,8 @@ export default {
     isFormComplete(){
       return this.name.length > 0;
     },
-    save(clientUpdateUrl){
-      this.$http.patch(clientUpdateUrl, {
+    getData() {
+      return {
         company_name: this.name,
         address: this.address,
         country: this.country,
@@ -122,11 +122,7 @@ export default {
         contact_last_name: this.contactLastName,
         contact_email: this.contactEmail,
         client_type: 'company',
-      }).then(response => {
-        this.$emit('saved', response.data);
-      }).catch(error => {
-        console.error(error);
-      });
+      };
     },
     setClient(client){
       this.name = client.company_name;

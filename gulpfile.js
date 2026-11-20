@@ -77,7 +77,7 @@ function styles() {
 
 // Javascript minification
 function scripts() {
-  return src(`${paths.js}/project.js`)
+  return src([`${paths.js}/project.js`, `${paths.js}/invoice-list.js`])
     .pipe(plumber()) // Checks for errors
     .pipe(uglify()) // Minifies the js
     .pipe(rename({ suffix: '.min' }))
@@ -158,3 +158,7 @@ const dev = parallel(
 exports.default = series(generateAssets, dev)
 exports["generate-assets"] = generateAssets
 exports["dev"] = dev
+
+// Targeted builds avoid touching unrelated vendor and image assets.
+exports.styles = styles
+exports.scripts = scripts

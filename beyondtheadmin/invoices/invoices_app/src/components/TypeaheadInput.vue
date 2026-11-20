@@ -1,71 +1,61 @@
 <template>
-  <div class="typeahead-wrap" :class="containerClass" >
-    <div class="input-wrap" >
-      <input type="text" class="form-control typeahead"
-             v-model="searchQuery"
-             @input="searchItems" @focus="searchItems"
-      />
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search tp-icon search-icon" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"></path></svg>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="tp-icon clear-icon" :class="$attrs.class" @click="clearSearchQuery"><path d="M23.057 7.057l-16 16c-0.52 0.52-0.52 1.365 0 1.885s1.365 0.52 1.885 0l16-16c0.52-0.52 0.52-1.365 0-1.885s-1.365-0.52-1.885 0z"></path><path d="M7.057 8.943l16 16c0.52 0.52 1.365 0.52 1.885 0s0.52-1.365 0-1.885l-16-16c-0.52-0.52-1.365-0.52-1.885 0s-0.52 1.365 0 1.885z"></path></svg>
+  <div class="typeahead-wrap" :class="containerClass">
+    <div class="input-wrap">
+      <input :id="inputId" type="text" class="form-control typeahead" autocomplete="off"
+             role="combobox" aria-autocomplete="list" :aria-expanded="isDropdownOpen"
+             :aria-controls="listId" :aria-activedescendant="activeOptionId"
+             :aria-invalid="invalid || undefined" v-model="searchQuery"
+             @input="searchItems" @focus="searchItems" @keydown="onKeydown"
+             @blur="closeDropdown" />
+      <i class="bi bi-search tp-icon search-icon" aria-hidden="true"></i>
+      <button v-if="searchQuery" type="button" class="btn btn-link tp-icon clear-icon"
+              :aria-label="$t('Clear selection')" @click="clearSearchQuery">×</button>
     </div>
-    <div class="dropdown">
-      <ul class="dropdown-menu show" :class="{ 'd-none': !isDropdownOpen }" ref="dropdownMenu">
-        <li v-for="(item, index) in highlightedItems" :key="item.id" class="dropdown-item"
-            @click="selectItem(item)" :class="{ 'bg-light': index === highlightedIndex }">
-          <span v-html="item.highlightedName"></span>
-        </li>
-      </ul>
-    </div>
+    <ul v-if="isDropdownOpen" :id="listId" class="dropdown-menu show w-100" role="listbox">
+      <li v-for="(item, index) in matchingItems" :id="optionId(index)" :key="item.id"
+          role="option" :aria-selected="index === highlightedIndex" class="dropdown-item"
+          :class="{ 'bg-light': index === highlightedIndex }"
+          @mousedown.prevent @click="selectItem(item)">{{ item.name }}</li>
+      <li v-if="!matchingItems.length" class="dropdown-item-text text-muted" role="presentation">
+        {{ $t('No results found') }}
+      </li>
+    </ul>
   </div>
 </template>
 
 <script>
 export default {
+  inheritAttrs: false,
   props: {
-    items: {
-      type: Array,
-      required: true,
-    },
-    value: {
-      type: String,
-      default: '',
-    },
-    isGrouped: {
-      type: Boolean,
-      default: false,
-    },
+    items: {type: Array, required: true},
+    value: {type: String, default: ''},
+    inputId: {type: String, required: true},
+    isGrouped: {type: Boolean, default: false},
   },
+  emits: ['select'],
   data() {
-    return {
-      searchQuery: this.value,
-      isDropdownOpen: false,
-      highlightedIndex: 0,
-    };
+    return {searchQuery: this.value, isDropdownOpen: false, highlightedIndex: 0};
   },
   computed: {
-    highlightedItems() {
-      const regex = new RegExp(`(${this.searchQuery})`, 'gi');
-      return this.reactiveItems.map(item => {
-        const highlightedName = item.name.replace(regex, '<strong>$1</strong>');
-        return { ...item, highlightedName };
-      }).filter(item => item.highlightedName !== item.name);
-      //return this.items.filter((item) => item.name.toLowerCase().includes(this.searchQuery.toLowerCase()));
+    matchingItems() {
+      const query = this.searchQuery.trim().toLocaleLowerCase();
+      return this.items.filter(item => item.name.toLocaleLowerCase().includes(query));
     },
-    reactiveItems() {
-      /* note for self: this.items is a prop, so it's not reactive. We need to return a copy of it to make it
-      reactive. By using the spread operator (...), it creates a new array with the same elements as items, which can
-      be modified without affecting the original array. */
-      return [...this.items];
+    invalid() {
+      return String(this.$attrs.class || '').includes('is-invalid');
     },
-    containerClass(){
-      const additionalClass = this.isGrouped ? 'grouped' : '';
-      return `${this.$attrs.class} ${additionalClass}`;
+    containerClass() {
+      return [this.$attrs.class, {'grouped': this.isGrouped}];
+    },
+    listId() { return this.inputId + '-options'; },
+    activeOptionId() {
+      return this.isDropdownOpen && this.matchingItems[this.highlightedIndex]
+        ? this.optionId(this.highlightedIndex) : undefined;
     },
   },
   methods: {
-    closeDropdown() {
-      this.isDropdownOpen = false;
-    },
+    optionId(index) { return this.inputId + '-option-' + index; },
+    closeDropdown() { this.isDropdownOpen = false; },
     clearSearchQuery() {
       this.searchQuery = '';
       this.closeDropdown();
@@ -73,8 +63,12 @@ export default {
     },
     searchItems() {
       this.isDropdownOpen = true;
+      this.highlightedIndex = 0;
+      // Text that has not been selected must not retain a previous client ID.
+      if (this.searchQuery !== this.value) this.$emit('select', null);
     },
     selectItem(item) {
+      if (!item) return;
       this.searchQuery = item.name;
       this.closeDropdown();
       this.$emit('select', item);
@@ -82,66 +76,37 @@ export default {
     onKeydown(event) {
       switch (event.key) {
         case 'ArrowDown':
-          this.highlightNext();
+          event.preventDefault();
+          if (!this.isDropdownOpen) this.searchItems();
+          else this.highlightedIndex = Math.min(this.highlightedIndex + 1, this.matchingItems.length - 1);
           break;
         case 'ArrowUp':
-          this.highlightPrevious();
+          event.preventDefault();
+          this.highlightedIndex = Math.max(0, this.highlightedIndex - 1);
           break;
         case 'Enter':
-          this.selectItem(this.highlightedItems[this.highlightedIndex]);
+          if (this.isDropdownOpen) {
+            event.preventDefault();
+            this.selectItem(this.matchingItems[this.highlightedIndex]);
+          }
           break;
         case 'Tab':
-          this.closeDropdown();
-          break;
         case 'Escape':
           this.closeDropdown();
           break;
       }
     },
-    highlightPrevious() {
-      if (!this.isDropdownOpen) {
-        return;
-      }
-      if (this.highlightedIndex > 0) {
-        this.highlightedIndex--;
-      }
-    },
-    highlightNext() {
-      if (!this.isDropdownOpen) {
-        return;
-      }
-      if (this.highlightedIndex < this.highlightedItems.length - 1) {
-        this.highlightedIndex++;
-      }
-    },
-    onWindowClick(event) {
-      if (this.$refs.dropdownMenu) {
-        if (this.$refs.dropdownMenu.contains(event.target) || !event.target.classList.contains('typeahead')){
-          this.closeDropdown()
-        }
-      }
-    },
-  },
-  emits: ['select'],
-  mounted() {
-    window.addEventListener('click', this.onWindowClick);
-    window.addEventListener('keydown', this.onKeydown);
-  },
-  beforeUnmount() {
-    window.removeEventListener('click', this.onWindowClick);
-    window.removeEventListener('keydown', this.onKeydown);
   },
   watch: {
-    value(newValue) {
-      this.searchQuery = newValue;
-    },
-    items(newValue) {
-      this.reactiveItems = [...newValue];
-    },
+    value(newValue) { this.searchQuery = newValue; },
   },
 };
 </script>
-<style>
+<style scoped>
+.typeahead-wrap { position: relative; }
+.dropdown-menu { max-height: 15rem; overflow-y: auto; }
+.dropdown-item { white-space: normal; }
+
 .grouped {
   flex: 1 1 auto;
 }
@@ -189,6 +154,10 @@ export default {
   left: 0;
 }
 .clear-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   cursor: pointer;
   right: 0;
 }

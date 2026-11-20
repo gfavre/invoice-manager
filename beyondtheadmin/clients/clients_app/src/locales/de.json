@@ -30,5 +30,13 @@
   "German": "Deutsch",
   "Italian": "Italienisch",
   "Default VAT rate for {company} is {vatRate}%": "Standard-Mehrwertsteuersatz für {company} ist {vatRate}%",
-  "Default hourly rate for {company} is {hourlyRate}": "Standard-Stundensatz für {company} ist {hourlyRate}"
+  "Default hourly rate for {company} is {hourlyRate}": "Standard-Stundensatz für {company} ist {hourlyRate}",
+  "Loading…": "Wird geladen…",
+  "Saving…": "Wird gespeichert…",
+  "Check the highlighted fields before saving.": "Prüfen Sie die markierten Felder vor dem Speichern.",
+  "Save client": "Kunden speichern",
+  "The client could not be saved. Your changes are still here. Please try again.": "Der Kunde konnte nicht gespeichert werden. Ihre Eingaben bleiben erhalten. Versuchen Sie es erneut.",
+  "The client could not be loaded. Reload the page to try again.": "Der Kunde konnte nicht geladen werden. Laden Sie die Seite erneut.",
+  "Email": "E-Mail",
+  "Invoice code prefix": "Präfix der Rechnungsnummer"
 }

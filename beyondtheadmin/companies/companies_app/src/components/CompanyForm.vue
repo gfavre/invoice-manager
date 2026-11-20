@@ -166,10 +166,10 @@ export default defineComponent({
     },
     handleSubmit() {
       this.submitAttempted = true;
-      this.v$.$validate()
-          .then((success) => {
+      return this.v$.$validate()
+          .then(async (success) => {
             if (success) {
-              this.onUpdate({
+              const saved = await this.onUpdate({
                 name: this.name,
                 address: this.address,
                 city: this.city,
@@ -180,7 +180,7 @@ export default defineComponent({
                 email: this.email,
                 website: this.website,
               });
-              this.$emit('next');
+              if (saved) this.$emit('next');
             } else {
               this.focusFirstInvalidField();
             }

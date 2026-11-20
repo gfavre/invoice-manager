@@ -30,5 +30,13 @@
   "German": "Allemand",
   "Italian": "Italien",
   "Default VAT rate for {company} is {vatRate}%": "Le taux de TVA par défaut pour {company} est {vatRate}%",
-  "Default hourly rate for {company} is {hourlyRate}": "Le tarif horaire par défaut pour {company} est {hourlyRate}"
+  "Default hourly rate for {company} is {hourlyRate}": "Le tarif horaire par défaut pour {company} est {hourlyRate}",
+  "Loading…": "Chargement…",
+  "Saving…": "Enregistrement…",
+  "Check the highlighted fields before saving.": "Vérifiez les champs signalés avant d’enregistrer.",
+  "Save client": "Enregistrer le client",
+  "The client could not be saved. Your changes are still here. Please try again.": "Le client n’a pas pu être enregistré. Votre saisie est conservée. Réessayez.",
+  "The client could not be loaded. Reload the page to try again.": "Le client n’a pas pu être chargé. Rechargez la page pour réessayer.",
+  "Email": "Email",
+  "Invoice code prefix": "Préfixe du numéro de facture"
 }

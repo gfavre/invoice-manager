@@ -243,9 +243,9 @@ ${finalRes.bank.zip_code} ${finalRes.bank.city}`;
     },
     handleSubmit(direction) {
       this.submitAttempted = true;
-      this.v$.$validate().then((success) => {
+      return this.v$.$validate().then(async (success) => {
         if (success) {
-          this.onUpdate({
+          const saved = await this.onUpdate({
             vatId: this.vatId,
             vatEnabled: this.vatEnabled,
             vatRate: this.vatRate,
@@ -259,6 +259,7 @@ ${finalRes.bank.zip_code} ${finalRes.bank.city}`;
             swift: this.swift,
             showBankDetails: this.showBankDetails,
           });
+          if (!saved) return;
           if (direction === -1) {
             this.$emit('prev');
           } else if (direction === +1) {

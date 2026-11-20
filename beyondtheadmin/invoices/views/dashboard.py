@@ -219,7 +219,9 @@ class InvoiceUpdateView(LoginRequiredMixin, HasCompanyMixin, DetailView):
     template_name = "invoices_app/index.html"
 
     def get_queryset(self):
-        return Invoice.objects.filter(status=Invoice.STATUS.draft)
+        return Invoice.objects.filter(
+            status=Invoice.STATUS.draft, company__users=self.request.user
+        )
 
     def get(self, request, *args, **kwargs):
         # noinspection PyTypeChecker
@@ -234,4 +236,10 @@ class InvoiceUpdateView(LoginRequiredMixin, HasCompanyMixin, DetailView):
         context = super().get_context_data(**kwargs)
         context["invoice_id"] = self.kwargs["pk"]
         context["invoice"] = self.get_object()
+        client_pk = self.request.GET.get("client")
+        if client_pk:
+            client = self.get_object().company.clients.filter(pk=client_pk).first()
+            if client is None:
+                raise Http404()
+            context["client"] = client.pk
         return context

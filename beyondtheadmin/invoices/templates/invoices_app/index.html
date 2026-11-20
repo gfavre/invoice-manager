@@ -10,6 +10,7 @@
   </noscript>
 
   <div id="app"
+       data-user-id="{{ request.user.pk }}"
        data-language-code="{{ LANGUAGE_CODE }}"
        data-create-client-url="{% url 'clients:create' %}"
        data-clients-url="{% url 'api:client-list' %}"
