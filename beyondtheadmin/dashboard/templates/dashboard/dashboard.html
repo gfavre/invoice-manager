@@ -50,6 +50,7 @@
             <main class="row open-invoices" data-url="{{ company.open_invoices_api_url }}">
               <div class="col-6 col-sm-9 col-lg-8 col-xl-9">
                 <canvas style="position: relative; height: 3rem; width: 100%"></canvas>
+                <div class="open-legend small"></div>
               </div>
               <div class="col-6 col-sm-3 col-lg-4 col-xl-3 align-middle text-center">
                 <div class="open-total h5 m font-weight-bold text-gray-800"></div>
@@ -167,6 +168,7 @@
         $('.open-invoices').each(function () {
           let url = $(this).data('url');
           let $total = $('.open-total', $(this));
+          let $legend = $('.open-legend', this);
           let ctx = $('canvas', this)[0].getContext('2d');
           $.ajax({
             url: url,
@@ -194,8 +196,17 @@
                     ]
                   },
                   options: {
+                    // drawn in HTML below the canvas: in such a short canvas the built-in
+                    // legend takes all the height and leaves no room for the bar
                     legend: {
-                      display: true,
+                      display: false,
+                    },
+                    legendCallback: function (chart) {
+                      return chart.data.datasets.map(function (dataset) {
+                        return '<span class="mr-3 text-nowrap"><span class="d-inline-block mr-1 align-middle" '
+                          + 'style="width: .75rem; height: .75rem; background-color: ' + dataset.backgroundColor
+                          + '; border: 1px solid ' + dataset.borderColor + '"></span>' + dataset.label + '</span>';
+                      }).join('');
                     },
                     tooltips: {
                       backgroundColor: "rgb(255,255,255)",
@@ -250,6 +261,7 @@
                   }
                 }
               )
+              $legend.html(chart.generateLegend());
             }
           })
 

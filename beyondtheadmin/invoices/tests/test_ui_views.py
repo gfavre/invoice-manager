@@ -33,6 +33,22 @@ class DashboardFollowUpTests(TestCase):
         self.assertEqual(set(companies[0].pending_invoices), {overdue, draft})
 
 
+class OpenInvoicesChartTests(TestCase):
+    """Regression: the open invoices canvas is only a few rem high, Chart.js's built-in
+    legend took all its height and the bar disappeared."""
+
+    def test_legend_is_drawn_outside_the_canvas(self):
+        user = UserFactory()
+        company = CompanyFactory()
+        user.companies.add(company)
+        self.client.force_login(user)
+
+        for url in (reverse("dashboard"), company.detail_url):
+            response = self.client.get(url)
+            self.assertContains(response, '<div class="open-legend small"></div>')
+            self.assertContains(response, "generateLegend()")
+
+
 class InvoiceStatusFormTests(TestCase):
     def test_confirmation_names_the_action(self):
         expected_labels = {
