@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+## [1.13.0] 2026-11-20
+
 ### Added
 - Email texts: each company gets a formal (default) and an informal text for invoice and reminder emails, in every language; texts can be renamed, edited, duplicated or created from the company page, assigned to each client, and switched on the send page
 - Form of address (Mr / Ms) on clients, used by the formal email texts ("Dear Mr Martin"); without it, the first and last name are used
