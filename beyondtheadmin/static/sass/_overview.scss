@@ -1,0 +1,518 @@
+// Dashboard and company page: panels, amounts and the "to collect" bar.
+.page-workspace {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 2.5rem;
+
+  [hidden] {
+    display: none !important;
+  }
+  a,
+  button,
+  summary {
+    &:focus-visible {
+      outline: 2px solid $accent;
+      outline-offset: 3px;
+    }
+  }
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.75rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  p {
+    margin: 0.35rem 0 0;
+    color: $muted;
+  }
+}
+
+.page-heading-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.page-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.page-heading-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.1rem;
+  margin-top: 0.35rem;
+  color: $muted;
+  font-size: 0.9rem;
+}
+
+// a company: its initial in an ink tile
+.company-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 0.75rem;
+  background: $ink;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+
+  &.company-mark-sm {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.55rem;
+    font-size: 0.95rem;
+  }
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.span-4 {
+  grid-column: span 4;
+}
+.span-5 {
+  grid-column: span 5;
+}
+.span-6 {
+  grid-column: span 6;
+}
+.span-7 {
+  grid-column: span 7;
+}
+.span-8 {
+  grid-column: span 8;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius;
+  box-shadow: $shadow;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.35rem 0;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+}
+
+.panel-body {
+  padding: 1rem 1.35rem 1.35rem;
+}
+
+.panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 0.85rem 1.35rem;
+  border-top: 1px solid $line-soft;
+  color: $text;
+  font-weight: 600;
+
+  &:hover {
+    background: #fafbfc;
+    color: $accent;
+    text-decoration: none;
+  }
+}
+
+// a big amount, its currency small and quiet
+.metric {
+  margin: 0;
+  color: $ink;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+
+  .metric-currency {
+    margin-right: 0.3rem;
+    color: $muted;
+    font-size: 0.5em;
+    font-weight: 700;
+    letter-spacing: 0;
+    vertical-align: 0.45em;
+  }
+  &.metric-sm {
+    font-size: 1.45rem;
+  }
+}
+
+.metric-label {
+  margin: 0 0 0.35rem;
+  color: $muted;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+// "To collect": waiting and overdue as one stacked bar
+.collect-bar {
+  display: flex;
+  height: 0.7rem;
+  margin: 1rem 0 0.85rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: $line-soft;
+
+  span {
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+}
+.collect-bar-waiting {
+  background: $accent;
+}
+.collect-bar-overdue {
+  background: $danger;
+}
+
+.collect-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: $muted;
+  font-size: 0.85rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  strong {
+    color: $ink;
+    font-variant-numeric: tabular-nums;
+  }
+  .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+  }
+  .dot-waiting {
+    background: $accent;
+  }
+  .dot-overdue {
+    background: $danger;
+  }
+}
+
+.collect-empty {
+  margin: 0.6rem 0 0;
+  color: $muted;
+}
+
+// earnings: year switch next to the total
+.year-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.15rem;
+  border: 1px solid $line;
+  border-radius: $radius-sm;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0.35rem;
+    color: $muted;
+
+    &:hover:not(:disabled) {
+      background: $canvas;
+      color: $ink;
+    }
+    &:disabled {
+      opacity: 0.35;
+    }
+  }
+  output {
+    min-width: 3.2rem;
+    color: $ink;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.earnings-chart {
+  position: relative;
+  height: 15rem;
+  margin-top: 1rem;
+}
+
+// company details: label above value
+.detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+
+  dt {
+    margin-bottom: 0.15rem;
+    color: $muted;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+    color: $text;
+    overflow-wrap: anywhere;
+  }
+  .iban {
+    white-space: nowrap;
+  }
+}
+
+.company-logo {
+  max-width: 11rem;
+  max-height: 4rem;
+  object-fit: contain;
+}
+
+// compact tables inside panels
+.panel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th {
+    padding: 0.55rem 0.6rem;
+    border-bottom: 1px solid $line;
+    color: $muted;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.7rem 0.6rem;
+    border-bottom: 1px solid $line-soft;
+    vertical-align: middle;
+  }
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.followup-client {
+  display: block;
+  color: $ink;
+  font-weight: 700;
+}
+.followup-code {
+  color: $muted;
+  font-size: 0.8rem;
+
+  &:hover {
+    color: $accent;
+  }
+}
+.followup-due {
+  white-space: nowrap;
+
+  small {
+    display: block;
+    color: $muted;
+  }
+}
+.followup-currency {
+  color: $muted;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.followup-overdue .followup-due {
+  color: $danger;
+  font-weight: 600;
+}
+.followup-amount {
+  color: $ink;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.followup-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.badge-soft {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.3rem;
+  background: $canvas;
+  color: $muted;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+// actions menu of a row ("⋯")
+.row-menu {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: $radius-sm;
+    color: $muted;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:hover {
+      background: $canvas;
+      color: $ink;
+    }
+  }
+  &[open] summary {
+    background: $canvas;
+    color: $ink;
+  }
+}
+
+.row-menu-items {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  min-width: 12rem;
+  padding: 0.35rem;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: 0.6rem;
+  box-shadow: $shadow-pop;
+  text-align: left;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.4rem;
+    color: $text;
+    font-weight: 500;
+
+    &:hover {
+      background: $canvas;
+      text-decoration: none;
+    }
+  }
+  .row-menu-danger {
+    color: $danger;
+  }
+}
+
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid $line;
+  border-radius: $radius-sm;
+  background: $surface;
+  color: $text;
+  font-weight: 600;
+
+  &:hover {
+    border-color: #cfd7e3;
+    color: $ink;
+    text-decoration: none;
+  }
+}
+
+.empty-note {
+  margin: 0;
+  color: $muted;
+}
+
+@media (max-width: 1199.98px) {
+  .span-4,
+  .span-5,
+  .span-6,
+  .span-7,
+  .span-8 {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .page-workspace {
+    padding: 1rem 0.75rem 2rem;
+  }
+  .page-heading h1 {
+    font-size: 1.5rem;
+  }
+  .overview-grid {
+    gap: 0.85rem;
+  }
+  .panel-header,
+  .panel-body {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .followup-hide-sm {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collect-bar span {
+    transition: none;
+  }
+}

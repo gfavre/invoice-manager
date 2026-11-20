@@ -1,12 +1,12 @@
 // Client list: same visual language as the invoice workspace (_invoice-list.scss).
-$client-ink: #18263d;
-$client-text: #27364d;
-$client-muted: #68758a;
-$client-line: #e3e8f0;
-$client-row-line: #eef1f6;
-$client-accent: #4e73df;
-$client-accent-soft: #eaf0fd;
-$client-danger: #c0392b;
+$client-ink: $ink;
+$client-text: $text;
+$client-muted: $muted;
+$client-line: $line;
+$client-row-line: $line-soft;
+$client-accent: $accent;
+$client-accent-soft: $accent-soft;
+$client-danger: $danger;
 
 .client-workspace {
   max-width: 1500px;
@@ -189,8 +189,8 @@ $client-danger: #c0392b;
   color: $client-accent;
 }
 .client-type-person {
-  background: #e8f6f1;
-  color: #1c8a64;
+  background: $success-soft;
+  color: $success;
 }
 
 .client-identity-text {

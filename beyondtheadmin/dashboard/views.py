@@ -45,6 +45,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 .order_by("due_date")[:5]
             )
         context["companies"] = companies
+        context["today"] = now().date()
         context["company_form"] = CompanyForm()
 
         return context

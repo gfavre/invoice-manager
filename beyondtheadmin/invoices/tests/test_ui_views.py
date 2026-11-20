@@ -34,10 +34,10 @@ class DashboardFollowUpTests(TestCase):
 
 
 class OpenInvoicesChartTests(TestCase):
-    """Regression: the open invoices canvas is only a few rem high, Chart.js's built-in
-    legend took all its height and the bar disappeared."""
+    """Regression: in its short canvas, Chart.js's legend took all the height and the open
+    invoices bar disappeared. The bar is now plain HTML, sized by dashboard.js."""
 
-    def test_legend_is_drawn_outside_the_canvas(self):
+    def test_open_invoices_bar_is_html(self):
         user = UserFactory()
         company = CompanyFactory()
         user.companies.add(company)
@@ -45,8 +45,11 @@ class OpenInvoicesChartTests(TestCase):
 
         for url in (reverse("dashboard"), company.detail_url):
             response = self.client.get(url)
-            self.assertContains(response, '<div class="open-legend small"></div>')
-            self.assertContains(response, "generateLegend()")
+            self.assertContains(
+                response, f'data-collect data-url="{company.open_invoices_api_url}"'
+            )
+            self.assertContains(response, 'class="collect-bar-overdue"')
+            self.assertNotContains(response, "horizontalBar")
 
 
 class InvoiceStatusFormTests(TestCase):

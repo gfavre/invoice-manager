@@ -64,9 +64,10 @@ class CompanyDetailView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        # explicit order: Meta.ordering is ignored by aggregation queries
         context["email_templates"] = self.object.email_templates.annotate(
             clients_count=Count("clients")
-        )
+        ).order_by("language", "-is_default", "name")
         return context
 
 

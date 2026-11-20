@@ -77,7 +77,7 @@ function styles() {
 
 // Javascript minification
 function scripts() {
-  return src([`${paths.js}/project.js`, `${paths.js}/invoice-list.js`])
+  return src([`${paths.js}/project.js`, `${paths.js}/invoice-list.js`, `${paths.js}/dashboard.js`])
     .pipe(plumber()) // Checks for errors
     .pipe(uglify()) // Minifies the js
     .pipe(rename({ suffix: '.min' }))

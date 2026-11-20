@@ -1,0 +1,16 @@
+{% load i18n %}
+<div class="panel-body" data-collect data-url="{{ company.open_invoices_api_url }}">
+  <p class="metric-label">{% trans "To collect" %}</p>
+  <p class="metric"><span class="metric-currency">CHF</span><span data-collect-total>–</span></p>
+  <div data-collect-details hidden>
+    <div class="collect-bar" aria-hidden="true">
+      <span class="collect-bar-waiting"></span><span class="collect-bar-overdue"></span>
+    </div>
+    <ul class="collect-legend">
+      <li><span class="dot dot-waiting"></span>{% trans "Waiting" %} <strong data-collect-waiting></strong></li>
+      <li><span class="dot dot-overdue"></span>{% trans "Overdue" %} <strong data-collect-overdue></strong></li>
+    </ul>
+  </div>
+  <p class="collect-empty" data-collect-empty hidden>{% trans "Everything has been paid." %}</p>
+  <p class="text-danger small mt-2" data-load-error hidden>{% trans "Amounts could not be loaded. Reload the page to try again." %}</p>
+</div>

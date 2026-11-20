@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+### Changed
+- New look: Hanken Grotesk typeface, a calmer palette (ink, cool greys, one blue for actions, Swiss red for the brand and what needs attention), consistent panels and buttons
+- Dashboard: a greeting, the amount to collect per company as a waiting/overdue bar, and the invoices to follow up with their currency and a one-click "payment received"
+- Company page: earnings as monthly bars with a year switch, amount to collect, company details and email texts in panels
+
+### Fixed
+- Email texts of the company page are listed in order again (by language, default first)
+
 ## [1.13.0] 2026-11-20
 
 ### Added

@@ -343,3 +343,17 @@ class FormalNameMigrationTests(TestCase):
 
         email_template.refresh_from_db()
         self.assertEqual(email_template.invoice_message, "Bonjour {{ formal_name }},")
+
+
+class CompanyPageEmailTemplatesOrderTests(TestCase):
+    def test_texts_are_ordered_by_language_default_first(self):
+        # regression: Meta.ordering is ignored by the clients count aggregation
+        user = UserFactory()
+        company = CompanyFactory()
+        user.companies.add(company)
+        self.client.force_login(user)
+
+        response = self.client.get(company.detail_url)
+
+        listed = [(t.language, t.is_default) for t in response.context["email_templates"]]
+        self.assertEqual(listed, sorted(listed, key=lambda item: (item[0], not item[1])))

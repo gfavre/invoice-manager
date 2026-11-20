@@ -1,0 +1,130 @@
+// Global look, over Bootstrap and the SB Admin theme.
+body {
+  background: $canvas;
+  color: $text;
+  font-family: $font-family;
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+#content-wrapper {
+  background: $canvas;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+  color: $ink;
+  font-family: $font-family;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: $accent;
+
+  &:hover {
+    color: $accent-strong;
+  }
+}
+
+.text-primary {
+  color: $accent !important;
+}
+
+.btn {
+  font-family: $font-family;
+  font-weight: 600;
+  border-radius: $radius-sm;
+}
+
+.btn-primary {
+  background-color: $accent;
+  border-color: $accent;
+
+  &:hover,
+  &:focus {
+    background-color: $accent-strong;
+    border-color: $accent-strong;
+  }
+  &:not(:disabled):not(.disabled):active {
+    background-color: darken($accent-strong, 5%);
+    border-color: darken($accent-strong, 5%);
+  }
+}
+
+.btn-outline-primary {
+  color: $accent;
+  border-color: $accent;
+
+  &:hover {
+    background-color: $accent;
+    border-color: $accent;
+  }
+}
+
+.btn-danger {
+  background-color: $danger;
+  border-color: $danger;
+
+  &:hover,
+  &:focus {
+    background-color: darken($danger, 6%);
+    border-color: darken($danger, 6%);
+  }
+}
+
+.form-control,
+.custom-select {
+  border-color: #d6dde8;
+  border-radius: $radius-sm;
+  color: $text;
+
+  &:focus {
+    border-color: $accent;
+    box-shadow: 0 0 0 3px rgba($accent, 0.15);
+  }
+}
+
+.card {
+  border-color: $line;
+  border-radius: $radius;
+}
+
+.shadow {
+  box-shadow: $shadow !important;
+}
+
+// the brand: a small Swiss-red square before the name
+.app-nav-brand::before {
+  content: "";
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.5em;
+  background: $swiss-red;
+  border-radius: 0.12em;
+  vertical-align: 0.02em;
+}
+
+// amounts line up in columns
+.amount,
+.client-amount,
+.invoice-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.sticky-footer {
+  background: transparent !important;
+  color: $faint;
+  font-size: 0.8rem;
+}

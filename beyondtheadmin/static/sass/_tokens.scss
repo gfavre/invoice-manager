@@ -1,0 +1,39 @@
+// Design tokens: one palette for the whole back-office.
+// Serious and Swiss: ink and cool greys, one clear blue for what can be clicked, and the
+// Swiss red kept for the brand mark and for what needs attention (overdue, delete).
+$ink: #15233b;
+$text: #2c3a50;
+$muted: #66738a;
+$faint: #98a3b3;
+$line: #e2e7ef;
+$line-soft: #eef1f6;
+$canvas: #f4f5f7;
+$surface: #fff;
+$accent: #2d5be3;
+$accent-strong: #1f46bf;
+$accent-soft: #e8eefd;
+$swiss-red: #e2001a;
+$danger: #c8102e;
+$danger-soft: #fdecee;
+$success: #1f8a5b;
+$success-soft: #e6f4ed;
+$warning: #b26a00;
+
+$font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+$radius: 0.7rem;
+$radius-sm: 0.45rem;
+$shadow: 0 1px 2px rgba(21, 35, 59, 0.04), 0 4px 16px rgba(21, 35, 59, 0.04);
+$shadow-pop: 0 10px 30px rgba(21, 35, 59, 0.14);
+
+// exposed for page scripts (charts)
+:root {
+  --ink: #{$ink};
+  --text: #{$text};
+  --muted: #{$muted};
+  --line: #{$line};
+  --accent: #{$accent};
+  --accent-soft: #{$accent-soft};
+  --danger: #{$danger};
+  --success: #{$success};
+  --font-family: #{$font-family};
+}

@@ -15,7 +15,7 @@
   h1,
   h2 {
     margin: 0;
-    color: #18263d;
+    color: $ink;
     font-weight: 700;
   }
   h1 {
@@ -28,7 +28,7 @@
   }
   p {
     margin: 0.45rem 0 0;
-    color: #68758a;
+    color: $muted;
     font-size: 0.9rem;
   }
 }
@@ -63,10 +63,10 @@
   min-width: 0;
   margin-bottom: 1.5rem;
   background: #fff;
-  border: 1px solid #e3e8f0;
+  border: 1px solid $line;
   border-radius: 0.8rem;
   box-shadow: 0 4px 20px rgba(30, 46, 75, 0.035);
-  color: #27364d;
+  color: $text;
   font-size: 0.875rem;
 
   [hidden] {
@@ -78,7 +78,7 @@
   input,
   select {
     &:focus-visible {
-      outline: 2px solid #4e73df;
+      outline: 2px solid $accent;
       outline-offset: 3px;
     }
   }
@@ -134,7 +134,7 @@
     border: 0;
     border-bottom: 3px solid transparent;
     white-space: nowrap;
-    color: #68758a;
+    color: $muted;
     font-size: 0.83rem;
     font-weight: 600;
     transition: color 0.15s, border-color 0.15s;
@@ -142,12 +142,12 @@
       color: #264eb9;
     }
     &[aria-pressed='true'] {
-      color: #315cc4;
-      border-bottom-color: #4e73df;
+      color: $accent-strong;
+      border-bottom-color: $accent;
     }
     &[aria-pressed='true'] .invoice-state-count {
       background: #edf2ff;
-      color: #315cc4;
+      color: $accent-strong;
     }
   }
 }
@@ -194,9 +194,9 @@
     border-color: #dfe5ee;
     border-radius: 0.45rem;
     font-size: 0.83rem;
-    color: #25344c;
+    color: $text;
     &::placeholder {
-      color: #64748b;
+      color: $muted;
     }
     &:focus {
       background: #fff;
@@ -259,7 +259,7 @@
     height: 34px;
     margin-bottom: 0.4rem;
     font-size: 0.8rem;
-    border-color: #e3e8f0;
+    border-color: $line;
   }
 }
 
@@ -279,7 +279,7 @@
       background: #f3f6fc;
     }
     input {
-      accent-color: #4e73df;
+      accent-color: $accent;
       flex-shrink: 0;
     }
     span {
@@ -287,7 +287,7 @@
       overflow-wrap: anywhere;
     }
     small {
-      color: #64748b;
+      color: $muted;
       font-variant-numeric: tabular-nums;
     }
   }
@@ -303,7 +303,7 @@
   color: #667690;
   font-size: 0.78rem;
   &:hover {
-    color: #315cc4;
+    color: $accent-strong;
   }
 }
 .invoice-list-error {
@@ -331,11 +331,9 @@
     background: #f8fafc;
     border-top: 1px solid #edf1f6;
     border-bottom: 1px solid #e8edf4;
-    color: #64748b;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.065rem;
-    text-transform: uppercase;
+    color: $muted;
+    font-size: 0.75rem !important;
+    font-weight: 600;
     white-space: nowrap;
     &::before,
     &::after {
@@ -374,7 +372,7 @@
   .invoice-due-date small {
     display: block;
     margin-top: 0.2rem;
-    color: #64748b;
+    color: $muted;
     font-size: 0.7rem;
   }
   .invoice-row-overdue .invoice-due-date {
@@ -388,7 +386,7 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
     strong {
-      color: #25344c;
+      color: $text;
       font-size: 0.88rem;
       font-weight: 700;
     }
@@ -444,7 +442,7 @@
   font-weight: 700;
   letter-spacing: 0.005rem;
   &:hover {
-    color: #315cc4;
+    color: $accent-strong;
     text-decoration: none;
   }
 }
@@ -456,7 +454,7 @@
   white-space: nowrap;
   margin-top: 0.2rem;
   font-size: 0.73rem;
-  color: #64748b;
+  color: $muted;
 }
 .invoice-client-link {
   display: block;
@@ -464,13 +462,13 @@
   color: #4d5c73;
   font-weight: 600;
   &:hover {
-    color: #315cc4;
+    color: $accent-strong;
   }
 }
 .invoice-currency {
   display: inline-block;
   margin-right: 0.45rem;
-  color: #64748b;
+  color: $muted;
   font-size: 0.65rem;
   font-weight: 500;
 }
@@ -497,16 +495,16 @@
     background: #f0f2f5;
   }
   &--sent {
-    color: #456dc0;
-    background: #edf3ff;
+    color: $accent;
+    background: $accent-soft;
   }
   &--overdue {
-    color: #b65545;
-    background: #fff0eb;
+    color: $danger;
+    background: $danger-soft;
   }
   &--paid {
-    color: #277251;
-    background: #eaf7ef;
+    color: $success;
+    background: $success-soft;
   }
   &--canceled {
     color: #7d7186;
@@ -536,7 +534,7 @@
   font-weight: 600;
   &:hover {
     background: #edf3ff;
-    color: #315cc4;
+    color: $accent-strong;
     text-decoration: none;
   }
 }
@@ -549,15 +547,15 @@
     width: 32px;
     height: 32px;
     border-radius: 0.4rem;
-    color: #64748b;
+    color: $muted;
     &:hover {
       background: #eef3fa;
-      color: #315cc4;
+      color: $accent-strong;
     }
   }
   &[open] summary {
     background: #edf3ff;
-    color: #315cc4;
+    color: $accent-strong;
   }
 }
 .invoice-row-menu-items {
@@ -582,7 +580,7 @@
     border-radius: 0.3rem;
     &:hover {
       background: #f2f6fe;
-      color: #315cc4;
+      color: $accent-strong;
       text-decoration: none;
     }
   }
@@ -599,7 +597,7 @@
   gap: 1rem;
   padding: 1rem 1.5rem;
   border-top: 1px solid #e8edf4;
-  color: #64748b;
+  color: $muted;
   font-size: 0.75rem;
   .dataTables_info {
     padding: 0;
@@ -647,7 +645,7 @@
   border-top: 1px solid #f0f3f7;
   background: #fcfdff;
   border-radius: 0 0 0.8rem 0.8rem;
-  color: #64748b;
+  color: $muted;
   font-size: 0.72rem;
 }
 .invoice-page-totals {
@@ -771,7 +769,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 0.72rem;
-    color: #64748b;
+    color: $muted;
     margin-top: 0.2rem;
   }
   .invoice-reference-link {
