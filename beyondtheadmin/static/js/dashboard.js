@@ -1,10 +1,10 @@
-/* Dashboard and company page: "to collect" bars and the earnings chart.
+/* Dashboard and company page: "to collect" bars and the earnings curve.
  *
  * Markup contract (labels come from the templates, translated):
  *   [data-collect][data-url]          amounts waiting and overdue, from OpenInvoicesView
  *     [data-collect-total] [data-collect-waiting] [data-collect-overdue]
  *     .collect-bar-waiting / .collect-bar-overdue, [data-collect-empty], [data-load-error]
- *   [data-earnings][data-url][data-year][data-current-year]   monthly earnings, from ProfitView
+ *   [data-earnings][data-url][data-year][data-current-year]   monthly earnings as a curve, from ProfitView
  *     canvas, [data-earnings-total], [data-year-label], [data-year-prev], [data-year-next]
  */
 (function ($) {
@@ -59,32 +59,55 @@
     Chart.defaults.global.defaultFontFamily = color("--font-family");
     Chart.defaults.global.defaultFontColor = color("--muted");
 
+    function line(data, dashed) {
+      var ctx = canvas.getContext("2d");
+      var fill = ctx.createLinearGradient(0, 0, 0, canvas.clientHeight || 240);
+      fill.addColorStop(0, color("--accent-soft"));
+      fill.addColorStop(1, "rgba(255, 255, 255, 0)");
+      return {
+        data: data,
+        borderColor: color("--accent"),
+        borderWidth: 2.5,
+        borderDash: dashed ? [5, 5] : [],
+        backgroundColor: dashed ? "transparent" : fill,
+        // smooth, but never overshoots: no dip below zero between two months
+        cubicInterpolationMode: "monotone",
+        pointRadius: 0,
+        pointHitRadius: 12,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: color("--accent"),
+        pointHoverBorderColor: "#fff",
+        pointHoverBorderWidth: 2
+      };
+    }
+
     function draw(response) {
-      var dataset = response.monthly_sums.datasets[0];
-      var data = dataset.data.map(Number);
-      var thisMonth = new Date().getMonth();
-      // months still to come in the current year are drawn lighter
-      var colors = data.map(function (value, month) {
-        return year === currentYear && month > thisMonth ? color("--accent-soft") : color("--accent");
+      var data = response.monthly_sums.datasets[0].data.map(Number);
+      // in the current year, months still to come continue the curve dashed
+      var split = year === currentYear ? new Date().getMonth() : data.length - 1;
+      var past = data.map(function (value, month) {
+        return month <= split ? value : null;
+      });
+      var future = data.map(function (value, month) {
+        return month >= split ? value : null;
       });
       if (chart) {
         chart.destroy();
       }
       chart = new Chart(canvas.getContext("2d"), {
-        type: "bar",
+        type: "line",
         data: {
           labels: response.monthly_sums.labels,
-          datasets: [{label: dataset.label, data: data, backgroundColor: colors, hoverBackgroundColor: color("--ink")}]
+          datasets: split < data.length - 1 ? [line(past, false), line(future, true)] : [line(past, false)]
         },
         options: {
           maintainAspectRatio: false,
           legend: {display: false},
-          layout: {padding: {top: 8}},
+          layout: {padding: {top: 8, right: 4}},
+          hover: {mode: "index", intersect: false},
           scales: {
             xAxes: [{
               gridLines: {display: false, drawBorder: false},
-              barPercentage: 0.7,
-              categoryPercentage: 0.8,
               ticks: {
                 // short month names of the page language: "juin", "juil."
                 callback: function (label, index) {
@@ -112,6 +135,12 @@
             yPadding: 10,
             cornerRadius: 6,
             displayColors: false,
+            mode: "index",
+            intersect: false,
+            // the month where both segments meet is listed once
+            filter: function (item) {
+              return item.datasetIndex === 0 || item.index !== split;
+            },
             callbacks: {
               label: function (item) {
                 return "CHF " + formatAmount(item.yLabel);
