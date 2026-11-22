@@ -84,5 +84,19 @@
   "Saving…": "Enregistrement…",
   "The company could not be saved. Your changes are still here. Please try again.": "L’entreprise n’a pas pu être enregistrée. Votre saisie est conservée. Réessayez.",
   "The company could not be loaded. Reload the page to try again.": "L’entreprise n’a pas pu être chargée. Rechargez la page pour réessayer.",
-  "Company settings": "Réglages de l’entreprise"
+  "Company settings": "Réglages de l’entreprise",
+  "Find your company in the commercial register": "Retrouver votre entreprise au registre du commerce",
+  "registerSearchHelp": "Le nom, l’adresse et le numéro IDE se remplissent automatiquement.",
+  "addressQrHelp": "Obligatoire : elle figure sur la QR-facture.",
+  "More contact details": "Plus de coordonnées",
+  "The IBAN is too short": "L’IBAN est trop court",
+  "Valid IBAN": "IBAN valide",
+  "finishLaterHelp": "L’apparence des factures et les e-mails ont des réglages par défaut : vous pourrez les personnaliser plus tard depuis la page de l’entreprise.",
+  "Save and create my first invoice": "Enregistrer et créer ma première facture",
+  "Save": "Enregistrer",
+  "Saved": "Enregistré",
+  "Form only": "Formulaire seul",
+  "Form and preview": "Formulaire et aperçu",
+  "Preview only": "Aperçu seul",
+  "Preview": "Aperçu"
 }

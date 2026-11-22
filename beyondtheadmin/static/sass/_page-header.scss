@@ -38,7 +38,7 @@
   }
 
   .page-header-search .input-group-joined:focus-within {
-    box-shadow: 0 0 0 0.2rem rgba(0, 97, 242, 0.25);
+    box-shadow: 0 0 0 0.2rem rgba(20, 32, 51, 0.25);
     border-color: transparent;
   }
 }
@@ -97,7 +97,7 @@
 }
 
 .page-header.page-header-light .page-header-title {
-  color: #212832;
+  color: #212732;
 }
 
 .page-header.page-header-light .page-header-title .page-header-icon {
@@ -114,11 +114,11 @@
 
 .page-header.page-header-light .breadcrumb .breadcrumb-item,
 .page-header.page-header-light .breadcrumb .breadcrumb-item + .breadcrumb-item::before {
-  color: #69707a;
+  color: #696f7a;
 }
 
 .page-header.page-header-light .breadcrumb .breadcrumb-item a {
-  color: #0061f2;
+  color: #526fa0;
 }
 
 .headed-content {

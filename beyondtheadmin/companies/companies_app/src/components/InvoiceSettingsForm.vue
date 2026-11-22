@@ -1,10 +1,12 @@
 <template>
-  <nav class="toolbar">
+  <nav class="toolbar" :aria-label="$t('Preview')">
     <div class="btn-group" role="group">
       <button
         type="button"
         class="btn"
         :class="{ active: activeSection === 'form' }"
+        :aria-pressed="activeSection === 'form'"
+        :aria-label="$t('Form only')"
         @click="setActiveSection('form')"
       >
         <i class="bi bi-pencil-fill"></i>
@@ -12,7 +14,10 @@
       <button
         type="button"
         class="btn"
+        v-if="canSplit"
         :class="{ active: activeSection === 'both' }"
+        :aria-pressed="activeSection === 'both'"
+        :aria-label="$t('Form and preview')"
         @click="setActiveSection('both')"
       >
         <i class="bi bi-layout-split"></i>
@@ -21,6 +26,8 @@
         type="button"
         class="btn"
         :class="{ active: activeSection === 'preview' }"
+        :aria-pressed="activeSection === 'preview'"
+        :aria-label="$t('Preview only')"
         @click="setActiveSection('preview')"
       >
         <i class="bi bi-eye-fill"></i>
@@ -77,14 +84,6 @@
 
 
 
-      <div class="buttonHolder">
-        <input type="button" name="prev-3" :value="$t('Previous')" class="btn btn btn-secondary white"
-               @click="handleSubmit(-1)"
-        />
-        <input type="submit" :value="$t('Next')" class="btn btn btn-primary white"
-               @click="handleSubmit(+1)"
-        />
-      </div>
     </div>
     <div class="handle" ref="handle" @mousedown="startResizing" @click="toggleSection" :style="{cursor: handleCursor}">
       <i class="bi bi-arrow-left-right"></i>
@@ -100,6 +99,20 @@
     </div>
   </div>
 
+  <div class="buttonHolder" v-if="editMode">
+    <span class="save-status" role="status" v-if="justSaved">{{ $t("Saved") }}</span>
+    <input type="button" :value="$t('Save')" class="btn btn btn-primary white"
+           @click="handleSubmit(DIRECTION.STAY)"/>
+  </div>
+  <div class="buttonHolder" v-else>
+    <input type="button" name="prev-3" :value="$t('Previous')" class="btn btn btn-secondary white"
+           @click="handleSubmit(DIRECTION.BACK)"
+    />
+    <input type="submit" :value="$t('Next')" class="btn btn btn-primary white"
+           @click="handleSubmit(DIRECTION.FORWARD)"
+    />
+  </div>
+
 </template>
 
 <script>
@@ -107,6 +120,11 @@ import Editor from '@tinymce/tinymce-vue'
 import InvoicePreview from "@/components/InvoicePreview.vue";
 import {useI18n} from 'vue-i18n'
 import FileInput from './FileInput.vue';
+import {DIRECTION, SAVED_MESSAGE_DELAY} from "../constants";
+
+// below this width the form and the A4 preview cannot sit side by side
+const SPLIT_VIEW_QUERY = '(min-width: 1200px)';
+const splitViewQuery = () => (typeof window.matchMedia === 'function' ? window.matchMedia(SPLIT_VIEW_QUERY) : null);
 
 export default {
   name: "InvoiceSettingsForm",
@@ -128,6 +146,10 @@ export default {
       type: Function,
       required: true
     },
+    editMode: {
+      type: Boolean,
+      default: false,
+    },
   },
 
   emits: ["prev", "next", "error", "busy"],
@@ -141,7 +163,11 @@ export default {
       signatureText: this.company.signatureText,
       signatureImage: '',
 
-      activeSection: "both",
+      activeSection: splitViewQuery()?.matches ? "both" : "form",
+      canSplit: Boolean(splitViewQuery()?.matches),
+      splitViewQuery: null,
+      justSaved: false,
+      DIRECTION,
       isResizing: false,
       startX: 0,
       containerWidth: 0,
@@ -217,7 +243,7 @@ export default {
           }
         default:
           return {
-            gridTemplateColumns: '1fr 24px 2.5fr',
+            gridTemplateColumns: 'minmax(22rem, 1fr) 24px 1.6fr',
           }
       }
     },
@@ -226,7 +252,21 @@ export default {
       return this.activeSection === 'both' ? 'col-resize' : 'pointer';
     },
   },
+  mounted() {
+    // the window gets narrower (rotated tablet, resized window): leave the split view
+    this.splitViewQuery = splitViewQuery();
+    this.splitViewQuery?.addEventListener('change', this.onSplitViewChange);
+  },
+  beforeUnmount() {
+    this.splitViewQuery?.removeEventListener('change', this.onSplitViewChange);
+  },
   methods: {
+    onSplitViewChange(event) {
+      this.canSplit = event.matches;
+      if (!event.matches && this.activeSection === 'both') {
+        this.setActiveSection('form');
+      }
+    },
     async uploadImage(url, file){
       const fileObj = file[0];
       if (!fileObj) {
@@ -268,7 +308,11 @@ export default {
       if (this.signatureImage) {
         await this.uploadSignatureImage();
       }
-      if (step === -1) {
+      const backward = step === DIRECTION.BACK;
+      if (step === DIRECTION.STAY) {
+        this.justSaved = true;
+        setTimeout(() => { this.justSaved = false; }, SAVED_MESSAGE_DELAY);
+      } else if (backward) {
         this.$emit("prev");
       } else {
         this.$emit("next");
@@ -331,13 +375,13 @@ export default {
 
 <style >
 .tox.tox-tinymce {
-  border: 1px solid #d1d3e2;
-  border-radius: 0.35rem;
+  border: 1.5px solid #dcdad2;
+  border-radius: 3px;
 }
 
 .tox.tox-tinymce .tox-editor-header {
   box-shadow: none !important;
-  border-bottom: 1px solid #d1d3e2 !important;
+  border-bottom: 1px solid #dcdad2 !important;
 }
 
 .tox-tinymce .tox-statusbar__branding {
@@ -349,20 +393,25 @@ export default {
 <style scoped>
 
 .toolbar {
-  background-color: #f5f5f5;
-  padding: 10px;
+  background-color: #f1f0eb;
+  padding: 8px;
+  border-radius: 6px;
+  margin-bottom: 16px;
 }
 
 .toolbar .btn {
   background-color: transparent;
-  border: 1px solid #0077cc;
+  border: 1.5px solid #142033;
+  color: #142033;
+  min-height: 44px;
+  min-width: 44px;
     align-items: center;
   display: inline-flex;
 
 }
 
 .toolbar .btn.active {
-  background-color: #0077cc;
+  background-color: #142033;
   color: #fff;
 }
 
@@ -386,7 +435,7 @@ export default {
 }
 
 .btn.active {
-  background-color: #007bff;
+  background-color: #142033;
   color: #fff;
 }
 
@@ -404,7 +453,7 @@ export default {
   background-color: #fff;
   cursor: auto;
   padding: 0 1em;
-  border-right: 1px solid #e0e0e0;
+  border-right: 1px solid #e6e4dd;
 }
 
 .handle {
@@ -421,10 +470,9 @@ export default {
   font-size: 0.8em;
   align-items: start;
   justify-content: center;
-//background-color: #f5f5f5;
-  color: #0077cc;
+  color: #142033;
 
-  box-shadow: 4px 4px 6px #e0e0e0;
+  border-left: 1px dashed #dcdad2;
 }
 
 .invoice-preview {
@@ -433,9 +481,9 @@ export default {
   resize: horizontal;
   min-width: 0;
   cursor: auto;
-  border: 1px solid lightslategray;
+  border: 1px solid #e6e4dd;
   border-left: none;
-  background-color: #f5f5f5;
+  background-color: #f1f0eb;
 }
 .a4-content {
   width: 210mm;
@@ -458,6 +506,18 @@ export default {
   .invoice-form,
   .invoice-preview {
     resize: none;
+  }
+  .invoice-form {
+    border-right: 0;
+    padding: 0;
+  }
+  .handle {
+    display: none;
+  }
+  /* the A4 page shrinks to the phone width instead of being cut */
+  .a4-content {
+    transform: none;
+    zoom: 0.42;
   }
 }
 </style>

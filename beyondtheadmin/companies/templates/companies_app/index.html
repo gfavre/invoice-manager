@@ -5,45 +5,36 @@
 
 
 {% block content %}
-  <header class="page-header page-header-dark bg-gradient-primary pb-10">
-    <div class="container-xl px-4">
-      <div class="page-header-content pt-4">
-        <div class="row align-items-center justify-content-between">
-          <div class="col-auto mt-4">
-            <h1 class="page-header-title">
-              {% if company %}{% trans "Edit company" %}{% else %}{% trans "Create company" %}{% endif %}
-            </h1>
-            <div class="page-header-subtitle">
-              {% if company %}
-                {% blocktrans %}Here you update the company that manages the invoices.{% endblocktrans %}
-              {% else %}
-                {% blocktrans %}Here you will create the company that will manage the invoices.{% endblocktrans %}
-              {% endif %}
-            </div>
-          </div>
-        </div>
+  <div class="page-workspace company-wizard">
+    <header class="page-heading">
+      <div>
+        <h1>{% if company %}{% trans "Edit company" %}{% else %}{% trans "Create company" %}{% endif %}</h1>
+        <p>
+          {% if company %}
+            {% blocktrans %}Here you update the company that manages the invoices.{% endblocktrans %}
+          {% else %}
+            {% blocktrans %}Here you will create the company that will manage the invoices.{% endblocktrans %}
+          {% endif %}
+        </p>
       </div>
-    </div>
-  </header>
-  <section class="card card-header-actions mb-4">
-  <header class="card-header ">
+    </header>
 
-  </header>
-  <noscript>
-    <strong>{% blocktrans %}We're sorry but this app doesn't work properly without JavaScript enabled.
-      Please enable it to continue.{% endblocktrans %}</strong>
-  </noscript>
+    <noscript>
+      <strong>{% blocktrans %}We're sorry but this app doesn't work properly without JavaScript enabled.
+        Please enable it to continue.{% endblocktrans %}</strong>
+    </noscript>
 
-  <div id="app"
-       data-language-code="{{ LANGUAGE_CODE }}"
-       data-companies-url="{% url 'api:company-list' %}"
-       data-iban-url="{% url 'api:iban-lookup' %}"
-       {% if company %}data-company-update-url="{{ company.api_url }}"{% endif %}
-       data-success-url="{% url 'dashboard' %}"
-       data-user-email="{{ user.email }}"
-       data-user-name="{{ user.name }}"
-  ></div>
-
+    <div id="app"
+         data-language-code="{{ LANGUAGE_CODE }}"
+         data-companies-url="{% url 'api:company-list' %}"
+         data-iban-url="{% url 'api:iban-lookup' %}"
+         {% if company %}data-company-update-url="{{ company.api_url }}"{% endif %}
+         data-success-url="{% url 'dashboard' %}"
+         data-new-invoice-url="{% url 'invoices:create' %}"
+         data-user-email="{{ user.email }}"
+         data-user-name="{{ user.name }}"
+    ></div>
+  </div>
 {% endblock %}
 
 {% block javascript %}

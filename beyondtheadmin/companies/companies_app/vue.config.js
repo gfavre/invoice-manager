@@ -7,7 +7,8 @@ module.exports = defineConfig({
   configureWebpack: {
     resolve: {
       alias: {
-        '@shared': path.join( __dirname, '../_shared' ),
+        // code shared by the Vue apps (countries, …)
+        '@shared': path.join( __dirname, '../../_shared' ),
       }
     },
   },

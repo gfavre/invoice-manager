@@ -1,6 +1,7 @@
 <template>
   <div class="input-group">
-    <input type="text" class="form-control" autocomplete="off"
+    <input type="search" class="form-control" autocomplete="off"
+           :id="inputId" :aria-describedby="describedBy"
            v-model="searchTerm"
            :placeholder="placeholder"
            @input="companyLookup"
@@ -9,19 +10,19 @@
     <div class="input-group-append">
       <slot name="appendText">
           <span class="input-group-text">
-            <i class="bi bi-search"></i>
+            <i class="bi bi-search" aria-hidden="true"></i>
             {{ appendText }}
           </span>
       </slot>
     </div>
     <div class="dropdown-menu company-results shadow"
          :class="{show: isDropdownVisible}" ref="dropdown">
-      <a class="dropdown-item"
+      <button type="button" class="dropdown-item"
          v-for="item in data" :key="item.uid"
          @click="companyDetailLookup(item.uid)"
       >
         {{ item.name }}, {{ item.city }}
-      </a>
+      </button>
     </div>
 
   </div>
@@ -54,6 +55,8 @@ export default {
       required: true
     },
     placeholder: String,
+    inputId: String,
+    describedBy: String,
   },
   methods: {
     companyLookup() {

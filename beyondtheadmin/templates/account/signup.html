@@ -1,20 +1,40 @@
 {% extends "account/base-register.html" %}
 
 {% load i18n %}
+{% load account socialaccount %}
 {% load crispy_forms_tags %}
 
-{% block title %}{% trans "Signup" %}{% endblock %}
-
+{% block head_title %}{% trans "Sign Up" %}{% endblock %}
 
 {% block content %}
   <h1>{% trans "Sign Up" %}</h1>
+  <p class="auth-lead">{% trans "Your first invoice in a few minutes." %}</p>
 
-  <p>{% blocktrans %}Already have an account? Then please <a href="{{ login_url }}">sign in</a>.{% endblocktrans %}</p>
+  {% get_providers as socialaccount_providers %}
+  {% if socialaccount_providers %}
+    {% include "account/_google_button.html" %}
+    <p class="auth-or"><span>{% trans "or" %}</span></p>
+  {% endif %}
 
   <form class="signup" id="signup_form" method="post" action="{% url 'account_signup' %}">
+    {% csrf_token %}
     {% crispy form %}
     {% if redirect_field_value %}
       <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}"/>
     {% endif %}
+    {% if form.captcha_site_key %}
+      <div class="cf-turnstile signup-captcha" data-sitekey="{{ form.captcha_site_key }}"
+           data-language="{{ LANGUAGE_CODE }}" data-theme="light" data-size="flexible"></div>
+    {% endif %}
+    <button class="btn btn-primary btn-block" type="submit">{% trans "Create my account" %}</button>
   </form>
+
+  <p class="auth-switch">{% trans "Already have an account?" %} <a href="{{ login_url }}">{% trans "Sign In" %}</a></p>
 {% endblock %}
+
+{% block javascript %}
+  {{ block.super }}
+  {% if form.captcha_site_key %}
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {% endif %}
+{% endblock javascript %}

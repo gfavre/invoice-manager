@@ -5,14 +5,16 @@
 
 
 {% block content %}
-<section class="card card-header-actions mb-4">
-  <header class="card-header ">
-    {% if client %}{% trans "Edit client" %}{% else %}{% trans "Create client" %}{% endif %}
-  </header>
-  <article class="card-body">
+  <div class="page-workspace client-wizard">
+    <header class="page-heading">
+      <div>
+        <h1>{% if client %}{% trans "Edit client" %}{% else %}{% trans "Create client" %}{% endif %}</h1>
+      </div>
+    </header>
+
     <noscript>
-      <strong>We're sorry but this app doesn't work properly without JavaScript enabled.
-        Please enable it to continue.</strong>
+      <strong>{% blocktrans %}We're sorry but this app doesn't work properly without JavaScript enabled.
+        Please enable it to continue.{% endblocktrans %}</strong>
     </noscript>
 
     <div id="app"
@@ -25,8 +27,7 @@
          data-redirect-to-invoice="{{ redirect_to_invoice }}"
          data-companies-url="{% url 'api:company-list' %}"
     ></div>
-  </article>
-</section>
+  </div>
 {% endblock %}
 
 

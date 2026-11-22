@@ -46,5 +46,7 @@
   "Form of address": "Anrede",
   "Mr": "Herr",
   "Ms": "Frau",
-  "Used in formal emails (Mr Martin). Empty: first and last name": "Für formelle E-Mails (Herr Martin). Leer: Vor- und Nachname"
+  "Used in formal emails (Mr Martin). Empty: first and last name": "Für formelle E-Mails (Herr Martin). Leer: Vor- und Nachname",
+  "Find the client in the commercial register": "Kunden im Handelsregister finden",
+  "clientRegisterSearchHelp": "Name und Adresse werden automatisch ausgefüllt."
 }

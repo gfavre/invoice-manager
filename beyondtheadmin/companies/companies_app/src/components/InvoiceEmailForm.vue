@@ -27,18 +27,25 @@
   </div>
 
 
-  <div class="buttonHolder">
+  <div class="buttonHolder" v-if="editMode">
+    <span class="save-status" role="status" v-if="justSaved">{{ $t("Saved") }}</span>
+    <input type="button" :value="$t('Save')" class="btn btn btn-primary white"
+           @click="handleSubmit(DIRECTION.STAY)"/>
+  </div>
+  <div class="buttonHolder" v-else>
     <input type="button" name="prev-3" :value="$t('Previous')" class="btn btn btn-secondary white"
-           @click="handleSubmit(-1)"
+           @click="handleSubmit(DIRECTION.BACK)"
     />
     <input type="submit" :value="$t('Save company')" class="btn btn btn-primary white"
-           @click="handleSubmit()"
+           @click="handleSubmit(DIRECTION.FORWARD)"
     />
   </div>
 
 </template>
 
 <script>
+import {DIRECTION, SAVED_MESSAGE_DELAY} from "../constants";
+
 export default {
   name: "InvoiceEmailForm",
   props: {
@@ -50,6 +57,10 @@ export default {
       type: Function,
       required: true
     },
+    editMode: {
+      type: Boolean,
+      default: false,
+    },
   },
   emits: ["prev", "submit"],
   data: function () {
@@ -57,6 +68,8 @@ export default {
       emailSignature: this.company.emailSignature,
       fromEmail: this.company.fromEmail,
       bccEmail: this.company.bccEmail,
+      justSaved: false,
+      DIRECTION,
     }
   },
   computed: {
@@ -93,7 +106,11 @@ ${this.company.name}
         bccEmail: this.bccEmail,
       });
       if (!saved) return;
-      if (step === -1) {
+      const backward = step === DIRECTION.BACK;
+      if (step === DIRECTION.STAY) {
+        this.justSaved = true;
+        setTimeout(() => { this.justSaved = false; }, SAVED_MESSAGE_DELAY);
+      } else if (backward) {
         this.$emit("prev");
       } else {
         this.$emit("submit");

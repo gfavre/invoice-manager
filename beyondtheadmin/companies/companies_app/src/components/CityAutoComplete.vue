@@ -1,24 +1,30 @@
 <template>
-  <div class="col-md-3">
-    <div id="div_id_zip_code" class="form-group">
-      <label for="id_zip_code">{{ zipCodeLabel }}</label>
-      <div class="input-group">
-        <input type="text" name="zip_code" maxlength="10"
-               class="textinput textInput form-control" id="id_zip_code"
-               @input="onZipCodeInput" v-model="localZipCode">
-        <ul class="dropdown-menu  shadow" :class="{show: isCitiesDropdownVisible}" ref="dropdown">
-          <li v-for="city in cities" :key="city">
-            <a class="dropdown-item" @click="onCitySelected(city)">{{ city }}</a>
-          </li>
-        </ul>
+  <div class="form-row">
+    <div class="col-4 col-md-3">
+      <div id="div_id_zip_code" class="form-group">
+        <label for="id_zip_code" class="requiredField">{{ zipCodeLabel }}<span class="asteriskField">*</span></label>
+        <div class="input-group">
+          <input type="text" name="zip_code" maxlength="10" required="required" inputmode="numeric"
+                 class="textinput textInput form-control" id="id_zip_code"
+                 :class="{ 'is-invalid': zipCodeInvalid }"
+                 @input="onZipCodeInput" v-model="localZipCode">
+          <span class="invalid-feedback" v-if="zipCodeInvalid">{{ requiredMessage }}</span>
+          <ul class="dropdown-menu  shadow" :class="{show: isCitiesDropdownVisible}" ref="dropdown">
+            <li v-for="city in cities" :key="city">
+              <button type="button" class="dropdown-item" @click="onCitySelected(city)">{{ city }}</button>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="col-md-9">
-    <div id="div_id_city" class="form-group">
-      <label for="id_city">{{ cityLabel }}</label>
-      <input type="text" name="city" maxlength="255" class="textinput textInput form-control" id="id_city"
-             v-model="localCity">
+    <div class="col-8 col-md-9">
+      <div id="div_id_city" class="form-group">
+        <label for="id_city" class="requiredField">{{ cityLabel }}<span class="asteriskField">*</span></label>
+        <input type="text" name="city" maxlength="255" required="required" class="textinput textInput form-control" id="id_city"
+               :class="{ 'is-invalid': cityInvalid }"
+               v-model="localCity">
+        <span class="invalid-feedback" v-if="cityInvalid">{{ requiredMessage }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -38,6 +44,18 @@ export default {
     cityLabel:  {
       type: String,
       required: true,
+    },
+    zipCodeInvalid: {
+      type: Boolean,
+      default: false,
+    },
+    cityInvalid: {
+      type: Boolean,
+      default: false,
+    },
+    requiredMessage: {
+      type: String,
+      default: "",
     },
   },
   computed: {

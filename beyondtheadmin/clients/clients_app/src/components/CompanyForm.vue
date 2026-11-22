@@ -1,15 +1,15 @@
 <template>
-  <div class="form-row">
-    <div class="col-md-6">
-      <company-search
-          autocompleteUrl="/api/companies-search/"
-          companyDetailUrl="/api/company-detail/"
-          :placeholder="$t('Search on company register')"
-          @callback="companyDetailLookupResult"></company-search>
-      </div>
-    </div>
-
-  <hr>
+  <div class="form-group register-search">
+    <label for="id_register_search">{{ $t("Find the client in the commercial register") }}</label>
+    <company-search
+        input-id="id_register_search"
+        described-by="hint_register_search"
+        autocompleteUrl="/api/companies-search/"
+        companyDetailUrl="/api/company-detail/"
+        :placeholder="$t('Search on company register')"
+        @callback="companyDetailLookupResult"></company-search>
+    <small id="hint_register_search" class="form-text text-muted">{{ $t("clientRegisterSearchHelp") }}</small>
+  </div>
 
   <div id="div_id_company_name" class="form-group">
     <label for="id_company_name" class="requiredField">
@@ -20,8 +20,8 @@
               v-model="name" required="required" @blur="nameChanged"></textarea>
   </div>
   <div id="div_id_address" class="form-group">
-    <label for="id_address">{{ $t("Address") }}</label>
-    <textarea name="address" cols="40" rows="2" class="textarea form-control" id="id_address"
+    <label for="id_company_address">{{ $t("Address") }}</label>
+    <textarea name="address" cols="40" rows="2" class="textarea form-control" id="id_company_address"
               v-model="address"
     ></textarea>
   </div>
@@ -29,18 +29,18 @@
     <city-auto-complete
         v-model:city="city"
         v-model:zipcode="zipcode"
+        id-prefix="company_"
         :city-label="$t('City')"
         :zipcode-label="$t('Postal code')"
     ></city-auto-complete>
   </div>
-  <div id="div_id_country" class="form-group">
-    <label for="id_country">{{ $t("Country") }}</label>
-    <country-select v-model="country" :country="country" topCountry="CH" :autocomplete="true"
-                    class-name="form-control"/>
+  <div class="form-group">
+    <label for="id_company_country">{{ $t("Country") }}</label>
+    <CountrySelect id="id_company_country" v-model="country"/>
   </div>
   <hr>
   <div class="form-row ">
-    <div class="col-md-2">
+    <div class="col-md-3">
       <div class="form-group">
         <label for="id_contact_salutation">{{ $t("Form of address") }}</label>
         <select name="salutation" class="select custom-select" id="id_contact_salutation"
@@ -87,7 +87,7 @@
 
 import CityAutoComplete from "@/components/CityAutoComplete.vue";
 import CompanySearch from "@/components/CompanySearch.vue";
-import { CountrySelect } from 'vue3-country-region-select'
+import CountrySelect from '@shared/CountrySelect.vue';
 import { useI18n } from 'vue-i18n';
 
 export default {

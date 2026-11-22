@@ -263,3 +263,63 @@ test('editing an invoice line preserves its server identity', () => {
   ctx.updateLine();
   assert.equal(updated.id, 'server-line');
 });
+
+function bankingForm(overrides = {}) {
+  const {options} = component(companyRoot + '/src/components/BankingForm.vue');
+  const calls = {saved: null, events: []};
+  const ctx = instance(options, {
+    company: {name: 'ACME', vatRate: 0.081}, ibanUrl: '/api/iban/',
+    v$: {$validate: async () => true},
+    $nextTick: callback => callback(),
+    $el: {parentElement: {querySelector: () => null}},
+    onUpdate: async fields => { calls.saved = fields; return true; },
+    $emit: (name, value) => calls.events.push([name, value]),
+    ...overrides,
+  });
+  return {ctx, calls};
+}
+
+test('a wrong IBAN never blocks going back: its values wait, unsaved', async () => {
+  const {ctx, calls} = bankingForm();
+  ctx.iban = 'CH93 0076 2011 6238 5295 8';
+  ctx.ibanValid = false;
+  await ctx.handleSubmit(-1);
+  assert.equal(calls.saved, null);
+  assert.deepEqual(calls.events.map(([name]) => name), ['stash', 'prev']);
+  assert.equal(calls.events[0][1].iban, 'CH93 0076 2011 6238 5295 8');
+});
+
+test('a wrong or too short IBAN is marked and blocks going forward', async () => {
+  const {ctx, calls} = bankingForm();
+  ctx.iban = 'CH93 0076';
+  await ctx.handleSubmit(1);
+  assert.equal(ctx.classIbanValid, 'is-invalid');
+  assert.equal(ctx.ibanMessage, 'The IBAN is too short');
+  assert.equal(calls.saved, null);
+  assert.deepEqual(calls.events, []);
+});
+
+test('the UID found in the company register is saved with the first step', async () => {
+  const {options} = component(companyRoot + '/src/components/CompanyForm.vue');
+  let saved;
+  const ctx = instance(options, {
+    company: {name: 'ACME', vatId: 'CHE-123.456.789'},
+    v$: {$validate: async () => true},
+    onUpdate: async fields => { saved = fields; return true; },
+    $emit: () => {},
+  });
+  await ctx.handleSubmit();
+  assert.equal(saved.vatId, 'CHE-123.456.789');
+});
+
+test('the stepper saves the current step forward or backward depending on the target', async () => {
+  const {options} = component(companyRoot + '/src/App.vue');
+  const directions = [];
+  const ctx = instance(options, {
+    stepIndex: 2, stepsFinished: [true, true, true, true],
+    $refs: {bankingForm: {handleSubmit: async direction => { directions.push(direction); }}},
+  });
+  await ctx.goToStep(1);
+  await ctx.goToStep(3);
+  assert.deepEqual(directions, [-1, 1]);
+});

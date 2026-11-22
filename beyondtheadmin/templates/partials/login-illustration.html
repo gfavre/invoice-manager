@@ -1,0 +1,60 @@
+{# A QR-bill: the receipt torn off, the payment part, and the green seal of a paid invoice. #}
+<svg class="auth-illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" aria-hidden="true" focusable="false">
+  <!-- the receipt, already torn off, slightly behind -->
+  <g transform="translate(78 92) rotate(-9)">
+    <rect width="132" height="236" rx="6" fill="#F1F0EB"/>
+    <rect x="16" y="22" width="64" height="9" rx="2" fill="#142033"/>
+    <rect x="16" y="46" width="96" height="6" rx="2" fill="#C9C6BC"/>
+    <rect x="16" y="60" width="78" height="6" rx="2" fill="#C9C6BC"/>
+    <rect x="16" y="74" width="88" height="6" rx="2" fill="#C9C6BC"/>
+    <rect x="16" y="104" width="52" height="6" rx="2" fill="#C9C6BC"/>
+    <rect x="16" y="118" width="84" height="6" rx="2" fill="#C9C6BC"/>
+    <rect x="16" y="196" width="40" height="6" rx="2" fill="#C9C6BC"/>
+    <rect x="16" y="208" width="72" height="11" rx="2" fill="#142033"/>
+    <!-- torn edge -->
+    <path d="M132 0v236" stroke="#142033" stroke-width="2" stroke-dasharray="6 6"/>
+  </g>
+
+  <!-- the payment part -->
+  <g transform="translate(212 70) rotate(3)">
+    <rect width="270" height="250" rx="8" fill="#FFFFFF"/>
+    <rect x="20" y="22" width="110" height="10" rx="2" fill="#142033"/>
+    <!-- QR code: three finder squares, modules, the red centre -->
+    <g transform="translate(20 50)">
+      <rect width="112" height="112" fill="#FFFFFF"/>
+      <g fill="#142033">
+        <path d="M0 0h30v30H0zM82 0h30v30H82zM0 82h30v30H0z"/>
+      </g>
+      <g fill="#FFFFFF"><path d="M5 5h20v20H5zM87 5h20v20H87zM5 87h20v20H5z"/></g>
+      <g fill="#142033">
+        <path d="M10 10h10v10H10zM92 10h10v10H92zM10 92h10v10H10z"/>
+        <path d="M38 4h8v8h-8zM54 0h6v14h-6zM66 8h10v6H66zM38 20h16v6H38zM62 22h8v8h-8zM0 38h12v6H0zM20 38h8v8h-8zM38 38h6v16h-6zM68 38h16v6H68zM92 38h8v8h-8zM104 42h8v6h-8zM4 54h8v12H4zM16 60h12v6H16zM74 54h8v12h-8zM90 58h16v6H90zM104 54h8v14h-8zM38 74h12v6H38zM62 74h8v16h-8zM78 76h16v6H78zM100 74h6v16h-6zM38 92h6v16h-6zM50 98h12v6H50zM70 94h8v8h-8zM86 92h12v6H86zM104 96h8v6h-8zM46 108h16v4H46zM74 106h16v6H74zM96 104h8v8h-8z"/>
+      </g>
+      <rect x="47" y="47" width="18" height="18" fill="#FFFFFF"/>
+      <rect x="50" y="50" width="12" height="12" rx="1" fill="#E2001A"/>
+    </g>
+    <!-- payee and reference lines -->
+    <rect x="150" y="54" width="96" height="6" rx="2" fill="#C9C6BC"/>
+    <rect x="150" y="68" width="80" height="6" rx="2" fill="#C9C6BC"/>
+    <rect x="150" y="82" width="90" height="6" rx="2" fill="#C9C6BC"/>
+    <rect x="150" y="108" width="60" height="6" rx="2" fill="#C9C6BC"/>
+    <rect x="150" y="122" width="94" height="6" rx="2" fill="#C9C6BC"/>
+    <!-- amount -->
+    <rect x="20" y="182" width="30" height="6" rx="2" fill="#C9C6BC"/>
+    <text x="20" y="222" font-family="'Inter Tight', Inter, Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-0.5" fill="#142033">CHF 2’860.00</text>
+  </g>
+
+  <!-- paid: a fir-green seal -->
+  <g transform="translate(470 330) rotate(-12)">
+    <circle r="46" fill="#1F6B4E"/>
+    <circle r="38" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="3 5" opacity="0.7"/>
+    <path d="M-17 1l11 11 23-24" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- a bit of joy: confetti squares -->
+  <rect x="470" y="70" width="14" height="14" rx="2" fill="#F2B04A" transform="rotate(18 477 77)"/>
+  <rect x="505" y="128" width="9" height="9" rx="1.5" fill="#E2001A" transform="rotate(-24 509 132)"/>
+  <rect x="452" y="38" width="8" height="8" rx="1.5" fill="#F1F0EB" transform="rotate(10 456 42)"/>
+  <rect x="56" y="350" width="12" height="12" rx="2" fill="#F2B04A" transform="rotate(-14 62 356)"/>
+  <rect x="118" y="372" width="7" height="7" rx="1" fill="#F1F0EB" transform="rotate(30 121 375)"/>
+</svg>

@@ -1,0 +1,483 @@
+// Company wizard and client form (companies_app, clients_app, Vue) in the « Coupon » direction.
+// Scoped to the Django wrappers .company-wizard and .client-wizard, so the invoice editor
+// is not affected.
+
+$wizard-max-width: 60rem;
+$check-icon: status-icon("%3Cpath d='M20 6 9 17l-5-5'/%3E", 3);
+
+.company-wizard,
+.client-wizard,
+.invoice-editor {
+  max-width: $wizard-max-width;
+
+  // --- Stepper ---------------------------------------------------------------------------
+  .card-header.border-bottom {
+    padding: 0;
+    margin-bottom: $space-4;
+    background: transparent;
+    border: 0 !important;
+  }
+
+  .nav-wizard {
+    display: flex;
+    flex-direction: row !important;
+    gap: $space-2;
+    padding: $space-2;
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius;
+
+    .nav-link {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 4rem;
+      padding: $space-3;
+      border-radius: $radius-sm;
+      background: transparent;
+      color: $ink;
+      opacity: 1;
+      text-align: left;
+      transition: background-color 0.15s ease;
+
+      .wizard-step-icon {
+        width: 2rem;
+        height: 2rem;
+        margin-right: $space-3;
+        border: 1.5px solid $ink;
+        border-radius: $radius-xs;
+        background: $surface;
+        color: $ink;
+        font-family: $font-family-display;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .wizard-step-text {
+        min-width: 0;
+        line-height: 1.25;
+
+        .wizard-step-text-name {
+          margin-bottom: 0.15rem;
+          color: $ink;
+          font-size: 0.95rem;
+          font-weight: 600;
+        }
+        .wizard-step-text-details {
+          color: $muted;
+          font-size: 0.8rem;
+        }
+      }
+
+      // a step already filled in: reachable, marked with a check
+      &:not(.active):not(:disabled) {
+        .wizard-step-icon {
+          border-color: $success-soft;
+          background: $success-soft;
+          color: transparent;
+          position: relative;
+
+          &::after {
+            content: "";
+            position: absolute;
+            inset: 0.45rem;
+            background: $fir;
+            -webkit-mask: $check-icon center / contain no-repeat;
+            mask: $check-icon center / contain no-repeat;
+          }
+        }
+        &:hover {
+          background: $line-soft;
+        }
+      }
+
+      // the current step: ink tile on concrete
+      &.active {
+        background: $canvas;
+
+        .wizard-step-icon {
+          background: $ink;
+          border-color: $ink;
+          color: $surface;
+        }
+      }
+
+      // steps still to come: dashed, like a coupon not yet torn off
+      &:disabled,
+      &.disabled {
+        cursor: default;
+
+        .wizard-step-icon {
+          border-style: dashed;
+          border-color: $faint;
+          color: $muted;
+        }
+        .wizard-step-text-name {
+          color: $muted;
+          font-weight: 500;
+        }
+      }
+    }
+  }
+
+  // --- Step panel --------------------------------------------------------------------------
+  fieldset[id^="wizard"],
+  .client-section,
+  .editor-section {
+    margin: 0;
+    padding: $space-6 $space-7 $space-6;
+    background: $surface;
+    border: 1px solid $line !important;
+    border-radius: $radius;
+    box-shadow: none !important;
+
+    // "Étape 1": a small kicker above the step title, inside the panel
+    > legend {
+      float: left;
+      width: 100%;
+      margin: 0 0 $space-1;
+      padding: 0;
+      color: $muted;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    > .lead {
+      clear: both;
+      margin-bottom: $space-5;
+      color: $ink;
+      font-family: $font-family-display;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    h4 {
+      margin: $space-6 0 $space-3;
+      font-size: 1.1rem;
+    }
+  }
+
+  // Zefix search: the shortcut that fills the whole step, set apart like a coupon
+  .register-search {
+    margin-bottom: $space-6;
+    padding: $space-4;
+    background: $canvas;
+    border: 1.5px dashed $line-strong;
+    border-radius: $radius-sm;
+
+    .form-control {
+      border-color: $ink;
+    }
+    .input-group-text {
+      background: $ink;
+      border-color: $ink;
+      color: $surface;
+    }
+    label {
+      font-weight: 600;
+    }
+    .form-text {
+      margin-top: $space-2;
+    }
+  }
+
+  // phones and website, folded away
+  .more-details {
+    margin: 0 0 $space-5;
+    border-top: 1px solid $line-soft;
+    border-bottom: 1px solid $line-soft;
+
+    > summary {
+      display: flex;
+      align-items: center;
+      gap: $space-2;
+      min-height: $control-height;
+      color: $ink;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+      &::before {
+        content: "+";
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 1.5px solid $ink;
+        border-radius: $radius-xs;
+        font-size: 0.9rem;
+        line-height: 1;
+      }
+    }
+    &[open] > summary {
+      margin-bottom: $space-3;
+
+      &::before {
+        content: "–";
+      }
+    }
+  }
+
+  // "Saved" next to a section's button
+  .save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    margin-right: $space-3;
+    color: $success;
+    font-weight: 600;
+
+    &::before {
+      content: "";
+      width: 1rem;
+      height: 1rem;
+      background: currentColor;
+      -webkit-mask: $check-icon center / contain no-repeat;
+      mask: $check-icon center / contain no-repeat;
+    }
+  }
+
+  // step 2: start invoicing now, customise later
+  .finish-later {
+    margin-top: $space-4;
+    padding: $space-4;
+    background: $canvas;
+    border-radius: $radius-sm;
+    color: $muted;
+    font-size: 0.9rem;
+
+    p {
+      margin-bottom: $space-2;
+    }
+    .btn-link {
+      min-height: auto;
+      padding: 0;
+      color: $ink;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+  }
+
+  // edition: all sections on one page, a quick menu on top
+  .section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    margin-bottom: $space-4;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.25rem;
+      padding: 0 $space-3;
+      background: $surface;
+      border: 1px solid $line-strong;
+      border-radius: $radius-sm;
+      color: $ink;
+      font-weight: 500;
+
+      &:hover {
+        border-color: $ink;
+        text-decoration: none;
+      }
+    }
+  }
+  // client form and invoice editor: sections titled like the wizard steps
+  .client-section,
+  .editor-section {
+    > h2 {
+      margin-bottom: $space-5;
+      font-size: 1.35rem;
+    }
+    + .client-section,
+    + .editor-section {
+      margin-top: $space-5;
+    }
+  }
+
+  // "client for" and "type of client": large choices instead of tiny radios
+  .client-choices {
+    display: flex;
+    flex-direction: column;
+    gap: $space-5;
+  }
+  .choice-group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    > legend {
+      float: none;
+      width: auto;
+      margin-bottom: $space-2;
+      padding: 0;
+      color: $ink;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+  }
+  .choice-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+  .choice-option {
+    position: relative;
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: $space-2;
+      min-height: $control-height;
+      margin: 0;
+      padding: 0 $space-4;
+      background: $surface;
+      border: 1.5px solid $line-strong;
+      border-radius: $radius-sm;
+      color: $ink;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    input:hover + label {
+      border-color: $ink;
+    }
+    input:checked + label {
+      background: $ink;
+      border-color: $ink;
+      color: $surface;
+      font-weight: 600;
+    }
+    input:focus-visible + label {
+      box-shadow: $focus-ring;
+    }
+  }
+
+  .company-section + .company-section {
+    margin-top: $space-5;
+  }
+  .company-section {
+    scroll-margin-top: $space-4;
+  }
+
+  .form-group {
+    margin-bottom: $space-5;
+  }
+
+  .asteriskField {
+    margin-left: 0.15rem;
+    color: $danger;
+  }
+
+  .form-text.text-muted {
+    color: $muted !important;
+  }
+
+  .input-group-text {
+    background: $line-soft;
+    border: 1.5px solid $line-strong;
+    color: $muted;
+  }
+
+  .dropdown-menu {
+    border-color: $line-strong;
+    border-radius: $radius-sm;
+    box-shadow: $shadow-pop !important;
+
+    .dropdown-item {
+      padding: $space-3 $space-4;
+
+      &:hover,
+      &:focus {
+        background: $line-soft;
+        color: $ink;
+      }
+    }
+  }
+
+  // --- Previous / next ---------------------------------------------------------------------
+  .buttonHolder {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: $space-6;
+    padding-top: $space-5;
+    border-top: 1px solid $line-soft;
+
+    .btn {
+      min-width: 8rem;
+    }
+    .btn-secondary {
+      margin-right: auto;
+      background: $surface;
+      border-color: $ink;
+      color: $ink;
+
+      &:hover {
+        background: $ink;
+        color: $surface;
+      }
+    }
+  }
+
+  .alert-danger {
+    background: $danger-soft;
+    border-color: $swiss-red;
+    color: $danger;
+  }
+
+  [role="status"] {
+    color: $muted;
+    font-size: 0.9rem;
+  }
+
+  // --- Phones and narrow tablets -----------------------------------------------------------
+  @media (max-width: 991.98px) {
+    .nav-wizard .nav-link {
+      justify-content: center;
+      padding: $space-2;
+
+      .wizard-step-icon {
+        margin-right: 0;
+      }
+      .wizard-step-text {
+        display: none;
+      }
+      &.active {
+        flex-grow: 3;
+        justify-content: flex-start;
+
+        .wizard-step-icon {
+          margin-right: $space-2;
+        }
+        .wizard-step-text {
+          display: block;
+        }
+        .wizard-step-text-details {
+          display: none;
+        }
+      }
+    }
+    .buttonHolder .btn {
+      flex: 1 1 8rem;
+    }
+    fieldset[id^="wizard"],
+    .client-section,
+    .editor-section {
+      padding: $space-5 $space-4;
+
+      > .lead {
+        font-size: 1.25rem;
+        line-height: 1.3;
+      }
+    }
+  }
+}

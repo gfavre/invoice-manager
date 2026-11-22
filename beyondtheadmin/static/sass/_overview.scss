@@ -11,8 +11,8 @@
   button,
   summary {
     &:focus-visible {
-      outline: 2px solid $accent;
-      outline-offset: 3px;
+      outline: none;
+      box-shadow: $focus-ring;
     }
   }
 }
@@ -143,7 +143,7 @@
   font-weight: 600;
 
   &:hover {
-    background: #fafbfc;
+    background: #fcfbfa;
     color: $accent;
     text-decoration: none;
   }
@@ -153,9 +153,10 @@
 .metric {
   margin: 0;
   color: $ink;
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-family: $font-family-display;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 
@@ -182,10 +183,11 @@
 // "To collect": waiting and overdue as one stacked bar
 .collect-bar {
   display: flex;
-  height: 0.7rem;
+  gap: 2px;
+  height: 0.85rem;
   margin: 1rem 0 0.85rem;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: $radius-xs;
   background: $line-soft;
 
   span {
@@ -194,10 +196,10 @@
   }
 }
 .collect-bar-waiting {
-  background: $accent;
+  background: $apricot;
 }
 .collect-bar-overdue {
-  background: $danger;
+  background: $swiss-red;
 }
 
 .collect-legend {
@@ -220,15 +222,15 @@
     font-variant-numeric: tabular-nums;
   }
   .dot {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 2px;
   }
   .dot-waiting {
-    background: $accent;
+    background: $apricot;
   }
   .dot-overdue {
-    background: $danger;
+    background: $swiss-red;
   }
 }
 
@@ -470,7 +472,7 @@
   font-weight: 600;
 
   &:hover {
-    border-color: #cfd7e3;
+    border-color: #d1d7e1;
     color: $ink;
     text-decoration: none;
   }

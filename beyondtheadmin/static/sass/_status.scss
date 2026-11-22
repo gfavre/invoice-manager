@@ -1,0 +1,87 @@
+// Invoice status badges — one shape per status, so a status reads without colour
+// (greyscale print, colour blindness):
+//   draft     dashed outline + pencil
+//   sent      solid outline on apricot + paper plane
+//   overdue   solid Swiss red fill, white text + exclamation
+//   paid      fir-green tint + check
+//   canceled  grey tint, struck through + slashed circle
+// Labels come translated from the server; German labels are ~30 % longer, so the badge
+// grows and never truncates.
+
+@function status-icon($path, $stroke: 2.2) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='#{$stroke}' stroke-linecap='round' stroke-linejoin='round'%3E#{$path}%3C/svg%3E");
+}
+
+$status-icon-draft: status-icon("%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E");
+$status-icon-sent: status-icon("%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4Z'/%3E");
+$status-icon-overdue: status-icon("%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 7v6M12 17h.01'/%3E", 2.6);
+$status-icon-paid: status-icon("%3Cpath d='M20 6 9 17l-5-5'/%3E", 3);
+$status-icon-canceled: status-icon("%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m4.9 4.9 14.2 14.2'/%3E");
+
+@mixin status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.6rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: $radius-xs;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    background: currentColor;
+    -webkit-mask: var(--status-icon) center / contain no-repeat;
+    mask: var(--status-icon) center / contain no-repeat;
+  }
+}
+
+@mixin status-draft {
+  --status-icon: #{$status-icon-draft};
+  color: #3f4756;
+  background: transparent;
+  border: 1px dashed $faint;
+  font-weight: 500;
+}
+@mixin status-sent {
+  --status-icon: #{$status-icon-sent};
+  color: $warning;
+  background: $warning-soft;
+  border-color: $warning-line;
+  font-weight: 500;
+}
+@mixin status-overdue {
+  --status-icon: #{$status-icon-overdue};
+  color: #fff;
+  background: $swiss-red;
+  border-color: $swiss-red;
+}
+@mixin status-paid {
+  --status-icon: #{$status-icon-paid};
+  color: $success;
+  background: $success-soft;
+}
+@mixin status-canceled {
+  --status-icon: #{$status-icon-canceled};
+  color: #5a616c;
+  background: #ebeae4;
+  font-weight: 500;
+  text-decoration: line-through;
+}
+
+// generic classes for templates: <span class="status status--paid">…</span>
+.status {
+  @include status-badge;
+
+  &--draft { @include status-draft; }
+  &--sent { @include status-sent; }
+  &--overdue { @include status-overdue; }
+  &--paid { @include status-paid; }
+  &--canceled { @include status-canceled; }
+}

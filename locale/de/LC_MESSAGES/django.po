@@ -1916,3 +1916,72 @@ msgstr "Infos erfolgreich aktualisiert"
 
 #~ msgid "Add Client"
 #~ msgstr "Kunde hinzufügen"
+
+#: beyondtheadmin/companies/templates/companies/_incomplete_notice.html:5
+msgid "Address or IBAN missing: invoices of this company cannot carry a QR-bill yet."
+msgstr "Adresse oder IBAN fehlt: Rechnungen dieses Unternehmens können noch keinen QR-Einzahlungsschein enthalten."
+
+#: beyondtheadmin/companies/templates/companies/_incomplete_notice.html:6
+msgid "Complete the company"
+msgstr "Unternehmen vervollständigen"
+
+#: beyondtheadmin/templates/base.html
+msgid "To complete"
+msgstr "Zu ergänzen"
+
+#: beyondtheadmin/templates/account/base-auth.html
+msgid "Invoices with a QR-bill, without spending your weekend on them."
+msgstr "QR-Rechnungen, ohne dafür das Wochenende zu opfern."
+
+#: beyondtheadmin/templates/account/base-auth.html
+msgid "A Swiss QR-bill on every invoice"
+msgstr "Ein Schweizer QR-Einzahlungsschein auf jeder Rechnung"
+
+#: beyondtheadmin/templates/account/base-auth.html
+msgid "See at a glance who owes you money"
+msgstr "Auf einen Blick sehen, wer Ihnen Geld schuldet"
+
+#: beyondtheadmin/templates/account/base-auth.html
+msgid "In French, German and English"
+msgstr "Auf Französisch, Deutsch und Englisch"
+
+#: beyondtheadmin/templates/account/login.html
+msgid "No account yet?"
+msgstr "Noch kein Konto?"
+
+#: beyondtheadmin/templates/account/signup.html
+msgid "Your first invoice in a few minutes."
+msgstr "Ihre erste Rechnung in wenigen Minuten."
+
+#: beyondtheadmin/templates/account/signup.html
+msgid "Create my account"
+msgstr "Mein Konto erstellen"
+
+#: beyondtheadmin/templates/account/signup.html
+msgid "Already have an account?"
+msgstr "Sie haben bereits ein Konto?"
+
+#: beyondtheadmin/users/forms.py
+msgid "We will send a link to this address to confirm it."
+msgstr "Wir senden einen Link an diese Adresse, um sie zu bestätigen."
+
+#: beyondtheadmin/users/forms.py
+msgid "Leave this field empty"
+msgstr "Dieses Feld leer lassen"
+
+#: beyondtheadmin/users/forms.py
+msgid "The sign-up could not be completed. Please try again."
+msgstr "Die Registrierung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut."
+
+#: beyondtheadmin/users/email_checks.py
+msgid "Please use a permanent e-mail address: it is the one you will sign in with."
+msgstr "Bitte verwenden Sie eine dauerhafte E-Mail-Adresse: Mit ihr melden Sie sich an."
+
+#: beyondtheadmin/users/email_checks.py
+#, python-format
+msgid "The domain %(domain)s does not receive e-mail. Check the address for a typo."
+msgstr "Die Domain %(domain)s empfängt keine E-Mails. Bitte prüfen Sie die Adresse auf Tippfehler."
+
+#: beyondtheadmin/users/forms.py
+msgid "Please confirm that you are not a robot."
+msgstr "Bitte bestätigen Sie, dass Sie kein Roboter sind."

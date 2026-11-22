@@ -14,10 +14,10 @@ $dark-pink: #eed3d7;
 $red: #b94a48;
 
 @import "tokens";
+@import "status";
 @import "base";
 @import "app-nav";
 @import "badges";
-@import "buttons";
 @import "client-list";
 @import "datatables";
 @import "invoice-list";
@@ -25,6 +25,10 @@ $red: #b94a48;
 @import "page-header";
 @import "print";
 @import "wizard";
+@import "coupon";
+@import "company-wizard";
+@import "invoice-editor";
+@import "auth";
 
 ////////////////////////////////
 //Alerts//
@@ -50,10 +54,10 @@ fieldset {
   margin-bottom: 0rem;
 
   &.border-left-info legend{
-    color:#36b9cc
+    color: $ink;
   }
   &.border-left-primary legend{
-    color: var(--blue);
+    color: $ink;
   }
   &.border-left-success legend{
     color: var(--success);
@@ -76,7 +80,7 @@ fieldset {
   gap: 1rem;
 }
 .card:not([class*=bg-]) .card-header {
-  color: #0061f2;
+  color: $ink;
 }
 
 .card {
@@ -104,22 +108,8 @@ fieldset {
   color: #3a3b45;
 }
 .btn-primary-soft {
-  background-color: #dae7fb;
-  border-color: #dae7fb;
+  background-color: $accent-soft;
+  border-color: $accent-soft;
 }
 
-.bg-login-image {
-  background-image: url("../images/anne-nygard-OtqaCE_SEMI-unsplash.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  //background-attachment: fixed;
-  //height: 100vh;
-}
 
-.login-or {
-  padding-top: 1em;
-  padding-bottom: 1em;
-  text-align: center;
-  font-size: 1.5em;
-}

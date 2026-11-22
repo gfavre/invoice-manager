@@ -131,6 +131,12 @@ class Company(UUIDModel):
         return self.name_for_bank or self.name
 
     @property
+    def is_complete(self):
+        """Whether the company has what every invoice needs: the creditor address and the
+        IBAN printed on the QR-bill. The wizard lets one stop halfway; this flags it."""
+        return bool(self.address and self.zip_code and self.city and self.iban)
+
+    @property
     def create_invoice_url(self):
         return reverse("invoices:create") + f"?company={self.pk}"
 

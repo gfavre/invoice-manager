@@ -49,7 +49,7 @@
   border-radius: 0.5rem;
   white-space: nowrap;
   font-weight: 600;
-  box-shadow: 0 3px 6px rgba(48, 86, 178, 0.12);
+  box-shadow: 0 3px 6px rgba(20, 32, 51, 0.12);
 
   > span {
     font-size: 1.35rem;
@@ -78,8 +78,8 @@
   input,
   select {
     &:focus-visible {
-      outline: 2px solid $accent;
-      outline-offset: 3px;
+      outline: none;
+      box-shadow: $focus-ring;
     }
   }
   summary {
@@ -108,10 +108,10 @@
     padding: 1rem;
     height: auto;
     background: #fff;
-    border: 1px solid #dce3ef;
+    border: 1px solid #e0e4eb;
     border-radius: 0.5rem;
     box-shadow: 0 5px 20px rgba(30, 46, 75, 0.1);
-    color: #4c5f7d;
+    color: #505f79;
   }
 }
 
@@ -120,7 +120,7 @@
   align-items: stretch;
   gap: 1.65rem;
   padding: 0.5rem 1.5rem 0;
-  border-bottom: 1px solid #e8edf4;
+  border-bottom: 1px solid #f2f0ea;
   overflow-x: auto;
   scrollbar-width: thin;
 
@@ -139,14 +139,14 @@
     font-weight: 600;
     transition: color 0.15s, border-color 0.15s;
     &:hover {
-      color: #264eb9;
+      color: #4c6693;
     }
     &[aria-pressed='true'] {
       color: $accent-strong;
       border-bottom-color: $accent;
     }
     &[aria-pressed='true'] .invoice-state-count {
-      background: #edf2ff;
+      background: #f8f7f4;
       color: $accent-strong;
     }
   }
@@ -160,8 +160,8 @@
   min-width: 1.4rem;
   padding: 0.1rem 0.4rem;
   border-radius: 0.35rem;
-  background: #f0f3f7;
-  color: #69788e;
+  background: #f6f5f1;
+  color: #69778e;
   font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
 }
@@ -185,13 +185,13 @@
     top: 50%;
     left: 0.85rem;
     transform: translateY(-50%);
-    color: #8190a7;
+    color: #818fa7;
   }
   .form-control {
     height: 40px;
     padding: 0.55rem 0.85rem 0.55rem 2.5rem;
-    background: #fbfcfe;
-    border-color: #dfe5ee;
+    background: #fdfdfc;
+    border-color: #ece9e1;
     border-radius: 0.45rem;
     font-size: 0.83rem;
     color: $text;
@@ -200,8 +200,8 @@
     }
     &:focus {
       background: #fff;
-      box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.1);
-      border-color: #9cb3eb;
+      box-shadow: 0 0 0 3px rgba(20, 32, 51, 0.1);
+      border-color: #b0bed7;
     }
   }
 }
@@ -219,14 +219,14 @@
     gap: 0.55rem;
     min-height: 40px;
     padding: 0.55rem 0.8rem;
-    border: 1px solid #dfe5ee;
+    border: 1px solid #ece9e1;
     border-radius: 0.45rem;
     color: #526078;
     background: #fff;
     font-size: 0.8rem;
     &:hover {
-      background: #f8faff;
-      border-color: #b9c9e5;
+      background: #fcfcfb;
+      border-color: #c0cbde;
     }
     > i:last-child {
       margin-left: 0.25rem;
@@ -234,8 +234,8 @@
     }
   }
   &[open] summary {
-    border-color: #a9bde9;
-    background: #f6f9ff;
+    border-color: #b8c4da;
+    background: #fbfbfa;
   }
 }
 
@@ -246,7 +246,7 @@
   right: 0;
   width: 275px;
   padding: 0.6rem;
-  border: 1px solid #dfe5ee;
+  border: 1px solid #ece9e1;
   border-radius: 0.6rem;
   background: #fff;
   box-shadow: 0 12px 30px rgba(30, 46, 75, 0.13);
@@ -276,7 +276,7 @@
     font-weight: 400;
     cursor: pointer;
     &:hover {
-      background: #f3f6fc;
+      background: #f9f8f6;
     }
     input {
       accent-color: $accent;
@@ -294,13 +294,13 @@
 }
 .invoice-filter-empty {
   margin: 0.5rem;
-  color: #78869a;
+  color: #78849a;
 }
 .invoice-reset {
   background: transparent;
   border: 0;
   padding: 0.55rem 0.6rem;
-  color: #667690;
+  color: #667590;
   font-size: 0.78rem;
   &:hover {
     color: $accent-strong;
@@ -313,8 +313,8 @@
   margin: 0 1.5rem 1rem;
   padding: 0.8rem 1rem;
   border-radius: 0.4rem;
-  background: #fff1ef;
-  color: #9e3b31;
+  background: #ffeff1;
+  color: #9e313e;
 }
 
 .invoice-list-panel table.invoice-table {
@@ -323,14 +323,14 @@
   border-collapse: separate !important;
   border-spacing: 0;
   border-bottom: 0;
-  color: #33435a;
+  color: #384355;
   font-size: 0.83rem;
 
   thead th {
     padding: 0.85rem 1.1rem;
-    background: #f8fafc;
-    border-top: 1px solid #edf1f6;
-    border-bottom: 1px solid #e8edf4;
+    background: #fbfbf9;
+    border-top: 1px solid #f4f3ef;
+    border-bottom: 1px solid #f2f0ea;
     color: $muted;
     font-size: 0.75rem !important;
     font-weight: 600;
@@ -346,7 +346,7 @@
     vertical-align: middle;
     padding: 1.05rem 1.1rem;
     border-top: 0;
-    border-bottom: 1px solid #edf1f6;
+    border-bottom: 1px solid #f4f3ef;
     background: #fff;
     transition: background 0.12s;
     &.sorting_1 {
@@ -354,7 +354,7 @@
     }
   }
   tbody tr:hover > td {
-    background: #fafcff;
+    background: #fdfdfc;
   }
   tbody tr:last-child > td {
     border-bottom: 0;
@@ -367,7 +367,7 @@
     white-space: nowrap;
     font-size: 0.79rem;
     font-variant-numeric: tabular-nums;
-    color: #54647c;
+    color: #54637c;
   }
   .invoice-due-date small {
     display: block;
@@ -376,9 +376,9 @@
     font-size: 0.7rem;
   }
   .invoice-row-overdue .invoice-due-date {
-    color: #b3483c;
+    color: #b33c4a;
     small {
-      color: #bb6d63;
+      color: #bb636d;
     }
   }
   .invoice-amount {
@@ -399,16 +399,16 @@
     white-space: nowrap;
   }
   .dtr-control::before {
-    background: #eaf0fc !important;
-    color: #4165b8 !important;
+    background: #f6f4f0 !important;
+    color: #5572a4 !important;
     border: 0 !important;
     box-shadow: none !important;
   }
   .child {
-    background: #f8faff;
+    background: #fcfcfb;
     padding-left: 1.25rem;
     .dtr-title {
-      color: #74839a;
+      color: #74829a;
       font-size: 0.75rem;
     }
   }
@@ -429,15 +429,15 @@
   justify-content: center;
   flex: 0 0 35px;
   height: 39px;
-  border: 1px solid #e6ecf7;
+  border: 1px solid #f2f0eb;
   border-radius: 0.5rem;
-  background: #f5f8ff;
-  color: #7890bd;
+  background: #fbfbf9;
+  color: #8695af;
   font-size: 1rem;
 }
 .invoice-reference-link {
   display: block;
-  color: #263750;
+  color: #2f3847;
   font-size: 0.84rem;
   font-weight: 700;
   letter-spacing: 0.005rem;
@@ -459,7 +459,7 @@
 .invoice-client-link {
   display: block;
   max-width: 200px;
-  color: #4d5c73;
+  color: #4d5b73;
   font-weight: 600;
   &:hover {
     color: $accent-strong;
@@ -473,42 +473,25 @@
   font-weight: 500;
 }
 
+// Status badges: a shape, an icon, a word and a colour — never colour alone.
+// The icons are masks painted with currentColor (see _coupon.scss for the shapes).
 .invoice-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.32rem 0.6rem;
-  border-radius: 5px;
-  font-size: 0.67rem;
-  font-weight: 600;
-  line-height: 1.3;
-  white-space: nowrap;
-  &::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: currentColor;
-  }
+  @include status-badge;
+
   &--draft {
-    color: #6e7787;
-    background: #f0f2f5;
+    @include status-draft;
   }
   &--sent {
-    color: $accent;
-    background: $accent-soft;
+    @include status-sent;
   }
   &--overdue {
-    color: $danger;
-    background: $danger-soft;
+    @include status-overdue;
   }
   &--paid {
-    color: $success;
-    background: $success-soft;
+    @include status-paid;
   }
   &--canceled {
-    color: #7d7186;
-    background: #f1edf4;
+    @include status-canceled;
   }
 }
 
@@ -525,15 +508,15 @@
   gap: 0.4rem;
   min-height: 32px;
   padding: 0.35rem 0.6rem;
-  border: 1px solid #e4eaf5;
+  border: 1px solid #f1efe8;
   border-radius: 0.4rem;
   background: #fff;
-  color: #5c7296;
+  color: #617391;
   white-space: nowrap;
   font-size: 0.7rem;
   font-weight: 600;
   &:hover {
-    background: #edf3ff;
+    background: #f8f7f4;
     color: $accent-strong;
     text-decoration: none;
   }
@@ -549,12 +532,12 @@
     border-radius: 0.4rem;
     color: $muted;
     &:hover {
-      background: #eef3fa;
+      background: #f6f5f2;
       color: $accent-strong;
     }
   }
   &[open] summary {
-    background: #edf3ff;
+    background: #f8f7f4;
     color: $accent-strong;
   }
 }
@@ -565,7 +548,7 @@
   right: 0;
   min-width: 190px;
   padding: 0.35rem;
-  border: 1px solid #e1e7f1;
+  border: 1px solid #eeebe4;
   border-radius: 0.55rem;
   background: #fff;
   box-shadow: 0 8px 25px rgba(30, 46, 75, 0.13);
@@ -574,12 +557,12 @@
     align-items: center;
     gap: 0.65rem;
     padding: 0.6rem 0.65rem;
-    color: #52637b;
+    color: #52617b;
     font-size: 0.78rem;
     white-space: nowrap;
     border-radius: 0.3rem;
     &:hover {
-      background: #f2f6fe;
+      background: #faf9f6;
       color: $accent-strong;
       text-decoration: none;
     }
@@ -596,7 +579,7 @@
   flex-wrap: wrap;
   gap: 1rem;
   padding: 1rem 1.5rem;
-  border-top: 1px solid #e8edf4;
+  border-top: 1px solid #f2f0ea;
   color: $muted;
   font-size: 0.75rem;
   .dataTables_info {
@@ -609,8 +592,8 @@
     }
     select {
       margin: 0 0.3rem;
-      border-color: #e0e6f0;
-      color: #65758e;
+      border-color: #edebe3;
+      color: #65748e;
       border-radius: 0.3rem;
       font-size: 0.73rem;
     }
@@ -622,17 +605,17 @@
       padding: 0.4rem 0.65rem;
       border: 0;
       border-radius: 0.35rem;
-      color: #79869b;
+      color: #79859b;
       background: transparent;
       font-size: 0.75rem;
     }
     .active .page-link {
-      background: #edf2ff;
-      color: #4164b9;
+      background: #f8f7f4;
+      color: #5572a5;
       font-weight: 700;
     }
     .disabled .page-link {
-      color: #bec6d2;
+      color: #bec5d2;
     }
   }
 }
@@ -642,8 +625,8 @@
   justify-content: flex-end;
   gap: 1.25rem;
   padding: 0.85rem 1.5rem;
-  border-top: 1px solid #f0f3f7;
-  background: #fcfdff;
+  border-top: 1px solid #f6f5f1;
+  background: #fefefd;
   border-radius: 0 0 0.8rem 0.8rem;
   color: $muted;
   font-size: 0.72rem;
@@ -653,7 +636,7 @@
   flex-wrap: wrap;
   gap: 1.2rem;
   font-variant-numeric: tabular-nums;
-  color: #52637d;
+  color: #53627c;
   strong {
     font-size: 0.8rem;
     font-weight: 600;
@@ -661,11 +644,11 @@
 }
 .invoice-empty {
   padding: 3rem 1rem;
-  color: #7c8ba2;
+  color: #7c8aa2;
   text-align: center;
   > i {
     font-size: 2rem;
-    color: #a5b7d6;
+    color: #b0bacb;
   }
   p {
     margin: 1rem 0;
@@ -824,11 +807,11 @@
 
 .invoice-row-menu-items a.invoice-action-cancel {
   margin-top: 0.25rem;
-  border-top: 1px solid #f1e5e2;
+  border-top: 1px solid #f1e2e4;
   border-radius: 0 0 0.3rem 0.3rem;
-  color: #ae4a3e;
+  color: #ae3e4b;
   &:hover {
-    background: #fff2ef;
-    color: #9e3c30;
+    background: #ffeff1;
+    color: #9e303d;
   }
 }

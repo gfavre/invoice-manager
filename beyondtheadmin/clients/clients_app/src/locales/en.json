@@ -46,5 +46,7 @@
   "Form of address": "Form of address",
   "Mr": "Mr",
   "Ms": "Ms",
-  "Used in formal emails (Mr Martin). Empty: first and last name": "Used in formal emails (Mr Martin). Empty: first and last name"
+  "Used in formal emails (Mr Martin). Empty: first and last name": "Used in formal emails (Mr Martin). Empty: first and last name",
+  "Find the client in the commercial register": "Find the client in the commercial register",
+  "clientRegisterSearchHelp": "Name and address are filled in for you."
 }

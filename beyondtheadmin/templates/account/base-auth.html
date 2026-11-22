@@ -1,0 +1,34 @@
+{% extends "base-base.html" %}
+{% load i18n %}
+{# Sign in, sign up, password reset: the brand on an ink panel, the form on paper. #}
+
+{% block title %}{% block head_title %}{% endblock head_title %} · mes factures{% endblock title %}
+{% block body-attrs %}class="auth-page"{% endblock %}
+
+{% block main_content %}
+  <div class="auth-shell">
+    <aside class="auth-brand">
+      {% include "partials/brand.html" with href="/" extra_class="brand-reversed" reversed=True %}
+      <div class="auth-brand-body">
+        {% include "partials/login-illustration.html" %}
+        <p class="auth-tagline">{% trans "Invoices with a QR-bill, without spending your weekend on them." %}</p>
+        <ul class="auth-points">
+          <li>{% trans "A Swiss QR-bill on every invoice" %}</li>
+          <li>{% trans "See at a glance who owes you money" %}</li>
+          <li>{% trans "In French, German and English" %}</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="auth-main" id="main-content">
+      <div class="auth-card">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+        {% block content %}{% block inner %}{% endblock inner %}{% endblock content %}
+      </div>
+    </main>
+  </div>
+{% endblock %}

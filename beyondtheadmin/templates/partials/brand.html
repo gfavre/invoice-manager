@@ -1,0 +1,18 @@
+{# The « mes factures » lockup: the coupon mark (a QR-bill seen from afar) + the wordmark. #}
+{# The brand name is a proper noun and is not translated (docs/design/logo.md). #}
+{# reversed=True: for an ink background. #}
+<a class="brand{% if extra_class %} {{ extra_class }}{% endif %}" href="{{ href }}">
+  <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    {% if reversed %}
+    <rect width="64" height="64" rx="12" fill="#F1F0EB"/>
+    <path d="M21 8V56" stroke="#142033" stroke-width="3" stroke-dasharray="4 4"/>
+    <rect x="30.75" y="20.75" width="22.5" height="22.5" rx="3.5" fill="none" stroke="#142033" stroke-width="3.5"/>
+    {% else %}
+    <rect width="64" height="64" rx="12" fill="#142033"/>
+    <path d="M21 8V56" stroke="#F1F0EB" stroke-width="3" stroke-dasharray="4 4"/>
+    <rect x="30.75" y="20.75" width="22.5" height="22.5" rx="3.5" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+    {% endif %}
+    <rect x="36" y="26" width="12" height="12" rx="2" fill="#E2001A"/>
+  </svg>
+  <span class="brand-word"><span class="brand-word-mes">mes</span> <span class="brand-word-factures">factures</span></span>
+</a>

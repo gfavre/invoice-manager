@@ -50,3 +50,7 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
 # Your stuff...
 # ------------------------------------------------------------------------------
+
+# no captcha in tests, except where a test turns it on
+TURNSTILE_SITE_KEY = ""
+TURNSTILE_SECRET_KEY = ""

@@ -1,23 +1,23 @@
 <template>
-  <div class="col-md-3">
-    <div id="div_id_zip_code" class="form-group">
-      <label for="id_zip_code">{{ zipcodeLabel }}</label>
+  <div class="col-4 col-md-3">
+    <div class="form-group">
+      <label :for="`id_${idPrefix}zip_code`">{{ zipcodeLabel }}</label>
       <div class="input-group">
         <input type="text" name="zip_code" maxlength="10"
-               class="textinput textInput form-control" id="id_zip_code"
+               class="textinput textInput form-control" :id="`id_${idPrefix}zip_code`" inputmode="numeric"
                @input="onZipcodeInput" v-model="localZipcode">
         <ul class="dropdown-menu  shadow" :class="{show: isCitiesDropdownVisible}" ref="dropdown">
           <li v-for="city in cities" :key="city">
-            <a class="dropdown-item" @click="onCitySelected(city)">{{ city }}</a>
+            <button type="button" class="dropdown-item" @click="onCitySelected(city)">{{ city }}</button>
           </li>
         </ul>
       </div>
     </div>
   </div>
-  <div class="col-md-9">
-    <div id="div_id_city" class="form-group">
-      <label for="id_city">{{ cityLabel }}</label>
-      <input type="text" name="city" maxlength="255" class="textinput textInput form-control" id="id_city"
+  <div class="col-8 col-md-9">
+    <div class="form-group">
+      <label :for="`id_${idPrefix}city`">{{ cityLabel }}</label>
+      <input type="text" name="city" maxlength="255" class="textinput textInput form-control" :id="`id_${idPrefix}city`"
              v-model="localCity">
     </div>
   </div>
@@ -29,6 +29,11 @@ import {cityFromZip} from "swiss-zipcodes";
 export default {
   name: "CityAutoComplete.vue",
   props: {
+    // the person and company forms are both in the page: their ids must differ
+    idPrefix: {
+      type: String,
+      default: "",
+    },
     zipcode: String,
     city: String,
     zipcodeLabel: {

@@ -319,6 +319,10 @@ ACCOUNT_FORMS = {"signup": "beyondtheadmin.users.forms.SignupForm"}
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_USER_DISPLAY = "beyondtheadmin.users.utils.user_display"
 SOCIALACCOUNT_ADAPTER = "beyondtheadmin.users.adapters.SocialAccountAdapter"
+# Cloudflare Turnstile captcha on the sign-up form (users/captcha.py); empty keys turn it off.
+# https://developers.cloudflare.com/turnstile/
+TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY", default="")
+TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="")
 SOCIALACCOUNT_PROVIDERS = {
     "Google": {
         # These are provider-specific settings that can only be

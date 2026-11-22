@@ -84,5 +84,19 @@
   "Saving…": "Saving…",
   "The company could not be saved. Your changes are still here. Please try again.": "The company could not be saved. Your changes are still here. Please try again.",
   "The company could not be loaded. Reload the page to try again.": "The company could not be loaded. Reload the page to try again.",
-  "Company settings": "Company settings"
+  "Company settings": "Company settings",
+  "Find your company in the commercial register": "Find your company in the commercial register",
+  "registerSearchHelp": "Name, address and UID are filled in for you.",
+  "addressQrHelp": "Required: it is printed on the QR-bill.",
+  "More contact details": "More contact details",
+  "The IBAN is too short": "The IBAN is too short",
+  "Valid IBAN": "Valid IBAN",
+  "finishLaterHelp": "The look of invoices and the emails have default settings: you can customise them later from the company page.",
+  "Save and create my first invoice": "Save and create my first invoice",
+  "Save": "Save",
+  "Saved": "Saved",
+  "Form only": "Form only",
+  "Form and preview": "Form and preview",
+  "Preview only": "Preview only",
+  "Preview": "Preview"
 }

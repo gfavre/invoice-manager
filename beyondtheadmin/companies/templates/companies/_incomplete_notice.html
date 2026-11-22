@@ -1,0 +1,8 @@
+{% load i18n %}
+{# A company left halfway through the wizard: invoices need its address and IBAN for the QR-bill. #}
+{% if not company.is_complete %}
+  <p class="company-incomplete">
+    <span>{% trans "Address or IBAN missing: invoices of this company cannot carry a QR-bill yet." %}</span>
+    <a href="{{ company.edit_url }}">{% trans "Complete the company" %}</a>
+  </p>
+{% endif %}

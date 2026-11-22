@@ -4,6 +4,13 @@
 {% block title %}{% if invoice %}{% trans "Edit invoice" %}{% if invoice.code %} - {{  invoice.code }}{% endif %}{% else %}{% trans "New invoice" %}{% endif %}{% endblock title %}
 
 {% block content %}
+<div class="page-workspace invoice-editor">
+  <header class="page-heading">
+    <div>
+      <h1>{% if invoice %}{% trans "Edit invoice" %}{% else %}{% trans "New invoice" %}{% endif %}</h1>
+    </div>
+  </header>
+
   <noscript>
     <strong>{% blocktrans %}We're sorry but this app doesn't work properly without JavaScript enabled.
       Please enable it to continue.{% endblocktrans %}</strong>
@@ -22,6 +29,7 @@
        {% if invoice %}data-invoice-url="{{ invoice.get_api_url }}"{% endif %}
 
   ></div>
+</div>
 {% endblock %}
 
 {% block javascript %}

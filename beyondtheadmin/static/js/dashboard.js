@@ -58,24 +58,24 @@
 
     Chart.defaults.global.defaultFontFamily = color("--font-family");
     Chart.defaults.global.defaultFontColor = color("--muted");
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      Chart.defaults.global.animation.duration = 0;
+    }
 
+    // the year's relief: an ink line over a flat apricot area (no decorative gradient)
     function line(data, dashed) {
-      var ctx = canvas.getContext("2d");
-      var fill = ctx.createLinearGradient(0, 0, 0, canvas.clientHeight || 240);
-      fill.addColorStop(0, color("--accent-soft"));
-      fill.addColorStop(1, "rgba(255, 255, 255, 0)");
       return {
         data: data,
-        borderColor: color("--accent"),
+        borderColor: dashed ? color("--chart-compare") : color("--chart-line"),
         borderWidth: 2.5,
         borderDash: dashed ? [5, 5] : [],
-        backgroundColor: dashed ? "transparent" : fill,
+        backgroundColor: dashed ? "transparent" : color("--chart-fill"),
         // smooth, but never overshoots: no dip below zero between two months
         cubicInterpolationMode: "monotone",
         pointRadius: 0,
         pointHitRadius: 12,
         pointHoverRadius: 5,
-        pointHoverBackgroundColor: color("--accent"),
+        pointHoverBackgroundColor: color("--chart-line"),
         pointHoverBorderColor: "#fff",
         pointHoverBorderWidth: 2
       };

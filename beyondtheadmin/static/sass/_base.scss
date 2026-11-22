@@ -1,12 +1,16 @@
-// Global look, over Bootstrap and the SB Admin theme.
+// Global look, over Bootstrap and the SB Admin theme — direction « Coupon ».
 body {
   background: $canvas;
   color: $text;
   font-family: $font-family;
-  font-feature-settings: "ss01";
+  // Inter: tabular figures are switched on where amounts are shown (.amount…),
+  // cv11 gives the single-storey "a" a calmer rhythm in long labels
+  font-feature-settings: "cv11";
   -webkit-font-smoothing: antialiased;
 }
 
+// SB Admin paints #wrapper #content-wrapper in its own grey: match its specificity
+#wrapper #content-wrapper,
 #content-wrapper {
   background: $canvas;
 }
@@ -24,16 +28,20 @@ h6,
 .h5,
 .h6 {
   color: $ink;
-  font-family: $font-family;
+  font-family: $font-family-display;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
+// Links are ink, underlined on hover: colour is kept for meaning (red, green, apricot).
 a {
   color: $accent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 
   &:hover {
-    color: $accent-strong;
+    color: $accent;
+    text-decoration: underline;
   }
 }
 
@@ -41,10 +49,49 @@ a {
   color: $accent !important;
 }
 
+// Keyboard focus: ink outline + apricot halo, everywhere, visible on white and concrete.
+a,
+button,
+input,
+select,
+textarea,
+summary,
+[tabindex] {
+  &:focus-visible {
+    outline: none;
+    box-shadow: $focus-ring;
+  }
+}
+
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: $control-height;
   font-family: $font-family;
   font-weight: 600;
   border-radius: $radius-sm;
+  border-width: 1.5px;
+
+  &.btn-sm {
+    min-height: 2.25rem;
+  }
+  &:focus,
+  &.focus {
+    box-shadow: none;
+  }
+  &:focus-visible {
+    box-shadow: $focus-ring !important;
+  }
+  &:disabled,
+  &.disabled {
+    border-style: dashed;
+    opacity: 1;
+    background: $line-soft;
+    border-color: $faint;
+    color: $muted;
+  }
 }
 
 .btn-primary {
@@ -62,37 +109,69 @@ a {
   }
 }
 
-.btn-outline-primary {
-  color: $accent;
-  border-color: $accent;
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-light {
+  color: $ink;
+  background-color: $surface;
+  border-color: $ink;
 
   &:hover {
-    background-color: $accent;
-    border-color: $accent;
+    color: $surface;
+    background-color: $ink;
+    border-color: $ink;
   }
 }
 
-.btn-danger {
-  background-color: $danger;
-  border-color: $danger;
+// destructive actions: outlined in red, never a red fill (red fill = overdue)
+.btn-danger,
+.btn-outline-danger {
+  color: $danger;
+  background-color: $surface;
+  border-color: $swiss-red;
 
   &:hover,
   &:focus {
-    background-color: darken($danger, 6%);
-    border-color: darken($danger, 6%);
+    color: $surface;
+    background-color: $danger;
+    border-color: $danger;
+  }
+}
+
+.btn-success {
+  background-color: $fir;
+  border-color: $fir;
+
+  &:hover,
+  &:focus {
+    background-color: darken($fir, 6%);
+    border-color: darken($fir, 6%);
   }
 }
 
 .form-control,
 .custom-select {
-  border-color: #d6dde8;
-  border-radius: $radius-sm;
-  color: $text;
+  min-height: $control-height;
+  border: 1.5px solid $line-strong;
+  border-radius: $radius-xs;
+  color: $ink;
 
   &:focus {
-    border-color: $accent;
-    box-shadow: 0 0 0 3px rgba($accent, 0.15);
+    border-color: $ink;
+    box-shadow: $focus-ring;
   }
+  &.is-valid {
+    border-color: $fir;
+  }
+  &.is-invalid {
+    border-color: $swiss-red;
+  }
+}
+
+label,
+.col-form-label {
+  color: $ink;
+  font-weight: 500;
 }
 
 .card {
@@ -100,20 +179,19 @@ a {
   border-radius: $radius;
 }
 
-.shadow {
+.shadow,
+.shadow-sm {
   box-shadow: $shadow !important;
 }
 
-// the brand: a small Swiss-red square before the name
-.app-nav-brand::before {
-  content: "";
-  display: inline-block;
-  width: 0.62em;
-  height: 0.62em;
-  margin-right: 0.5em;
-  background: $swiss-red;
-  border-radius: 0.12em;
-  vertical-align: 0.02em;
+.dropdown-menu {
+  border-color: $line-strong;
+  border-radius: $radius;
+  box-shadow: $shadow-pop;
+}
+
+.alert {
+  border-radius: $radius-sm;
 }
 
 // amounts line up in columns
@@ -125,6 +203,24 @@ a {
 
 .sticky-footer {
   background: transparent !important;
-  color: $faint;
+  color: $muted;
   font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.invalid-feedback {
+  color: $danger;
+}
+.form-control.is-invalid,
+.custom-select.is-invalid {
+  border-color: $swiss-red;
 }

@@ -1,25 +1,11 @@
 <template>
-  <div class="container-fluid p-0 p-sm-2">
-    <header class="page-header page-header-dark bg-gradient-primary">
-      <div class="container">
-        <div class="page-header-content pt-4">
-          <div class="row align-items-center justify-content-between">
-            <div class="col-auto mt-4">
-              <h1 class="page-header-title">
-                {{ $t('Invoice') }}
-              </h1>
-              <div class="page-header-subtitle">{{ invoice.code }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-    <section class="container headed-content">
-      <div class="card">
-        <div class="card-body" :aria-busy="isSaving || isLoading">
+  <div class="invoice-editor-app" :aria-busy="isSaving || isLoading">
+          <p class="invoice-code" v-if="invoice.code">{{ $t('Invoice') }} <span class="mono">{{ invoice.code }}</span></p>
           <p v-if="isLoading" role="status">{{ $t('Loading…') }}</p>
           <div v-if="saveError" ref="saveError" tabindex="-1" class="alert alert-danger" role="alert">{{ saveError }}</div>
           <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-0 p-0 m-0">
+          <section class="editor-section" aria-labelledby="sec-client">
+            <h2 id="sec-client">{{ $t("Client") }}</h2>
           <div class="form-row form-row">
             <div class="form-group col-md-6 mb-0" v-if="companies.length > 1">
               <div id="div_id_company" class="form-group">
@@ -59,6 +45,42 @@
               </div>
             </div>
           </div>
+          </section>
+
+          <section class="editor-section" aria-labelledby="sec-subject">
+            <h2 id="sec-subject">{{ $t("Subject") }}</h2>
+          <div id="div_id_title" class="form-group">
+            <label for="id_title" class="">
+              {{ $t("Title") }}<span class="asteriskField">*</span>
+            </label>
+            <input type="text" name="title" maxlength="100"
+                   class="textinput textInput form-control" id="id_title"
+                   v-model="invoice.title"
+                   :class="{ 'is-invalid': v$.invoice.title.$error }"
+            />
+            <span class="invalid-feedback" v-if="v$.invoice.title.$error">{{ $t("This field is required") }}</span>
+          </div>
+          <div id="div_id_description" class="form-group">
+            <label for="id_description" class="">{{ $t("Description") }}</label>
+            <Editor id="id_description" v-model="invoice.description"
+                    api-key="nf16mminr724hh5tj7jgizwldbt3wy1rhmriy9trfwefr4wq"
+                    :init="{
+      language: tinyMCELang,
+      height: '16em',
+      menubar: false,
+      plugins: [
+        'lists', 'link', 'searchreplace'
+      ],
+      toolbar:
+        'undo redo | bold italic underline strikethrough | forecolor |\
+        bullist numlist outdent indent | removeformat'
+    }"
+            />
+          </div>
+          </section>
+
+          <section class="editor-section" aria-labelledby="sec-dates">
+            <h2 id="sec-dates">{{ $t("Dates and period") }}</h2>
           <div class="form-row form-row">
             <div class="form-group col-md-6 mb-0">
               <div id="div_id_displayed_date" class="form-group">
@@ -111,34 +133,6 @@
               </div>
             </div>
           </div>
-          <div id="div_id_title" class="form-group">
-            <label for="id_title" class="">
-              {{ $t("Title") }}<span class="asteriskField">*</span>
-            </label>
-            <input type="text" name="title" maxlength="100"
-                   class="textinput textInput form-control" id="id_title"
-                   v-model="invoice.title"
-                   :class="{ 'is-invalid': v$.invoice.title.$error }"
-            />
-            <span class="invalid-feedback" v-if="v$.invoice.title.$error">{{ $t("This field is required") }}</span>
-          </div>
-          <div id="div_id_description" class="form-group">
-            <label for="id_description" class="">{{ $t("Description") }}</label>
-            <Editor id="id_description" v-model="invoice.description"
-                    api-key="nf16mminr724hh5tj7jgizwldbt3wy1rhmriy9trfwefr4wq"
-                    :init="{
-      language: tinyMCELang,
-      height: '16em',
-      menubar: false,
-      plugins: [
-        'lists', 'link', 'searchreplace'
-      ],
-      toolbar:
-        'undo redo | bold italic underline strikethrough | forecolor |\
-        bullist numlist outdent indent | removeformat'
-    }"
-            />
-          </div>
           <div class="form-row form-row">
             <div class="form-group col-md-6 mb-0">
               <label for="dp-input-period-start" class="">{{ $t("Start of invoice period") }}</label>
@@ -174,18 +168,19 @@
               </span>
             </div>
             <div class="form-group col-md-12">
-              <small id="price_help" class="form-text text-muted">
+              <small id="period_help" class="form-text text-muted">
                 {{
                   $t("period-helptext")
                 }}
               </small>
             </div>
           </div>
-          <div class="card border-left-info shadow mb-3">
-            <div class="card-body">
-              <h5 class="text-info text-uppercase mb-4">{{ $t("Lines") }}</h5>
-              <p>
-                <small id="price_help" class="form-text text-muted" v-if="client.id">
+          </section>
+
+          <section class="editor-section" aria-labelledby="sec-lines">
+              <h2 id="sec-lines">{{ $t("Lines") }}</h2>
+              <p class="section-help" v-if="client.id">
+                <small id="hourly_rate_help" class="form-text text-muted">
                   {{
                     $t("Usual hourly rate for {client} is {amount} ", {
                       "client": client.name,
@@ -205,12 +200,16 @@
                 <span class="invalid-feedback" v-if="v$.invoice.lines.required.$invalid">
                   {{ $t("At least one line is required") }}
                 </span>
-                <button type="button" @click="addLine" class="btn btn btn-info">{{ $t("Add line") }}</button>
+                <button type="button" @click="addLine" class="btn btn-outline-primary add-line">
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ $t("Add line") }}
+                </button>
               </div>
-            </div>
-          </div>
+          </section>
 
-          <div id="div_id_vat_rate" class="form-group col-6" v-if="vatEnabled">
+
+          <section class="editor-section" aria-labelledby="sec-total">
+            <h2 id="sec-total">{{ $t("Total") }}</h2>
+          <div id="div_id_vat_rate" class="form-group vat-rate" v-if="vatEnabled">
             <label for="id_vat_rate">{{ $t("VAT rate") }}</label>
             <div class="input-group">
               <input type="text" id="id_vat_rate" class="form-control"
@@ -232,29 +231,23 @@
               }}
             </small>
           </div>
-          <hr>
-          <dl class="row" v-if="vatEnabled">
-            <dt class="col-3 text-right">{{ $t("Total before tax") }}</dt>
-            <dd class="col-9 text-left">{{ currency }} {{ $formatAmount(invoice.subtotal) }}</dd>
-            <dt class="col-3 text-right">{{ $t("VAT") }} ({{ vatRatePercent }}%)</dt>
-            <dd class="col-9 text-left">{{ currency }} {{ $formatAmount(invoice.vat) }}</dd>
-            <dt class="col-3 text-right">{{ $t("Total including tax") }}</dt>
-            <dd class="col-9 text-left">{{ currency }} {{ $formatAmount(invoice.total) }}</dd>
+          <dl class="invoice-totals" v-if="vatEnabled">
+            <div><dt>{{ $t("Total before tax") }}</dt><dd>{{ currency }} {{ $formatAmount(invoice.subtotal) }}</dd></div>
+            <div><dt>{{ $t("VAT") }} ({{ vatRatePercent }}%)</dt><dd>{{ currency }} {{ $formatAmount(invoice.vat) }}</dd></div>
+            <div class="invoice-grand-total"><dt>{{ $t("Total including tax") }}</dt><dd>{{ currency }} {{ $formatAmount(invoice.total) }}</dd></div>
           </dl>
-          <dl class="row" v-else>
-            <dt class="col-3 text-right">{{ $t("Total") }}</dt>
-            <dd class="col-9 text-left">{{ currency }} {{ $formatAmount(invoice.total) }}</dd>
+          <dl class="invoice-totals" v-else>
+            <div class="invoice-grand-total"><dt>{{ $t("Total") }}</dt><dd>{{ currency }} {{ $formatAmount(invoice.total) }}</dd></div>
           </dl>
+          </section>
+
           <p v-if="saveMessage" class="alert alert-success" role="status">{{ saveMessage }}</p>
-          <div class="d-flex flex-wrap" style="gap: .5rem">
-            <button type="button" @click="saveInvoice(true)" class="btn btn-primary">{{ $t('Save & Preview') }}</button>
-            <button type="button" @click="saveInvoice(false)" class="btn btn-secondary">{{ $t('Save draft') }}</button>
+          <div class="buttonHolder">
             <span v-if="isSaving" role="status">{{ $t('Saving…') }}</span>
+            <button type="button" @click="saveInvoice(false)" class="btn btn-outline-primary">{{ $t('Save draft') }}</button>
+            <button type="button" @click="saveInvoice(true)" class="btn btn-primary">{{ $t('Save & Preview') }}</button>
           </div>
           </fieldset>
-        </div>
-      </div>
-    </section>
   </div>
 </template>
 
@@ -735,10 +728,6 @@ export default {
 </script>
 
 <style>
-:root {
-  --dp-text-color: #6e707e;
-}
-
 .is-invalid input.dp__input {
   border-color: var(--red);
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23e74a3b' viewBox='0 0 12 12'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23e74a3b' stroke='none'/%3e%3c/svg%3e");
@@ -748,18 +737,14 @@ export default {
   padding-right: calc(1.5em + 0.75rem) !important;
 }
 
-.dp__theme_light {
-  --dp-text-color: #6e707e;
-}
-
 .tox.tox-tinymce {
-  border: 1px solid #d1d3e2;
-  border-radius: 0.35rem;
+  border: 1.5px solid #dcdad2;
+  border-radius: 3px;
 }
 
 .tox.tox-tinymce .tox-editor-header {
   box-shadow: none !important;
-  border-bottom: 1px solid #d1d3e2 !important;
+  border-bottom: 1px solid #dcdad2 !important;
 }
 
 .tox-tinymce .tox-statusbar__branding {

@@ -6,8 +6,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+### Added
+- Sign-up refuses e-mail addresses that cannot receive mail (domain without mail server, e.g. a typo such as "gmial.con") and throwaway providers, before the confirmation e-mail is sent; DNS failures never block a sign-up (new dependency: dnspython)
+- Sign-up rejects bots: a hidden field people never fill in, and a form posted faster than a person can type
+- Captcha on the sign-up form (Cloudflare Turnstile, no tracking cookies, usually no puzzle): set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in production; without keys it is off, local settings use Cloudflare's test keys
+- Design documentation in `docs/design/`: brief, « Coupon » direction, style guide, logo and integration notes
+- Companies left halfway through the wizard (no address or no IBAN) are flagged "To complete" in the navigation, on the dashboard and on the company page, with a link to complete them
+- Company wizard: "Save and create my first invoice" after the payment step; the look of invoices and the emails keep their defaults and can be customised later
+- New name and logo, « mes factures »: a mark drawn from the QR-bill (receipt, cut line, QR finder square), new favicons and app icons
+
 ### Changed
 - Company page: earnings drawn as a curve, the months still to come dashed
+- New look, « Coupon » direction: Inter / Inter Tight / JetBrains Mono, a warm concrete background, actions in ink instead of blue, Swiss red only for the brand and overdue invoices, fir green for paid, apricot for waiting, no drop shadows
+- Invoice statuses read without colour: dashed outline for drafts, outlined for sent, solid red for overdue, check for paid, struck through for canceled, each with an icon
+- Dashboard: overdue invoices carry an "Overdue" badge, visible on phones too; the amount to collect is split red (overdue) / apricot (waiting)
+- Company page: open invoices come before the earnings; IBAN in a monospaced font
+- Accessibility: visible keyboard focus everywhere (ink outline, apricot halo), 44 px controls, reduced motion respected by the earnings chart
+- Company creation and edition: new look for the four-step wizard (stepper with done / current / upcoming steps, one panel per step, company register search set apart, postal code and city side by side, previous / next aligned)
+- Company wizard: address, postal code and city are required (the QR-bill needs them); phones and website folded under "More contact details"; the company register search has a label and says what it fills in
+- Company edition: all sections on one page, each with its own "Save", instead of going through the wizard steps
+- Countries are named in the interface language (French, German, English, Italian), Switzerland and Liechtenstein first, in the company and client forms
+- Client form in the new look: "client for" and "type of client" as large choices, one panel per section, company register search with a label
+- Sign-up page rewritten: short introduction, Google first, fields one under the other, "Create my account", "Already have an account? Sign in"
+- Sign in, sign up and password reset in the new look: the brand on an ink panel with a "paid QR-bill" illustration (replacing the photo of euro notes), the form on its own card, "No account yet? Sign up" under it
+- Invoice editor in the new look: page title, one panel per section (client, subject, dates and period, lines, total), one row per line, right-aligned totals with the amount due in large, "Save draft" next to "Save & preview" (the invoice document itself is unchanged)
+- The invoices themselves (document and PDF) keep their exact look
+
+### Fixed
+- Company wizard: a wrong IBAN is now marked as such (checksum verified on the server, openiban.com only asked for the bank)
+- Company wizard: a wrong IBAN no longer prevents going back to the previous step; the values are kept until one comes back
+- Company wizard: the UID found in the company register is kept and shown on the payment step
+- Company wizard: the previous / next buttons of the invoice look step stay readable on small screens
+- Client form: no more "Default VAT rate for  is NaN%" before a company is chosen; the person and company forms no longer share field ids
 
 ## [1.14.0] 2026-11-21
 

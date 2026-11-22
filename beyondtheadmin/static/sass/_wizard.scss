@@ -15,7 +15,7 @@
       flex-shrink: 0;
       margin-right: 1rem;
       border-radius: 0.35rem;
-      background-color: #0061f2;
+      background-color: #526fa0;
       color: white;
       font-size: 1rem;
 
@@ -31,34 +31,34 @@
       .wizard-step-text-name {
         font-size: 1rem;
         margin-bottom: 0.25rem;
-        color: #0061f2;
+        color: #526fa0;
       }
 
       .wizard-step-text-details {
         font-weight: 400;
         font-size: 0.875rem;
-        color: #69707a;
+        color: #696f7a;
       }
     }
 
     &.disabled {
       .wizard-step-icon {
-        background-color: #e9ecef;
-        color: #adb5bd;
+        background-color: #efeee9;
+        color: #adb3bd;
       }
 
       .wizard-step-text .wizard-step-text-name, .wizard-step-text .wizard-step-text-details {
-        color: #adb5bd;
+        color: #adb3bd;
       }
     }
 
     &.active {
       .wizard-step-icon {
         background-color: #fff;
-        color: #0061f2;
+        color: #526fa0;
 
         i, svg, .feather {
-          color: #0061f2;
+          color: #526fa0;
         }
       }
       .wizard-step-text .wizard-step-text-name {

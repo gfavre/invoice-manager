@@ -1,7 +1,7 @@
 // Main navigation: a light, always expanded column on desktop, a drawer on smaller screens.
 // Same palette as the invoice and client workspaces.
 $nav-width: 248px;
-$nav-bg: $surface;
+$nav-bg: $canvas;
 $nav-line: $line;
 $nav-ink: $ink;
 $nav-text: $text;
@@ -27,8 +27,8 @@ $nav-breakpoint: 992px;
   button,
   summary {
     &:focus-visible {
-      outline: 2px solid $nav-accent;
-      outline-offset: 2px;
+      outline: none;
+      box-shadow: $focus-ring;
     }
   }
 }
@@ -67,11 +67,10 @@ $nav-breakpoint: 992px;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 42px;
+  min-height: $control-height;
   margin: 0 0.15rem 1.1rem;
-  border-radius: 0.55rem;
-  font-weight: 700;
-  box-shadow: 0 3px 8px rgba(48, 86, 178, 0.18);
+  border-radius: $radius-sm;
+  font-weight: 600;
 }
 
 .app-nav-list {
@@ -89,11 +88,11 @@ $nav-breakpoint: 992px;
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  min-height: 2.5rem;
+  min-height: $control-height;
   padding: 0.45rem 0.65rem;
-  border-radius: 0.5rem;
+  border-radius: $radius-sm;
   color: $nav-text;
-  font-weight: 600;
+  font-weight: 500;
 
   > .bi {
     width: 1.1rem;
@@ -108,16 +107,29 @@ $nav-breakpoint: 992px;
     white-space: nowrap;
   }
   &:hover {
-    background: #e9edf4;
+    background: rgba($surface, 0.6);
     color: $nav-ink;
     text-decoration: none;
   }
+  // the active entry sits on paper, marked by the small red square of the brand
   &.active {
-    background: $nav-accent-soft;
-    color: darken($nav-accent, 12%);
+    background: $surface;
+    color: $nav-ink;
+    font-weight: 600;
 
     > .bi {
-      color: $nav-accent;
+      color: $nav-ink;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 0.75rem;
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-top: -0.25rem;
+      background: $swiss-red;
+      border-radius: 1px;
     }
   }
 }
@@ -133,6 +145,10 @@ $nav-breakpoint: 992px;
 
   .app-nav-link {
     padding-right: 2.6rem;
+
+    &.active::after {
+      right: 2.75rem;
+    }
   }
 }
 
@@ -209,7 +225,7 @@ $nav-breakpoint: 992px;
       display: none;
     }
     &:hover {
-      background: #e9edf4;
+      background: #f2f0eb;
     }
     .bi {
       margin-left: auto;
@@ -275,7 +291,7 @@ $nav-breakpoint: 992px;
     text-transform: uppercase;
 
     &:hover {
-      background: #e9edf4;
+      background: #f2f0eb;
       color: $nav-ink;
       text-decoration: none;
     }
@@ -294,7 +310,7 @@ $nav-breakpoint: 992px;
   gap: 0.75rem;
   height: 56px;
   padding: 0 0.75rem;
-  background: #fff;
+  background: $canvas;
   border-bottom: 1px solid $nav-line;
 
   .app-nav-brand {
@@ -307,9 +323,9 @@ $nav-breakpoint: 992px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.5rem;
+  width: $control-height;
+  height: $control-height;
+  border-radius: $radius-sm;
   font-size: 1.35rem;
 }
 

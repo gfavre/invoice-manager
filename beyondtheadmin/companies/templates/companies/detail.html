@@ -24,7 +24,15 @@
       </div>
     </header>
 
+    {% include "companies/_incomplete_notice.html" %}
+
     <div class="overview-grid">
+      {# money owed first, then the earnings (docs/design/direction.md, principle 1) #}
+      <section class="panel span-4" aria-labelledby="collect-title">
+        <header class="panel-header"><h2 id="collect-title">{% trans "Open invoices" %}</h2></header>
+        {% include "dashboard/_collect.html" %}
+      </section>
+
       <section class="panel span-8" aria-labelledby="earnings-title" data-earnings data-url="{{ company.earnings_api_url }}"
                data-year="{% now 'Y' %}" data-current-year="{% now 'Y' %}">
         <header class="panel-header">
@@ -40,11 +48,6 @@
           <div class="earnings-chart"><canvas aria-label="{% trans 'Earnings per month' %}" role="img"></canvas></div>
           <p class="text-danger small mt-2" data-load-error hidden>{% trans "Amounts could not be loaded. Reload the page to try again." %}</p>
         </div>
-      </section>
-
-      <section class="panel span-4" aria-labelledby="collect-title">
-        <header class="panel-header"><h2 id="collect-title">{% trans "Open invoices" %}</h2></header>
-        {% include "dashboard/_collect.html" %}
       </section>
 
       <section class="panel span-5" aria-labelledby="details-title">
@@ -71,7 +74,7 @@
             {% if company.iban %}
               <div>
                 <dt>{% trans "Bank" %}</dt>
-                <dd>{% if company.bank %}{{ company.bank }}<br>{% endif %}<span class="amount iban">{{ company.iban|iban }}</span></dd>
+                <dd>{% if company.bank %}{{ company.bank }}<br>{% endif %}<span class="amount iban mono">{{ company.iban|iban }}</span></dd>
               </div>
             {% endif %}
           </dl>

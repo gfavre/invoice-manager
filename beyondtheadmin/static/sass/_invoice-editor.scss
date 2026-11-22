@@ -1,0 +1,181 @@
+// Invoice editor (invoices_app, Vue): the editing form only. The invoice document itself
+// (invoices/detail.html, its PDF and QR-bill) is not styled here and does not change.
+// Panels, titles, fields and buttons come from _company-wizard.scss (.invoice-editor).
+
+.invoice-editor {
+  // a line needs room to sit on one row
+  max-width: 76rem;
+
+  .invoice-code {
+    margin: 0 0 $space-3;
+    color: $muted;
+
+    .mono {
+      color: $ink;
+      font-weight: 500;
+    }
+  }
+
+  .form-row > .form-group.mb-0 > .form-group {
+    margin-bottom: $space-5;
+  }
+
+  .section-help {
+    margin: -$space-3 0 $space-4;
+  }
+
+  // client field with its "New client" button
+  .input-group > .input-group-append > .btn {
+    min-height: $control-height;
+    border-width: 1.5px;
+    border-color: $line-strong;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    color: $ink;
+    background: $surface;
+    font-weight: 600;
+
+    &:hover {
+      border-color: $ink;
+      background: $ink;
+      color: $surface;
+    }
+  }
+
+  // date pickers (@vuepic/vue-datepicker) in the house look
+  .dp__theme_light {
+    --dp-font-family: #{$font-family};
+    --dp-text-color: #{$ink};
+    --dp-border-color: #{$line-strong};
+    --dp-border-color-hover: #{$ink};
+    --dp-primary-color: #{$ink};
+    --dp-primary-text-color: #{$surface};
+    --dp-hover-color: #{$line-soft};
+    --dp-icon-color: #{$muted};
+    --dp-border-radius: #{$radius-xs};
+    --dp-input-padding: 10px 30px 10px 12px;
+  }
+  .dp__input {
+    min-height: $control-height;
+    border-width: 1.5px;
+  }
+  .dp__input_focus,
+  .dp__input:focus {
+    box-shadow: $focus-ring;
+  }
+  .is-invalid .dp__input {
+    border-color: $swiss-red;
+  }
+
+  // lines: one row per line, separated like a list
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .invoice-line {
+    margin: 0;
+    padding: $space-4 0;
+    border-bottom: 1px solid $line-soft;
+
+    &:first-child {
+      padding-top: 0;
+    }
+    > div {
+      margin-bottom: $space-3;
+    }
+    .form-label {
+      white-space: nowrap;
+      color: $muted;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .total {
+      display: block;
+      min-height: $control-height;
+      padding-top: 0.6rem;
+      color: $ink;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    // the delete button has no label: leave the label's height above it so it lines up
+    // with the fields, not with the bottom of the (taller) description
+    > div:last-child {
+      display: flex;
+      align-items: flex-start;
+      padding-top: calc(0.85rem * 1.5 + 0.5rem + 3px);
+    }
+  }
+  .remove-line {
+    min-height: $control-height;
+    padding: 0;
+    color: $danger;
+    font-weight: 500;
+
+    &:hover {
+      color: $danger;
+    }
+  }
+  .add-line {
+    align-self: flex-start;
+    margin-top: $space-4;
+  }
+
+  // totals: right-aligned, the amount due the largest
+  .vat-rate {
+    max-width: 14rem;
+  }
+  .invoice-totals {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin: $space-4 0 0;
+    padding-top: $space-4;
+    border-top: 1px solid $line-soft;
+
+    > div {
+      display: flex;
+      justify-content: flex-end;
+      align-items: baseline;
+      gap: $space-5;
+    }
+    dt {
+      color: $muted;
+      font-weight: 500;
+    }
+    dd {
+      min-width: 9rem;
+      margin: 0;
+      color: $ink;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  .invoice-grand-total {
+    margin-top: $space-2;
+    padding-top: $space-3;
+    border-top: 2px solid $ink;
+
+    dt {
+      color: $ink;
+      font-weight: 600;
+    }
+    dd {
+      font-family: $font-family-display;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+  }
+
+  .buttonHolder {
+    margin-top: $space-5;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .alert-success {
+    background: $success-soft;
+    border-color: $fir;
+    color: $success;
+  }
+}

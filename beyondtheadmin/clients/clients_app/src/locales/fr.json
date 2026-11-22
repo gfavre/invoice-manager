@@ -46,5 +46,7 @@
   "Form of address": "Forme de politesse",
   "Mr": "M.",
   "Ms": "Mme",
-  "Used in formal emails (Mr Martin). Empty: first and last name": "Utilisée dans les emails formels (M. Martin). Vide : prénom et nom"
+  "Used in formal emails (Mr Martin). Empty: first and last name": "Utilisée dans les emails formels (M. Martin). Vide : prénom et nom",
+  "Find the client in the commercial register": "Retrouver le client au registre du commerce",
+  "clientRegisterSearchHelp": "Le nom et l’adresse se remplissent automatiquement."
 }

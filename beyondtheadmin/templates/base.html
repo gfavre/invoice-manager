@@ -7,7 +7,7 @@
   {% with url_name=request.resolver_match.url_name namespace=request.resolver_match.namespace %}
   <nav class="app-nav" id="app-nav" aria-label="{% trans 'Main navigation' %}">
     <div class="app-nav-header">
-      <a class="app-nav-brand" href="{% url 'dashboard' %}">Beyond the admin</a>
+      {% url 'dashboard' as dashboard_url %}{% include "partials/brand.html" with href=dashboard_url extra_class="app-nav-brand" %}
       <button type="button" class="app-nav-close" data-app-nav-close aria-label="{% trans 'Close navigation' %}">
         <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
@@ -53,6 +53,7 @@
             <a class="app-nav-link app-nav-company" href="{{ company.get_absolute_url }}">
           {% endif %}
             <span class="app-nav-monogram" aria-hidden="true">{{ company.name|first|upper }}</span><span>{{ company }}</span>
+            {% if not company.is_complete %}<span class="app-nav-incomplete">{% trans "To complete" %}</span>{% endif %}
           </a>
         </li>
       {% endfor %}
@@ -97,7 +98,7 @@
         <button type="button" class="app-topbar-toggle" data-app-nav-open aria-controls="app-nav" aria-expanded="false" aria-label="{% trans 'Open navigation' %}">
           <i class="bi bi-list" aria-hidden="true"></i>
         </button>
-        <a class="app-nav-brand" href="{% url 'dashboard' %}">Beyond the admin</a>
+        {% url 'dashboard' as dashboard_url %}{% include "partials/brand.html" with href=dashboard_url extra_class="app-nav-brand" %}
         {% if user.has_company %}
           <a class="app-topbar-create" href="{% url 'invoices:create' %}" aria-label="{% trans 'New invoice' %}" title="{% trans 'New invoice' %}">
             <i class="bi bi-plus-lg" aria-hidden="true"></i>

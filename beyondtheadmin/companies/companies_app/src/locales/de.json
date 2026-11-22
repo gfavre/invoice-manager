@@ -84,5 +84,19 @@
   "Saving…": "Wird gespeichert…",
   "The company could not be saved. Your changes are still here. Please try again.": "Das Unternehmen konnte nicht gespeichert werden. Ihre Eingaben bleiben erhalten. Versuchen Sie es erneut.",
   "The company could not be loaded. Reload the page to try again.": "Das Unternehmen konnte nicht geladen werden. Laden Sie die Seite erneut.",
-  "Company settings": "Unternehmenseinstellungen"
+  "Company settings": "Unternehmenseinstellungen",
+  "Find your company in the commercial register": "Ihr Unternehmen im Handelsregister finden",
+  "registerSearchHelp": "Name, Adresse und UID werden automatisch ausgefüllt.",
+  "addressQrHelp": "Pflichtfeld: Sie steht auf dem QR-Einzahlungsschein.",
+  "More contact details": "Weitere Kontaktangaben",
+  "The IBAN is too short": "Die IBAN ist zu kurz",
+  "Valid IBAN": "Gültige IBAN",
+  "finishLaterHelp": "Aussehen der Rechnungen und E-Mails haben Standardeinstellungen: Sie können sie später auf der Unternehmensseite anpassen.",
+  "Save and create my first invoice": "Speichern und erste Rechnung erstellen",
+  "Save": "Speichern",
+  "Saved": "Gespeichert",
+  "Form only": "Nur Formular",
+  "Form and preview": "Formular und Vorschau",
+  "Preview only": "Nur Vorschau",
+  "Preview": "Vorschau"
 }

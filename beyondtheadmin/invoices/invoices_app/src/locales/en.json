@@ -44,5 +44,7 @@
   "The invoice could not be loaded. Reload the page to try again.": "The invoice could not be loaded. Reload the page to try again.",
   "Your changes could not be preserved. Save the draft before creating a client.": "Your changes could not be preserved. Save the draft before creating a client.",
   "Clear selection": "Clear selection",
-  "No results found": "No results found"
+  "No results found": "No results found",
+  "Subject": "Subject",
+  "Dates and period": "Dates and period"
 }

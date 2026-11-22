@@ -14,11 +14,15 @@
   </div>
 
   <div id="div_id_address" class="form-group">
-    <label for="id_address">{{ $t("Address")}}</label>
+    <label for="id_address" class="requiredField">{{ $t("Address")}}<span class="asteriskField">*</span></label>
     <div>
       <textarea name="address" cols="40" rows="2" id="id_address" class="textarea form-control"
+                required="required" aria-describedby="hint_id_address"
                 v-model="address"
+                :class="{ 'is-invalid': v$.address.$error && submitAttempted }"
       ></textarea>
+      <span class="invalid-feedback" v-if="v$.address.$error">{{ $t("This field is required")}}</span>
+      <small id="hint_id_address" class="form-text text-muted">{{ $t("addressQrHelp") }}</small>
     </div>
   </div>
 
@@ -26,14 +30,7 @@
     <div class="col-md-4">
       <div id="div_id_country" class="form-group">
         <label for="id_country">{{ $t("Country")}}</label>
-        <country-select
-            v-model="country"
-            :country="country"
-            :autocomplete="true"
-            :removePlaceholder="true"
-            topCountry="CH"
-            className="lazyselect custom-select"
-        />
+        <CountrySelect id="id_country" v-model="country"/>
       </div>
 
     </div>
@@ -43,28 +40,11 @@
           v-model:zipCode="zipCode"
           :city-label="$t('City')"
           :zip-code-label="$t('Postal code')"
+          :zip-code-invalid="v$.zipCode.$error && submitAttempted"
+          :city-invalid="v$.city.$error && submitAttempted"
+          :required-message="$t('This field is required')"
       ></city-auto-complete>
     </div>
-  </div>
-
-
-  <div id="div_id_phone" class="form-group">
-    <label for="id_phone">{{ $t("Phone number")}}</label>
-    <input type="tel" maxlength="128" id="id_phone" class="textinput textInput form-control"
-           v-model="phone" :class="{ 'is-invalid': v$.phone.$error && submitAttempted }"
-    >
-    <span class="invalid-feedback" v-if="v$.phone.$error">{{ $t("Phone number is invalid") }}</span>
-
-  </div>
-
-  <div id="div_id_additional_phone" class="form-group">
-    <label for="id_additional_phone">{{ $t("Additional phone number")}}</label>
-    <input type="tel" maxlength="128" id="id_additional_phone" class="textinput textInput form-control"
-           v-model="additionalPhone"
-           :class="{ 'is-invalid': v$.additionalPhone.$error && submitAttempted }"
-    >
-    <span class="invalid-feedback" v-if="v$.additionalPhone.$error">{{ $t("Phone number is invalid") }}</span>
-
   </div>
 
   <div id="div_id_email" class="form-group">
@@ -76,28 +56,53 @@
     <span class="invalid-feedback" v-if="v$.email.$error">{{ $t("Email address is invalid") }}</span>
   </div>
 
-  <div id="div_id_website" class="form-group">
-    <label for="id_website">{{ $t("Website")}}</label>
-    <input type="url" name="website" maxlength="200" id="id_website" class="urlinput form-control"
-           placeholder="https://example.com"
-           v-model="website"
-           :class="{ 'is-invalid': v$.website.$error && submitAttempted }"
-    />
-    <span class="invalid-feedback" v-if="v$.website.$error">{{ $t("websiteInvalid") }}</span>
+  <!-- secondary contact details, folded away unless filled in or wrong -->
+  <details class="more-details" :open="moreDetailsOpen" @toggle="moreDetailsOpen = $event.target.open">
+    <summary>{{ $t("More contact details") }}</summary>
 
-  </div>
+    <div id="div_id_phone" class="form-group">
+      <label for="id_phone">{{ $t("Phone number")}}</label>
+      <input type="tel" maxlength="128" id="id_phone" class="textinput textInput form-control"
+             v-model="phone" :class="{ 'is-invalid': v$.phone.$error && submitAttempted }"
+      >
+      <span class="invalid-feedback" v-if="v$.phone.$error">{{ $t("Phone number is invalid") }}</span>
+    </div>
+
+    <div id="div_id_additional_phone" class="form-group">
+      <label for="id_additional_phone">{{ $t("Additional phone number")}}</label>
+      <input type="tel" maxlength="128" id="id_additional_phone" class="textinput textInput form-control"
+             v-model="additionalPhone"
+             :class="{ 'is-invalid': v$.additionalPhone.$error && submitAttempted }"
+      >
+      <span class="invalid-feedback" v-if="v$.additionalPhone.$error">{{ $t("Phone number is invalid") }}</span>
+    </div>
+
+    <div id="div_id_website" class="form-group">
+      <label for="id_website">{{ $t("Website")}}</label>
+      <input type="url" name="website" maxlength="200" id="id_website" class="urlinput form-control"
+             placeholder="https://example.com"
+             v-model="website"
+             :class="{ 'is-invalid': v$.website.$error && submitAttempted }"
+      />
+      <span class="invalid-feedback" v-if="v$.website.$error">{{ $t("websiteInvalid") }}</span>
+    </div>
+  </details>
 
   <div class="buttonHolder">
-    <input type="submit" name="next-1" :value="$t('Next')" class="btn btn btn-primary white" @click="handleSubmit()">
+    <span class="save-status" role="status" v-if="justSaved">{{ $t("Saved") }}</span>
+    <input type="submit" name="next-1" :value="editMode ? $t('Save') : $t('Next')" class="btn btn btn-primary white"
+           @click="handleSubmit()">
   </div>
 </template>
 
 <script>
 import { defineComponent } from 'vue'
 import CityAutoComplete from "@/components/CityAutoComplete.vue";
+import CountrySelect from "@shared/CountrySelect.vue";
 import useValidate from '@vuelidate/core'
 import { required, email, url } from '@vuelidate/validators'
 import {isValidPhoneNumber} from 'libphonenumber-js';
+import {SAVED_MESSAGE_DELAY} from "../constants";
 
 
 const validatePhoneNumber = (value) => {
@@ -110,9 +115,9 @@ export default defineComponent({
   name: "CompanyForm",
   components: {
     CityAutoComplete,
+    CountrySelect,
   },
   emits: {
-
     next: null,
   },
   props:
@@ -124,6 +129,10 @@ export default defineComponent({
       onUpdate: {
         type: Function,
         required: true
+      },
+      editMode: {
+        type: Boolean,
+        default: false,
       },
     },
 
@@ -140,18 +149,22 @@ export default defineComponent({
       additionalPhone: this.company.additionalPhone,
       email: this.company.email,
       website: this.company.website,
+      // the UID found in the company register is saved with this step (it is edited on the next one)
+      vatId: this.company.vatId,
 
+      moreDetailsOpen: Boolean(this.company.phone || this.company.additionalPhone || this.company.website),
       submitAttempted: false,
+      justSaved: false,
       v$: useValidate(),
     };
   },
 
   methods: {
     focusFirstInvalidField() {
-      const invalidFields = document.querySelectorAll('.is-invalid');
-      if (invalidFields.length > 0) {
-        invalidFields[0].focus();
-      }
+      this.$nextTick(() => {
+        const invalidField = this.$el.parentElement.querySelector('.is-invalid');
+        if (invalidField) invalidField.focus();
+      });
     },
     setCompany(company){
       this.name = company.name;
@@ -163,6 +176,8 @@ export default defineComponent({
       this.additionalPhone = company.additionalPhone;
       this.email = company.email;
       this.website = company.website;
+      this.vatId = company.vatId;
+      this.moreDetailsOpen = this.moreDetailsOpen || Boolean(company.phone || company.additionalPhone || company.website);
     },
     handleSubmit() {
       this.submitAttempted = true;
@@ -179,9 +194,19 @@ export default defineComponent({
                 additionalPhone: this.additionalPhone,
                 email: this.email,
                 website: this.website,
+                vatId: this.vatId,
               });
-              if (saved) this.$emit('next');
+              if (!saved) return;
+              if (this.editMode) {
+                this.justSaved = true;
+                setTimeout(() => { this.justSaved = false; }, SAVED_MESSAGE_DELAY);
+              } else {
+                this.$emit('next');
+              }
             } else {
+              if (this.v$.phone.$error || this.v$.additionalPhone.$error || this.v$.website.$error) {
+                this.moreDetailsOpen = true;
+              }
               this.focusFirstInvalidField();
             }
           });
@@ -190,6 +215,10 @@ export default defineComponent({
   validations() {
     return {
       name: { required },
+      // the QR-bill needs the creditor's address
+      address: { required },
+      zipCode: { required },
+      city: { required },
       email: { email },
       website: { url },
       phone: { validatePhoneNumber },
@@ -198,7 +227,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style scoped>
-
-</style>

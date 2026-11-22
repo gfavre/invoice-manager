@@ -11,6 +11,7 @@ django-celery-beat==2.2.1  # https://github.com/celery/django-celery-beat
 flower==1.0.0  # https://github.com/mher/flower
 qrbill==0.7.1
 requests==2.25.1
+dnspython==2.6.1  # https://github.com/rthalley/dnspython -- users/email_checks.py: does the sign-up e-mail domain receive mail?
 pypdf2==3.0.1
 playwright==1.42.0  # https://github.com/microsoft/playwright-python -- run `playwright install --with-deps chromium` after install
 pymupdf==1.23.26  # https://github.com/pymupdf/PyMuPDF -- used to inspect generated invoice PDFs (QR-bill placement)

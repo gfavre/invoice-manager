@@ -2,85 +2,58 @@
   <p v-if="isLoading" role="status">{{ $t('Loading…') }}</p>
   <div v-if="saveError" class="alert alert-danger" role="alert">{{ saveError }}</div>
   <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-0 p-0 m-0">
-  <div id="div_id_company" class="form-group" v-if="companies.length > 1">
-    <label for="id_company_0" class=" requiredField">
-      {{ $t('Client for')}}<span class="asteriskField">*</span>
-    </label>
-    <div>
-      <div class="custom-control custom-radio custom-control-inline"
-           v-for="cItem in companies" :key="cItem.id">
-        <input type="radio" class="custom-control-input" name="company" required=""
-               :value="cItem.id" :id="'company-' + cItem.id" v-model="company"
-        />
-        <label class="custom-control-label"
-               :for="'company-' + cItem.id">
-          {{ cItem.name }}
-        </label>
-      </div>
-    </div>
-    <hr>
-  </div>
 
-  <div id="div_id_client_type" class="form-group">
-    <label for="id_client_type_0" class=" requiredField">
-      {{ $t("Type of client") }}<span class="asteriskField">*</span>
-    </label>
-    <div>
-      <div class="custom-control custom-radio custom-control-inline">
-        <input type="radio" class="custom-control-input" name="client_type" value="company"
-               id="id_client_type_0" required=""
-               v-model="clientType"/>
-        <label class="custom-control-label" for="id_client_type_0">
-          <i class="bi bi-buildings"></i> {{ $t("Company") }}
-        </label>
+  <!-- who issues the invoices, and to whom: two choices before the details -->
+  <section class="client-section client-choices">
+    <fieldset class="choice-group" v-if="companies.length > 1">
+      <legend class="requiredField">{{ $t('Client for')}}<span class="asteriskField">*</span></legend>
+      <div class="choice-options">
+        <div class="choice-option" v-for="cItem in companies" :key="cItem.id">
+          <input type="radio" name="company" required=""
+                 :value="cItem.id" :id="'company-' + cItem.id" v-model="company"/>
+          <label :for="'company-' + cItem.id">{{ cItem.name }}</label>
+        </div>
       </div>
-      <div class="custom-control custom-radio custom-control-inline">
-        <input type="radio" class="custom-control-input" name="client_type" value="person"
-               id="id_client_type_1" required=""
-               v-model="clientType"/>
-        <label class="custom-control-label" for="id_client_type_1">
-          <i class="bi bi-person-fill"></i>
-          {{ $t("Person") }}
-        </label>
+    </fieldset>
+
+    <fieldset class="choice-group">
+      <legend class="requiredField">{{ $t("Type of client") }}<span class="asteriskField">*</span></legend>
+      <div class="choice-options">
+        <div class="choice-option">
+          <input type="radio" name="client_type" value="company" id="id_client_type_0" required="" v-model="clientType"/>
+          <label for="id_client_type_0"><i class="bi bi-buildings" aria-hidden="true"></i> {{ $t("Company") }}</label>
+        </div>
+        <div class="choice-option">
+          <input type="radio" name="client_type" value="person" id="id_client_type_1" required="" v-model="clientType"/>
+          <label for="id_client_type_1"><i class="bi bi-person" aria-hidden="true"></i> {{ $t("Person") }}</label>
+        </div>
       </div>
-    </div>
-  </div>
-
-  <section v-show="isPerson">
-    <fieldset class="border-left-info shadow" id="company_infos">
-      <legend class=" mb-1">{{ $t("Person") }}</legend>
-      <person-form ref="personForm"
-
-                   @update:lastName="slugUpdate"></person-form>
     </fieldset>
   </section>
 
-  <section v-show="isCompany">
-    <fieldset class="border-left-primary shadow" id="company_infos">
-      <legend class=" mb-1">{{ $t("Company") }}</legend>
-      <company-form ref="companyForm"
-
-                    @update:name="slugUpdate"></company-form>
-    </fieldset>
+  <section v-show="isPerson" class="client-section" aria-labelledby="person-title">
+    <h2 id="person-title">{{ $t("Person") }}</h2>
+    <person-form ref="personForm" @update:lastName="slugUpdate"></person-form>
   </section>
 
-  <section>
-    <fieldset class="border-left-success shadow ">
-      <legend class=" mb-1">{{ $t("Invoices") }}</legend>
-      <InvoiceForm ref="invoiceForm"
+  <section v-show="isCompany" class="client-section" aria-labelledby="client-company-title">
+    <h2 id="client-company-title">{{ $t("Company") }}</h2>
+    <company-form ref="companyForm" @update:name="slugUpdate"></company-form>
+  </section>
 
-                   :company="selectedCompany"
-                   :default-language="defaultLanguage"
-                   :is-vat-enabled="vatEnabled"
-                   :updated-slug="slug"></InvoiceForm>
-    </fieldset>
+  <section class="client-section" aria-labelledby="client-invoices-title">
+    <h2 id="client-invoices-title">{{ $t("Invoices") }}</h2>
+    <InvoiceForm ref="invoiceForm"
+                 :company="selectedCompany"
+                 :default-language="defaultLanguage"
+                 :is-vat-enabled="vatEnabled"
+                 :updated-slug="slug"></InvoiceForm>
   </section>
 
   <div class="buttonHolder">
     <button type="button" class="btn btn-primary" @click="saveClient">
       {{ isSaving ? $t('Saving…') : $t('Save client') }}
     </button>
-
   </div>
   </fieldset>
 </template>

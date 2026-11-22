@@ -69,15 +69,16 @@
     <div class="col-md-6">
       <div id="div_id_iban" class="form-group">
         <label for="id_iban">IBAN<span class="asteriskField">*</span></label>
-        <input type="text" name="iban" maxlength="34" minlength="15" id="id_iban"
-               class="textinput textInput form-control"
+        <input type="text" name="iban" maxlength="42" id="id_iban"
+               class="textinput textInput form-control mono"
                placeholder="CH12 1234 5678 9012 3456 7"
-               required="required"
-               v-model="iban" :class="classIbanValid"
+               required="required" autocomplete="off" spellcheck="false"
+               aria-describedby="hint_id_iban"
+               v-model="iban" :class="classIbanValid" @blur="ibanTouched = true"
         >
-        <span class="invalid-feedback" v-if="ibanInvalid">{{ $t("The IBAN seems invalid") }}</span>
-        <span class="invalid-feedback" v-if="v$.iban.$error">{{ $t("This field is required") }}</span>
-        <small id="emailHelp" class="form-text text-muted">
+        <span class="invalid-feedback" v-if="ibanMessage">{{ ibanMessage }}</span>
+        <span class="valid-feedback" v-if="ibanValid === true && bankName">{{ $t("Valid IBAN") }} · {{ bankName }}</span>
+        <small id="hint_id_iban" class="form-text text-muted">
           {{ $t("Often displayed on the back of your bank card, or in your ebanking") }}
         </small>
       </div>
@@ -130,21 +131,42 @@
     </div>
   </div>
 
-  <div class="buttonHolder">
-    <input type="button" name="prev-2" :value="$t('Previous')" class="btn btn btn-secondary white"
-           @click="handleSubmit(-1)"
-    >
-    <input type="button" name="next-2" :value="$t('Next')" class="btn btn btn-primary white"
-           @click="handleSubmit(+1)"
-
-    >
+  <div class="buttonHolder" v-if="editMode">
+    <span class="save-status" role="status" v-if="justSaved">{{ $t("Saved") }}</span>
+    <input type="button" :value="$t('Save')" class="btn btn btn-primary white"
+           @click="handleSubmit(DIRECTION.STAY)">
   </div>
+  <template v-else>
+    <div class="buttonHolder">
+      <input type="button" name="prev-2" :value="$t('Previous')" class="btn btn btn-secondary white"
+             @click="handleSubmit(DIRECTION.BACK)"
+      >
+      <input type="button" name="next-2" :value="$t('Next')" class="btn btn btn-primary white"
+             @click="handleSubmit(DIRECTION.FORWARD)"
+      >
+    </div>
+    <!-- the look of invoices and the emails have sensible defaults: one can start invoicing now -->
+    <div class="finish-later">
+      <p>{{ $t("finishLaterHelp") }}</p>
+      <button type="button" class="btn btn-link" @click="handleSubmit(DIRECTION.FINISH)">
+        {{ $t("Save and create my first invoice") }}
+      </button>
+    </div>
+  </template>
 </template>
 
 <script>
 import Decimal from 'decimal.js';
 import {required} from '@vuelidate/validators'
 import useValidate from "@vuelidate/core";
+import {DIRECTION, SAVED_MESSAGE_DELAY} from "../constants";
+
+// shortest IBAN in use (Norway); Swiss and Liechtenstein IBANs have 21 characters
+const IBAN_MIN_LENGTH = 15;
+// wait for the user to pause typing before asking the server
+const IBAN_LOOKUP_DELAY = 400;
+
+const compactIban = (value) => (value || '').replace(/\s/g, '').toUpperCase();
 
 export default {
   name: "BankingForm",
@@ -161,8 +183,12 @@ export default {
       type: Function,
       required: true
     },
+    editMode: {
+      type: Boolean,
+      default: false,
+    },
   },
-  emits: ["prev", "next"],
+  emits: ["prev", "next", "stash", "finish"],
   data() {
     return {
       vatId: this.company.vatId,
@@ -179,96 +205,123 @@ export default {
       swift: this.company.swift,
       showBankDetails: this.company.showBankDetails,
 
+      // true / false once the server checked it, undefined while unknown
       ibanValid: undefined,
+      ibanTouched: false,
+      ibanLookupTimer: null,
+      ibanLookupSequence: 0,
       submitAttempted: false,
+      justSaved: false,
+      DIRECTION,
       v$: useValidate(),
     };
   },
   computed: {
-
+    ibanTooShort() {
+      const length = compactIban(this.iban).length;
+      return length > 0 && length < IBAN_MIN_LENGTH;
+    },
+    showIbanErrors() {
+      return this.ibanTouched || this.submitAttempted;
+    },
+    ibanMessage() {
+      if (this.ibanValid === false) return this.$t("The IBAN seems invalid");
+      if (!this.showIbanErrors) return "";
+      if (!compactIban(this.iban)) return this.$t("This field is required");
+      if (this.ibanTooShort) return this.$t("The IBAN is too short");
+      return "";
+    },
     classIbanValid() {
-      if (this.ibanValid === true) {
-        return 'is-valid';
-      } else if (this.ibanValid === false || this.v$.iban.$error) {
-        return 'is-invalid';
-      }
+      if (this.ibanMessage) return 'is-invalid';
+      if (this.ibanValid === true) return 'is-valid';
       return '';
     },
-    ibanInvalid() {
-      return this.ibanValid === false;
+    bankName() {
+      return (this.bank || '').split('\n')[0];
     },
   },
   methods: {
     focusFirstInvalidField() {
-      const invalidFields = document.querySelectorAll('.is-invalid');
-      if (invalidFields.length > 0) {
-        invalidFields[0].focus();
-      }
+      this.$nextTick(() => {
+        const invalidField = this.$el.parentElement.querySelector('.is-invalid');
+        if (invalidField) invalidField.focus();
+      });
+    },
+    scheduleIbanLookup() {
+      clearTimeout(this.ibanLookupTimer);
+      this.ibanValid = undefined;
+      if (compactIban(this.iban).length < IBAN_MIN_LENGTH) return;
+      this.ibanLookupTimer = setTimeout(this.ibanLookup, IBAN_LOOKUP_DELAY);
     },
     async ibanLookup() {
-      /* IBAN can range from as few as 15 characters (in Norway) and up to as many
-      as 32 alphanumeric characters
-      CH=21 chars, FR=27 chars, DE=22 chars, IT=27 chars, AT=20 chars, ES=24 chars, NL=18 chars,
-      BE=16 chars, LU=20 chars, PT=25 chars, DK=18 chars, FI=18 chars, SE=24 chars, NO=15 chars,
-      GB=22 chars, GR=27 chars, CY=28 chars, IE=22 chars, IS=26 chars, LI=21 chars, MT=31 chars,
-      MC=27 chars, SM=27 chars, AL=28 chars, AD=24 chars, BA=20 chars, BG=22 chars, CR=22 chars,
-      HR=21 chars, EE=20 chars, GE=22 chars, GL=18 chars, HU=28 chars, IE=22 chars, IL=23 chars,
-      IQ=23 chars, IR=26 chars, JO=30 chars, KW=30 chars, KZ=20 chars, LB=28 chars, LC=32 chars,
-      LT=20 chars, LV=21 chars, MK=19 chars, MR=27 chars, MU=30 chars, MD=24 chars, ME=22 chars,
-      NL=18 chars, PK=24 chars, PS=29 chars, PL=28 chars, RO=24 chars, RS=22 chars, SA=24 chars,
-      SK=24 chars, SI=19 chars, SM=27 chars, TN=24 chars, TR=26 chars, VG=24 chars, XK=20 chars
-      */
-      if (this.iban.replace(/\s/g, '').length < 15) {
-        return;
-      }
       if (!this.ibanUrl) {
         console.error('ibanUrl is not defined')
         return;
       }
-
-      const url = `${this.ibanUrl}?q=${this.iban}`;
-      const response = await fetch(url);
-      const finalRes = await response.json();
-      this.ibanValid = finalRes.valid;
-      if (this.ibanValid) {
-        this.bank = `${finalRes.bank.name}
-${finalRes.bank.address}
-${finalRes.bank.zip_code} ${finalRes.bank.city}`;
-        this.swift = finalRes.bank.swift;
-        this.$refs.nameForBankField.focus();
-      } else {
+      // only the answer to the latest request counts (typing sends several)
+      const sequence = ++this.ibanLookupSequence;
+      let result;
+      try {
+        const response = await fetch(`${this.ibanUrl}?q=${encodeURIComponent(compactIban(this.iban))}`);
+        if (!response.ok) return;  // the check is unavailable: neither valid nor invalid
+        result = await response.json();
+      } catch (error) {
+        return;
+      }
+      if (sequence !== this.ibanLookupSequence) return;
+      this.ibanValid = result.valid === true ? true : (result.valid === false ? false : undefined);
+      if (this.ibanValid && result.bank) {
+        this.bank = `${result.bank.name}
+${result.bank.address}
+${result.bank.zip_code} ${result.bank.city}`;
+        this.swift = result.bank.swift;
+      } else if (this.ibanValid === false) {
         this.bank = '';
         this.swift = '';
       }
     },
-    handleSubmit(direction) {
+    fields() {
+      return {
+        vatId: this.vatId,
+        vatEnabled: this.vatEnabled,
+        vatRate: this.vatRate,
+
+        paymentDelay: this.paymentDelay,
+        hourlyRate: this.hourlyRate,
+
+        iban: this.iban,
+        nameForBank: this.nameForBank,
+        bank: this.bank,
+        swift: this.swift,
+        showBankDetails: this.showBankDetails,
+      };
+    },
+    async handleSubmit(direction) {
       this.submitAttempted = true;
-      return this.v$.$validate().then(async (success) => {
-        if (success) {
-          const saved = await this.onUpdate({
-            vatId: this.vatId,
-            vatEnabled: this.vatEnabled,
-            vatRate: this.vatRate,
-
-            paymentDelay: this.paymentDelay,
-            hourlyRate: this.hourlyRate,
-
-            iban: this.iban,
-            nameForBank: this.nameForBank,
-            bank: this.bank,
-            swift: this.swift,
-            showBankDetails: this.showBankDetails,
-          });
-          if (!saved) return;
-          if (direction === -1) {
-            this.$emit('prev');
-          } else if (direction === +1) {
-            this.$emit('next');
-          }
-        } else {
-          this.focusFirstInvalidField();
+      const valid = await this.v$.$validate() && !this.ibanMessage;
+      const backward = direction === DIRECTION.BACK;
+      if (!valid) {
+        if (backward) {
+          // going back never gets stuck on a wrong IBAN: the values wait here, unsaved
+          this.$emit('stash', this.fields());
+          this.$emit('prev');
+          return;
         }
-      });
+        this.focusFirstInvalidField();
+        return;
+      }
+      const saved = await this.onUpdate(this.fields());
+      if (!saved) return;
+      if (direction === DIRECTION.STAY) {
+        this.justSaved = true;
+        setTimeout(() => { this.justSaved = false; }, SAVED_MESSAGE_DELAY);
+      } else if (direction === DIRECTION.FINISH) {
+        this.$emit('finish');
+      } else if (backward) {
+        this.$emit('prev');
+      } else {
+        this.$emit('next');
+      }
     },
     setCompany(company) {
       /* Data used by this component has been updated on the app.vue, we need to update our data. This occurs when
@@ -304,9 +357,16 @@ ${finalRes.bank.zip_code} ${finalRes.bank.city}`;
       nameForBank: {required},
     }
   },
+  mounted() {
+    // a saved or stashed IBAN is checked again, so a wrong one is marked straight away
+    if (this.iban) this.scheduleIbanLookup();
+  },
+  beforeUnmount() {
+    clearTimeout(this.ibanLookupTimer);
+  },
   watch: {
     iban: function () {
-      this.ibanLookup();
+      this.scheduleIbanLookup();
     },
     vatRatePercent: function (value) {
       // Convert the value to a float and use toFixed(2) to limit decimal places to 4

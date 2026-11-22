@@ -1,0 +1,122 @@
+// Signature elements of the « Coupon » direction (docs/design/direction.md).
+
+// --- Brand lockup: the "coupon" mark + "mes factures" -----------------------------------
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: $ink;
+  white-space: nowrap;
+
+  &:hover {
+    color: $ink;
+    text-decoration: none;
+  }
+}
+.brand-mark {
+  flex: none;
+  width: 1.85rem;
+  height: 1.85rem;
+}
+.brand-word {
+  font-family: $font-family-display;
+  font-size: 1.2rem;
+  line-height: 1;
+  letter-spacing: -0.035em;
+
+  .brand-word-mes {
+    font-weight: 500;
+  }
+  .brand-word-factures {
+    font-weight: 700;
+  }
+}
+
+// --- The QR-bill cut line: separates what is still to do from what is done -------------
+.perforation {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.25rem 0 0.75rem;
+  color: $muted;
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    background: currentColor;
+    -webkit-mask: status-icon("%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12'/%3E", 1.6) center / contain no-repeat;
+    mask: status-icon("%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12'/%3E", 1.6) center / contain no-repeat;
+  }
+  &::after {
+    content: "";
+    flex: 1;
+    border-top: 2px dashed #c9c6bc;
+  }
+}
+
+// --- Numbers are instruments: IBAN, QR references, CHE numbers, invoice codes ----------
+.mono,
+.followup-code,
+.invoice-reference-link {
+  font-family: $font-family-mono;
+  font-size: 0.86em;
+  letter-spacing: 0;
+}
+
+// --- Dashboard follow-up: overdue rows say it with a badge, not only with colour --------
+.followup-overdue .followup-due {
+  color: $danger;
+}
+.followup-overdue .status {
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+
+// --- A company left halfway through the wizard (Company.is_complete) ---------------------
+.app-nav-company {
+  > span:nth-child(2) {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &.active:has(.app-nav-incomplete)::after {
+    display: none;
+  }
+}
+.app-nav-incomplete {
+  flex: none;
+  padding: 0.05rem 0.4rem;
+  border: 1px dashed $faint;
+  border-radius: $radius-xs;
+  color: #3f4756;
+  font-size: 0.7rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.company-incomplete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $space-2 $space-4;
+  margin: 0 1.35rem;
+  padding: $space-3 $space-4;
+  background: $warning-soft;
+  border: 1px solid $warning-line;
+  border-radius: $radius-sm;
+  color: $warning;
+  font-size: 0.9rem;
+
+  a {
+    color: $ink;
+    font-weight: 600;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+  .page-workspace > & {
+    margin: 0 0 $space-5;
+  }
+}

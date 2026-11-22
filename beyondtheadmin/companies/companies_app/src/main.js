@@ -1,7 +1,6 @@
 import { createApp } from "vue";
 import App from "./App.vue";
 import axios from "axios";
-import vueCountryRegionSelect from "vue3-country-region-select";
 import { plugin, defaultConfig } from "@formkit/vue";
 import customConfig from "./formkit.config.js";
 import i18n from "./i18n";
@@ -63,6 +62,5 @@ app
       plugins: [addAsteriskPlugin],
     })
   )
-  .use(vueCountryRegionSelect)
   .use(VueCookies)
   .mount("#app");

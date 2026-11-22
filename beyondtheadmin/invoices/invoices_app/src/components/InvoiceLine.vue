@@ -1,6 +1,6 @@
 <template>
-  <div class="row mb-2">
-    <div class="col-md-4">
+  <div class="row invoice-line">
+    <div class="col-12 col-xl-4">
       <label :for="'description-' + line.uid" class="form-label">
         {{$t("Description")}}<span class="asteriskField">*</span>
       </label>
@@ -32,7 +32,7 @@
       <label :for="'unit-' + line.uid" class="form-label">
         {{$t("Unit")}}<span class="asteriskField">*</span>
       </label>
-      <select class="form-control"
+      <select class="custom-select"
               v-model="localUnit" :id="'unit-' + line.uid"
               :class="{'is-invalid': v$.localUnit.$error}"
               @change="updateLine"
@@ -61,11 +61,12 @@
       <label class="form-label" :for="'total-' + line.uid">
         {{ $t("Total" )}}
       </label>
-      <span class="form-text total" :id="'total-' + line.uid">{{ $formatAmount(total) }}</span>
+      <output class="form-text total" :id="'total-' + line.uid">{{ $formatAmount(total) }}</output>
     </div>
     <div class="col-6 col-md">
-      <label>&nbsp;</label><br>
-      <a href="#" class="btn btn-link remove-line " @click.prevent="removeLine()">{{ $t("Remove") }}</a>
+      <button type="button" class="btn btn-link remove-line" @click="removeLine()">
+        <i class="bi bi-trash" aria-hidden="true"></i> {{ $t("Remove") }}
+      </button>
     </div>
   </div>
 </template>

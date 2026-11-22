@@ -38,9 +38,11 @@
             </a>
           </header>
 
+          {% include "companies/_incomplete_notice.html" %}
           {% include "dashboard/_collect.html" %}
 
           <div class="panel-body pt-0">
+            <div class="perforation" aria-hidden="true"></div>
             <h3 class="metric-label">{% trans "To follow up" %}</h3>
             {% if company.pending_invoices %}
               <table class="panel-table">
@@ -58,13 +60,14 @@
                     <td>
                       <span class="followup-client">{{ invoice.client }}</span>
                       <a class="followup-code" href="{{ invoice.get_absolute_url }}">{{ invoice.code|default:_("Draft") }}</a>
+                      {% if invoice.is_overdue %}<span class="status status--overdue">{% trans "Overdue" %}</span>{% endif %}
                     </td>
                     <td class="followup-due followup-hide-sm">
                       {% if invoice.due_date %}
                         {{ invoice.due_date|swiss_date:LANGUAGE_CODE }}
                         {% if invoice.is_sent %}<small>{{ invoice.due_date|relative }}</small>{% endif %}
                       {% else %}
-                        <span class="badge-soft">{{ invoice.get_status_display }}</span>
+                        <span class="status status--draft">{{ invoice.get_status_display }}</span>
                       {% endif %}
                     </td>
                     <td class="followup-amount amount"><span class="followup-currency">{{ invoice.client.currency }}</span> {{ invoice.total|swiss_amount }}</td>

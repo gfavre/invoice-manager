@@ -1,0 +1,236 @@
+// Sign in, sign up, password reset (templates/account/base-auth.html):
+// the brand and the "paid QR-bill" illustration on ink, the form on paper.
+
+.auth-page {
+  background: $canvas;
+}
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  padding: $space-6 $space-7;
+  background: $ink;
+  color: $surface;
+
+  .brand,
+  .brand:hover {
+    color: $surface;
+  }
+  .brand-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .brand-word {
+    font-size: 1.45rem;
+  }
+}
+
+.auth-brand-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: $space-5;
+  max-width: 34rem;
+}
+
+.auth-illustration {
+  width: 100%;
+  height: auto;
+  max-width: 32rem;
+}
+
+.auth-tagline {
+  margin: 0;
+  font-family: $font-family-display;
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.auth-points {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  color: #c9ced8;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: $space-3;
+
+    &::before {
+      content: "";
+      flex: none;
+      width: 0.5rem;
+      height: 0.5rem;
+      background: $swiss-red;
+      border-radius: 1px;
+      transform: translateY(-0.1em);
+    }
+  }
+}
+
+.auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-6 $space-4;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 26rem;
+  padding: $space-6;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius;
+
+  h1 {
+    margin-bottom: $space-5;
+    font-size: 1.75rem;
+  }
+  .form-group {
+    margin-bottom: $space-4;
+  }
+  .btn-block {
+    margin-top: $space-2;
+  }
+}
+
+.btn-google-sign {
+  display: flex;
+  width: 100%;
+  gap: $space-3;
+  min-height: $control-height;
+  background: $surface;
+  border: 1.5px solid $line-strong;
+  border-radius: $radius-sm;
+  box-shadow: none;
+  color: $ink;
+  font-family: $font-family;
+  font-size: 0.95rem;
+  font-weight: 600;
+
+  &:hover {
+    border-color: $ink;
+    color: $ink;
+  }
+}
+
+// "or" between Google and the e-mail form
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  margin: $space-5 0;
+  color: $muted;
+  font-size: 0.85rem;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid $line;
+  }
+}
+
+.auth-links {
+  margin: $space-4 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.auth-switch {
+  margin: $space-5 0 0;
+  padding-top: $space-4;
+  border-top: 1px solid $line-soft;
+  color: $muted;
+  text-align: center;
+
+  a {
+    font-weight: 600;
+  }
+}
+
+// tablets and phones: the brand shrinks to a header, the form comes first in view
+@media (max-width: 991.98px) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .auth-brand {
+    gap: $space-3;
+    padding: $space-4;
+  }
+  .auth-brand-body {
+    gap: 0;
+  }
+  .auth-illustration,
+  .auth-points {
+    display: none;
+  }
+  .auth-tagline {
+    font-size: 1.15rem;
+  }
+  .auth-main {
+    align-items: flex-start;
+    padding: $space-5 $space-4;
+  }
+  .auth-card {
+    padding: $space-5;
+  }
+}
+
+.auth-lead {
+  margin: -$space-3 0 $space-5;
+  color: $muted;
+}
+
+// sign-up honeypot: out of sight and out of the accessibility tree, bots still fill it in
+.signup-hp {
+  position: absolute !important;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.auth-card {
+  .alert-block,
+  .alert-danger {
+    background: $danger-soft;
+    border-color: $swiss-red;
+    color: $danger;
+  }
+  .invalid-feedback {
+    display: block;
+  }
+  .form-text,
+  .helptext {
+    color: $muted;
+    font-size: 0.85rem;
+  }
+  // allauth lists the password rules: keep them compact
+  ul {
+    padding-left: 1.1rem;
+    color: $muted;
+    font-size: 0.85rem;
+  }
+}
+
+.signup-captcha {
+  min-height: 65px; // Turnstile's height, so the button does not jump when it loads
+  margin: $space-2 0 $space-4;
+}

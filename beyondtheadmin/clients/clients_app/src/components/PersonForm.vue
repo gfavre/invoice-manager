@@ -1,6 +1,6 @@
 <template>
   <div class="form-row ">
-    <div class="col-md-2">
+    <div class="col-md-3">
       <div class="form-group">
         <label for="id_salutation">{{ $t("Form of address") }}</label>
         <select name="salutation" class="select custom-select" id="id_salutation"
@@ -48,14 +48,14 @@
   <div class="form-row">
     <city-auto-complete v-model:city="city"
                         v-model:zipcode="zipCode"
+                        id-prefix="person_"
                         :city-label="$t('City')"
                         :zipcode-label="$t('Postal code')"
     ></city-auto-complete>
   </div>
   <div class="form-group">
     <label for="id_country">{{ $t("Country") }}</label>
-    <country-select id="id_country" v-model="country" :country="country" topCountry="CH" :autocomplete="true"
-                    class-name="form-control"/>
+    <CountrySelect id="id_country" v-model="country"/>
   </div>
   <div class="form-group">
     <label for="id_email">{{ $t("Email") }}</label>
@@ -72,7 +72,7 @@
 <script>
 //import axios from 'axios';
 import CityAutoComplete from "@/components/CityAutoComplete.vue";
-import {CountrySelect} from 'vue3-country-region-select';
+import CountrySelect from '@shared/CountrySelect.vue';
 import { useI18n } from 'vue-i18n';
 
 export default {
@@ -88,7 +88,7 @@ export default {
       'firstName': '',
       'lastName': '',
       'address': '',
-      'country': '',
+      'country': 'CH',
       'city': '',
       'zipCode': '',
       'email': '',

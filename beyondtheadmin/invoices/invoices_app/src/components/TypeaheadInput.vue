@@ -141,11 +141,11 @@ export default {
   stroke-width: 0;
   display: inline-block;
   box-sizing: content-box;
-  font-size: 1.5rem;
-  padding: 6px 12px;
-  width: 1rem;
-  height: 1rem;
-  color: #959595;
+  font-size: 0.9rem;
+  padding: 0 12px;
+  width: auto;
+  height: auto;
+  color: #4a5363;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -154,6 +154,9 @@ export default {
   left: 0;
 }
 .clear-icon {
+  min-height: 0;
+  font-size: 1.25rem;
+  color: #4a5363;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -20,7 +20,7 @@
             <span class="input-group-text">%</span>
           </div>
         </div>
-        <small id="hint_id_vat_rate" class="form-text" :class="vatWarning ? 'text-warning': 'text-muted'" v-if="company">
+        <small id="hint_id_vat_rate" class="form-text" :class="vatWarning ? 'text-warning': 'text-muted'" v-if="company && company.id">
           <i class="bi bi-exclamation-triangle" v-if="vatWarning"></i>
           {{
             $t("Default VAT rate for {company} is {vatRate}%", {
@@ -46,7 +46,7 @@
           </div>
         </div>
         <small id="hint_id_hourly_rate" class="form-text text-muted"
-               v-if="company">
+               v-if="company && company.id">
           {{
             $t("Default hourly rate for {company} is {hourlyRate}", {
               "company": company.name,
@@ -104,7 +104,7 @@
       <p class="form-control-static text-monospace" id="exampleInvoiceCode" v-if="slug">
         {{ slug }}-{{ invoiceCurrentCount + 1 }}
       </p>
-      <p v-else>n/a</p>
+      <p v-else aria-hidden="true">—</p>
     </div>
     <div class="col-md ">
       <div id="div_id_slug" class="form-group">
