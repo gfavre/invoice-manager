@@ -227,10 +227,19 @@ label,
   font-variant-numeric: tabular-nums;
 }
 
-.sticky-footer {
-  background: transparent !important;
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+  margin-top: auto;
+  padding: $space-5 $space-4;
   color: $muted;
   font-size: 0.8rem;
+
+  a {
+    color: $muted;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

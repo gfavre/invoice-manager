@@ -90,7 +90,7 @@
 
   <div class="buttonHolder">
     <span class="save-status" role="status" v-if="justSaved">{{ $t("Saved") }}</span>
-    <input type="submit" name="next-1" :value="editMode ? $t('Save') : $t('Next')" class="btn btn btn-primary white"
+    <input type="submit" name="next-1" :value="editMode ? $t('Save') : $t('Next')" class="btn btn-primary"
            @click="handleSubmit()">
   </div>
 </template>

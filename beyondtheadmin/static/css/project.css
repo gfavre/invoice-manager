@@ -285,10 +285,18 @@ label,
   font-variant-numeric: tabular-nums;
 }
 
-.sticky-footer {
-  background: transparent !important;
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 1.5rem 1rem;
   color: #4a5363;
   font-size: 0.8rem;
+}
+.app-footer a {
+  color: #4a5363;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3252,19 +3260,10 @@ label,
 .invoice-editor .buttonHolder .btn {
   min-width: 8rem;
 }
-.company-wizard .buttonHolder .btn-secondary,
-.client-wizard .buttonHolder .btn-secondary,
-.invoice-editor .buttonHolder .btn-secondary {
+.company-wizard .buttonHolder .btn-outline-primary:first-child,
+.client-wizard .buttonHolder .btn-outline-primary:first-child,
+.invoice-editor .buttonHolder .btn-outline-primary:first-child {
   margin-right: auto;
-  background: #fff;
-  border-color: #142033;
-  color: #142033;
-}
-.company-wizard .buttonHolder .btn-secondary:hover,
-.client-wizard .buttonHolder .btn-secondary:hover,
-.invoice-editor .buttonHolder .btn-secondary:hover {
-  background: #142033;
-  color: #fff;
 }
 .company-wizard .alert-danger,
 .client-wizard .alert-danger,

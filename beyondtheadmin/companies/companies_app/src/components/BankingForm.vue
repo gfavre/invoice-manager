@@ -133,15 +133,15 @@
 
   <div class="buttonHolder" v-if="editMode">
     <span class="save-status" role="status" v-if="justSaved">{{ $t("Saved") }}</span>
-    <input type="button" :value="$t('Save')" class="btn btn btn-primary white"
+    <input type="button" :value="$t('Save')" class="btn btn-primary"
            @click="handleSubmit(DIRECTION.STAY)">
   </div>
   <template v-else>
     <div class="buttonHolder">
-      <input type="button" name="prev-2" :value="$t('Previous')" class="btn btn btn-secondary white"
+      <input type="button" name="prev-2" :value="$t('Previous')" class="btn btn-outline-primary"
              @click="handleSubmit(DIRECTION.BACK)"
       >
-      <input type="button" name="next-2" :value="$t('Next')" class="btn btn btn-primary white"
+      <input type="button" name="next-2" :value="$t('Next')" class="btn btn-primary"
              @click="handleSubmit(DIRECTION.FORWARD)"
       >
     </div>

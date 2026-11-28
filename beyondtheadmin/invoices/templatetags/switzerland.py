@@ -33,6 +33,12 @@ def swiss_amount(value):
         return value
 
 
+@register.filter
+def invoice_total(invoice):
+    """The amount due in the client's currency, Swiss style: "EUR 2’860.00"."""
+    return f"{invoice.client.currency} {swiss_amount(invoice.total)}"
+
+
 @register.filter(is_safe=True)
 def money(value):
     try:

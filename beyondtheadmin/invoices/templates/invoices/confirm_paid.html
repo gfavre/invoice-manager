@@ -6,7 +6,7 @@
 
 {% block body %}
   <p class="confirm-question">
-    {% blocktrans with client=invoice.client amount=invoice.total|money %}Please confirm you've received {{ amount }} from {{ client }}.{% endblocktrans %}
+    {% blocktrans with client=invoice.client amount=invoice|invoice_total %}Please confirm you've received {{ amount }} from {{ client }}.{% endblocktrans %}
   </p>
   <form action="" method="post">
     {% csrf_token %}

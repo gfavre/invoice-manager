@@ -3,9 +3,8 @@ from django.db.models import Count
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, TemplateView, UpdateView
+from django.views.generic import DeleteView, DetailView, TemplateView
 
-from ..forms import CompanyForm
 from ..models import Company
 
 
@@ -20,20 +19,6 @@ class CompanyAppView(LoginRequiredMixin, TemplateView):
                 Company, pk=self.kwargs["pk"], users=self.request.user
             )
         return context
-
-
-class CompanyCreateView(LoginRequiredMixin, CreateView):
-    model = Company
-    form_class = CompanyForm
-    template_name = "companies/create.html"
-    success_url = reverse_lazy("dashboard")
-
-    def form_valid(self, form):
-        """If the form is valid, save the associated model."""
-        # noinspection PyAttributeOutsideInit
-        self.object = form.save()
-        self.object.users.add(self.request.user)
-        return HttpResponseRedirect(self.get_success_url())
 
 
 class CompanyDeleteView(LoginRequiredMixin, DeleteView):
@@ -69,13 +54,3 @@ class CompanyDetailView(LoginRequiredMixin, DetailView):
             clients_count=Count("clients")
         ).order_by("language", "-is_default", "name")
         return context
-
-
-class CompanyUpdateView(LoginRequiredMixin, UpdateView):
-    model = Company
-    form_class = CompanyForm
-    template_name = "companies/update.html"
-    success_url = reverse_lazy("dashboard")
-
-    def get_queryset(self):
-        return super().get_queryset().filter(users=self.request.user)

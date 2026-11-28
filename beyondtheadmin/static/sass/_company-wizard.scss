@@ -415,16 +415,9 @@ $check-icon: status-icon("%3Cpath d='M20 6 9 17l-5-5'/%3E", 3);
     .btn {
       min-width: 8rem;
     }
-    .btn-secondary {
+    // "Previous" on the left, the forward action on the right
+    .btn-outline-primary:first-child {
       margin-right: auto;
-      background: $surface;
-      border-color: $ink;
-      color: $ink;
-
-      &:hover {
-        background: $ink;
-        color: $surface;
-      }
     }
   }
 

@@ -67,6 +67,24 @@ class InvoiceStatusFormTests(TestCase):
                     self.assertFalse(form.helper.form_tag)
 
 
+class ConfirmPaymentPageTests(TestCase):
+    def test_amount_is_in_the_client_currency(self):
+        # the question used to say "CHF" whatever the client's currency
+        user = UserFactory()
+        invoice = InvoiceFactory(client__currency="EUR", status=Invoice.STATUS.sent)
+        user.companies.add(invoice.company)
+        invoice.client.company = invoice.company
+        invoice.client.save()
+        self.client.force_login(user)
+
+        with override("en"):
+            response = self.client.get(invoice.get_set_paid_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "received EUR ")
+        self.assertNotContains(response, "received CHF")
+
+
 class InvoiceWorkspaceTemplateTests(TestCase):
     def setUp(self):
         self.user = UserFactory()

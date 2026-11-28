@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+### Changed
+- Footer in the new look ("mes factures · © Beyond the wall")
+- Company wizard: "Previous" buttons outlined like the rest of the app
+
+### Fixed
+- Payment, cancel, send and reminder confirmations give the amount in the client's currency (they always said CHF)
+
+### Removed
+- Unused company and client pages from before the Vue editors (old card look)
+
 ## [1.15.1] 2026-11-28
 
 ### Fixed

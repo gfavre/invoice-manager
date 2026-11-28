@@ -21,7 +21,7 @@
       </div>
     </div>
 
-    <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-left-info shadow" id="wizard1" v-if="stepIndex === 1">
+    <fieldset :disabled="loadFailed || isSaving || isLoading" id="wizard1" v-if="stepIndex === 1">
       <legend>{{ $t("Step 1") }}</legend>
       <p class="lead">{{ $t("Setup your company's contact informations") }}</p>
       <div class="form-group register-search">
@@ -41,7 +41,7 @@
                    :on-update="onCompanyUpdate"
       />
     </fieldset>
-    <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-left-warning shadow" id="wizard2" v-if="stepIndex === 2">
+    <fieldset :disabled="loadFailed || isSaving || isLoading" id="wizard2" v-if="stepIndex === 2">
       <legend>{{ $t("Step 2") }}</legend>
       <p class="lead">{{ $t("Setup your payment and banking informations") }}</p>
       <BankingForm ref="bankingForm"
@@ -54,7 +54,7 @@
                    :on-update="onCompanyUpdate"
       />
     </fieldset>
-    <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-left-primary shadow" id="wizard3" v-if="stepIndex === 3">
+    <fieldset :disabled="loadFailed || isSaving || isLoading" id="wizard3" v-if="stepIndex === 3">
       <legend>{{ $t("Step 3") }}</legend>
       <p class="lead">{{ $t("Setup the invoices' look and feel") }}</p>
       <InvoiceSettingsForm @error="showSaveError" @busy="isSaving = $event" ref="invoiceSettingsForm"
@@ -66,7 +66,7 @@
                            :on-update="onCompanyUpdate"
       />
     </fieldset>
-    <fieldset :disabled="loadFailed || isSaving || isLoading" class="border-left-primary shadow" id="wizard4" v-if="stepIndex === 4">
+    <fieldset :disabled="loadFailed || isSaving || isLoading" id="wizard4" v-if="stepIndex === 4">
       <legend>{{ $t("Step 4") }}</legend>
       <p class="lead">{{ $t("Setup the email used to send invoices") }}</p>
       <InvoiceEmailForm ref="invoiceEmailForm"

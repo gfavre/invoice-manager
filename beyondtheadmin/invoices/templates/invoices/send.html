@@ -7,7 +7,7 @@
 {% block body %}
   <p class="confirm-question">
     {% block lead %}
-      {% blocktrans trimmed with invoice=invoice.code client=invoice.client amount=invoice.total|money %}Please confirm you
+      {% blocktrans trimmed with invoice=invoice.code client=invoice.client amount=invoice|invoice_total %}Please confirm you
         want to send invoice {{ invoice }} ({{ amount }}) to {{ client }}.{% endblocktrans %}
     {% endblock%}
   </p>
