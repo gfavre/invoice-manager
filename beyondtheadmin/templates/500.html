@@ -1,11 +1,14 @@
-{% extends "base.html" %}
+{% extends "base-base.html" %}
+{% load i18n %}
+{# No request context here: the page must render even when the application is broken. #}
 
-{% block title %}Server Error{% endblock %}
+{% block title %}{% trans "Something went wrong" %}{% endblock %}
 
-{% block content %}
-<h1>Ooops!!! 500</h1>
-
-<h3>Looks like something went wrong!</h3>
-
-<p>We track these errors automatically, but if the problem persists feel free to contact us. In the meantime, try refreshing.</p>
-{% endblock content %}
+{% block main_content %}
+  <div class="page-workspace narrow-workspace error-page">
+    <div class="perforation" aria-hidden="true"></div>
+    <h1>{% trans "Something went wrong on our side." %}</h1>
+    <p>{% trans "We are told about these errors automatically. Your data is safe: reload the page in a moment." %}</p>
+    <a class="btn btn-primary" href="/">{% trans "Back to the dashboard" %}</a>
+  </div>
+{% endblock main_content %}

@@ -1,41 +1,19 @@
-{% extends "base.html" %}
+{% extends "invoices/_confirm_base.html" %}
 {% load i18n crispy_forms_tags %}
 
 {% block title %}{% trans "Mark as sent by post" %}{% endblock %}
+{% block heading %}{% trans "Already sent" %}{% endblock %}
 
-
-{% block content %}
-  <header class="page-header page-header-dark bg-gradient-primary">
-    <div class="container">
-      <div class="page-header-content pt-4">
-        <div class="row align-items-center justify-content-between">
-          <div class="col-auto mt-4">
-            <h1 class="page-header-title">
-              <i class="bi bi-mailbox"></i>&nbsp; {% trans "Already sent" %}
-            </h1>
-            <div class="page-header-subtitle">
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-  <section class="container headed-content">
-    <div class="datatable card">
-      <div class="card-body">
-
-        <a href="{{ invoice.get_absolute_url }}?pdf=1" download="">
-          <i class="bi bi-file-earmark-text"></i>&nbsp; {% trans "Download invoice" %}</a><br>
-        <p class="lead">
-
-          {% blocktrans with client=invoice.client %}Please confirm you've sent the invoice directly to {{ client }}.{% endblocktrans %}
-        </p>
-
-        <form action="{{ invoice.get_snail_mail_url }}" method="post">
-          {% csrf_token %}
-          {% crispy form %}
-        </form>
-      </div>
-    </div>
-  </section>
-{% endblock content %}
+{% block body %}
+  <p class="confirm-question">
+    {% blocktrans with client=invoice.client %}Please confirm you've sent the invoice directly to {{ client }}.{% endblocktrans %}
+  </p>
+  <p>
+    <a href="{{ invoice.get_absolute_url }}?pdf=1" download="" class="file-link">
+      <i class="bi bi-file-earmark-text" aria-hidden="true"></i> {% trans "Download invoice" %}</a>
+  </p>
+  <form action="{{ invoice.get_snail_mail_url }}" method="post">
+    {% csrf_token %}
+    {% crispy form %}
+  </form>
+{% endblock body %}

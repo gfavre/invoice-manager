@@ -1,23 +1,22 @@
-{% extends 'base.html' %}
+{% extends "confirm_base.html" %}
 {% load i18n %}
-{% block content %}
-  <section class="card card-header-actions mb-4">
-    <header class="card-header ">
-      {% trans "Delete company" %}
-    </header>
-    <article class="card-body">
-      <p class="lead">
-        {% blocktrans with company=company %}Are you sure you want to delete "{{ company }}"?{% endblocktrans %}
-      </p>
-      <p>
-        {% blocktrans with invoices=company.invoices.count clients=company.clients.count %}
-          This will remove {{ invoices }} invoices, and {{ clients }} clients{% endblocktrans %}
-      </p>
-      <form action="{{ company.delete_url }}" method="post">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">{% trans "Confirm" %}</button>
-      </form>
-    </article>
-  </section>
 
-{% endblock content %}
+{% block title %}{% trans "Delete company" %}{% endblock %}
+{% block heading %}{% trans "Delete company" %}{% endblock %}
+
+{% block body %}
+  <p class="confirm-question">
+    {% blocktrans with company=company %}Are you sure you want to delete "{{ company }}"?{% endblocktrans %}
+  </p>
+  <p class="confirm-warning">
+    {% blocktrans with invoices=company.invoices.count clients=company.clients.count %}
+      This will remove {{ invoices }} invoices, and {{ clients }} clients{% endblocktrans %}
+  </p>
+  <form action="{{ company.delete_url }}" method="post">
+    {% csrf_token %}
+    <div class="confirm-actions">
+      <button type="submit" class="btn btn-danger">{% trans "Confirm" %}</button>
+      <a href="{{ company.detail_url }}" class="btn btn-outline-primary">{% trans "Back" %}</a>
+    </div>
+  </form>
+{% endblock body %}

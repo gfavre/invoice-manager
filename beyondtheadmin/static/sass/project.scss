@@ -17,18 +17,17 @@ $red: #b94a48;
 @import "status";
 @import "base";
 @import "app-nav";
-@import "badges";
 @import "client-list";
 @import "datatables";
 @import "invoice-list";
 @import "overview";
-@import "page-header";
 @import "print";
 @import "wizard";
 @import "coupon";
 @import "company-wizard";
 @import "invoice-editor";
 @import "auth";
+@import "pages";
 
 ////////////////////////////////
 //Alerts//
@@ -49,28 +48,17 @@ $red: #b94a48;
   color: $red;
 }
 
+// crispy fieldsets (email texts…): a titled group, no box
 fieldset {
-  padding: 1rem 1.5rem;
-  margin-bottom: 0rem;
+  margin: 0;
+  padding: 0;
 
-  &.border-left-info legend{
-    color: $ink;
-  }
-  &.border-left-primary legend{
-    color: $ink;
-  }
-  &.border-left-success legend{
-    color: var(--success);
-  }
-  &.border-left-warning legend{
-    color: var(--yellow);
-  }
   legend {
-    padding-top: 4rem;
-  }
-
-  h4 {
-    margin-bottom: 1.5rem;
+    padding: 0;
+    color: $ink;
+    font-family: $font-family-display;
+    font-size: 1.1rem;
+    font-weight: 700;
   }
 }
 
@@ -81,6 +69,7 @@ fieldset {
 }
 .card:not([class*=bg-]) .card-header {
   color: $ink;
+  background: $surface;
 }
 
 .card {
@@ -104,12 +93,8 @@ fieldset {
   padding-bottom: 0.5625rem;
 }
 
-.topbar.navbar-light .navbar-nav .nav-item .nav-link {
-  color: #3a3b45;
-}
+
 .btn-primary-soft {
   background-color: $accent-soft;
   border-color: $accent-soft;
 }
-
-

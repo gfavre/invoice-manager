@@ -168,6 +168,20 @@ summary,
   }
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: $accent;
+}
+
+.custom-control-input:checked ~ .custom-control-label::before {
+  background-color: $accent;
+  border-color: $accent;
+}
+
+.custom-control-input:focus ~ .custom-control-label::before {
+  box-shadow: $focus-ring;
+}
+
 label,
 .col-form-label {
   color: $ink;
@@ -192,6 +206,18 @@ label,
 
 .alert {
   border-radius: $radius-sm;
+}
+
+.alert-primary,
+.alert-info {
+  color: $ink;
+  background-color: $accent-soft;
+  border-color: $line-strong;
+}
+
+.alert-primary .alert-link,
+.alert-info .alert-link {
+  color: inherit;
 }
 
 // amounts line up in columns

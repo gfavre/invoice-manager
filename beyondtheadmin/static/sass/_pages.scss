@@ -1,0 +1,260 @@
+// Simple pages in the « Coupon » look: confirmations, account and profile, errors, welcome.
+
+.narrow-workspace {
+  max-width: 44rem;
+}
+
+.breadcrumb-line {
+  margin-bottom: $space-2;
+  font-size: 0.9rem;
+
+  a {
+    color: $muted;
+  }
+}
+
+// --- One decision: summary of what it is about, the question, the actions --------------
+.confirm-panel {
+  overflow: hidden;
+}
+
+.invoice-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "who amount"
+    "who status";
+  gap: $space-2 $space-5;
+  align-items: center;
+  padding: $space-5 1.35rem;
+  background: $canvas;
+  border-bottom: 1px solid $line;
+}
+.invoice-summary-who {
+  grid-area: who;
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  min-width: 0;
+}
+.invoice-summary-client {
+  color: $ink;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.invoice-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1 $space-4;
+  color: $muted;
+  font-size: 0.9rem;
+}
+.invoice-summary-amount {
+  grid-area: amount;
+  justify-self: end;
+  color: $ink;
+  font-family: $font-family-display;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  .metric-currency {
+    margin-right: 0.3rem;
+    color: $muted;
+    font-size: 0.5em;
+    vertical-align: 0.45em;
+  }
+}
+.invoice-summary-status {
+  grid-area: status;
+  justify-self: end;
+}
+
+.confirm-body {
+  padding-top: $space-5;
+}
+.confirm-question {
+  color: $ink;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+.confirm-warning {
+  padding: $space-3 $space-4;
+  background: $warning-soft;
+  border: 1px solid $warning-line;
+  border-radius: $radius-sm;
+  color: $warning;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  margin-top: $space-5;
+
+  .btn {
+    min-width: 10rem;
+  }
+}
+
+.send-details {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin: 0 0 $space-5;
+  padding: 0 0 $space-4;
+  border-bottom: 1px solid $line-soft;
+
+  > div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: $space-4;
+    align-items: center;
+  }
+  dt {
+    color: $muted;
+    font-weight: 500;
+
+    label {
+      margin: 0;
+      color: inherit;
+    }
+  }
+  dd {
+    margin: 0;
+    color: $ink;
+    overflow-wrap: anywhere;
+  }
+}
+
+.file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: auto;
+  padding: 0;
+  color: $ink;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+// --- Email texts -----------------------------------------------------------------------
+.placeholder-help {
+  margin-bottom: $space-5;
+  padding: $space-3 $space-4;
+  background: $canvas;
+  border: 1.5px dashed $line-strong;
+  border-radius: $radius-sm;
+  color: $muted;
+  font-size: 0.85rem;
+
+  p {
+    margin-bottom: $space-1;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  code {
+    color: $ink;
+    font-family: $font-family-mono;
+  }
+}
+.email-template-form legend {
+  margin-top: $space-5;
+}
+.panel-footer-quiet {
+  justify-content: flex-start;
+  font-weight: 500;
+
+  &:hover {
+    background: transparent;
+  }
+}
+.text-danger-link {
+  color: $danger;
+
+  &:hover {
+    color: $danger;
+  }
+}
+
+// --- Profile ---------------------------------------------------------------------------
+.settings-links {
+  display: flex;
+  flex-direction: column;
+  padding: $space-2 0;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    min-height: $control-height + 0.5rem;
+    padding: 0 1.35rem;
+    border-bottom: 1px solid $line-soft;
+    color: $ink;
+    font-weight: 500;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+    &:hover {
+      background: $line-soft;
+      text-decoration: none;
+    }
+    .bi {
+      color: $muted;
+    }
+  }
+}
+
+// --- Errors and first visit -------------------------------------------------------------
+.error-page {
+  padding-top: $space-7;
+
+  h1 {
+    margin: $space-5 0 $space-3;
+    font-size: 2rem;
+  }
+  p {
+    margin-bottom: $space-5;
+    color: $muted;
+    font-size: 1.05rem;
+  }
+}
+
+.welcome-panel {
+  max-width: 44rem;
+  margin-bottom: $space-5;
+
+  h2 {
+    margin: $space-2 0 $space-3;
+    font-size: 1.35rem;
+  }
+}
+
+// --- Phones -----------------------------------------------------------------------------
+@media (max-width: 575.98px) {
+  .invoice-summary {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "who"
+      "amount"
+      "status";
+  }
+  .invoice-summary-amount,
+  .invoice-summary-status {
+    justify-self: start;
+  }
+  .confirm-actions .btn {
+    flex: 1 1 100%;
+  }
+  .send-details > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-1;
+  }
+}

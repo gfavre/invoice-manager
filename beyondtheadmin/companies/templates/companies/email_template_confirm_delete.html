@@ -1,27 +1,23 @@
-{% extends 'base.html' %}
+{% extends "confirm_base.html" %}
 {% load i18n %}
 
 {% block title %}{% trans "Delete email text" %}{% endblock %}
+{% block heading %}{% trans "Delete email text" %}{% endblock %}
 
-{% block content %}
-  <section class="card card-header-actions mb-4">
-    <header class="card-header">
-      {% trans "Delete email text" %}
-    </header>
-    <article class="card-body">
-      <p class="lead">
-        {% blocktrans with name=object.name %}Are you sure you want to delete "{{ name }}"?{% endblocktrans %}
-      </p>
-      {% if object.clients_count %}
-        <p>
-          {% blocktrans count counter=object.clients_count %}{{ counter }} client uses it and will get the default text of its language.{% plural %}{{ counter }} clients use it and will get the default text of their language.{% endblocktrans %}
-        </p>
-      {% endif %}
-      <form method="post">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">{% trans "Confirm" %}</button>
-        <a href="{{ object.get_update_url }}" class="btn btn-secondary">{% trans "Back" %}</a>
-      </form>
-    </article>
-  </section>
-{% endblock content %}
+{% block body %}
+  <p class="confirm-question">
+    {% blocktrans with name=object.name %}Are you sure you want to delete "{{ name }}"?{% endblocktrans %}
+  </p>
+  {% if object.clients_count %}
+    <p class="confirm-warning">
+      {% blocktrans count counter=object.clients_count %}{{ counter }} client uses it and will get the default text of its language.{% plural %}{{ counter }} clients use it and will get the default text of their language.{% endblocktrans %}
+    </p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="confirm-actions">
+      <button type="submit" class="btn btn-danger">{% trans "Confirm" %}</button>
+      <a href="{{ object.get_update_url }}" class="btn btn-outline-primary">{% trans "Back" %}</a>
+    </div>
+  </form>
+{% endblock body %}

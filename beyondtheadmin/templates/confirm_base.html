@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{# A page that asks for one decision: a title, what it is about, the question, the actions. #}
+
+{% block content %}
+  <div class="page-workspace narrow-workspace">
+    <header class="page-heading">
+      <div>
+        <h1>{% block heading %}{% endblock %}</h1>
+        {% block subheading %}{% endblock %}
+      </div>
+    </header>
+
+    <section class="panel confirm-panel">
+      {% block summary %}{% endblock %}
+      <div class="panel-body confirm-body">
+        {% block body %}{% endblock %}
+      </div>
+    </section>
+  </div>
+{% endblock content %}

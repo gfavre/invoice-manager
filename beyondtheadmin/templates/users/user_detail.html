@@ -1,35 +1,26 @@
 {% extends "base.html" %}
-{% load static %}
+{% load i18n %}
 
-{% block title %}User: {{ object.username }}{% endblock %}
+{% block title %}{% trans "My profile" %}{% endblock %}
 
 {% block content %}
-<div class="container">
+  <div class="page-workspace narrow-workspace">
+    <header class="page-heading">
+      <div>
+        <h1>{{ object.name|default:object.username }}</h1>
+        <p>{{ object.email }}</p>
+      </div>
+    </header>
 
-  <div class="row">
-    <div class="col-sm-12">
-
-      <h2>{{ object.username }}</h2>
-      {% if object.name %}
-        <p>{{ object.name }}</p>
-      {% endif %}
-    </div>
+    {% if object == request.user %}
+      <section class="panel">
+        <nav class="panel-body settings-links" aria-label="{% trans 'My profile' %}">
+          <a href="{% url 'users:update' %}"><i class="bi bi-person" aria-hidden="true"></i> {% trans "My information" %}</a>
+          <a href="{% url 'account_email' %}"><i class="bi bi-envelope" aria-hidden="true"></i> {% trans "E-mail Addresses" %}</a>
+          <a href="{% url 'account_change_password' %}"><i class="bi bi-key" aria-hidden="true"></i> {% trans "Change Password" %}</a>
+          <a href="{% url 'account_logout' %}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> {% trans "Sign Out" %}</a>
+        </nav>
+      </section>
+    {% endif %}
   </div>
-
-{% if object == request.user %}
-<!-- Action buttons -->
-<div class="row">
-
-  <div class="col-sm-12">
-    <a class="btn btn-primary" href="{% url 'users:update' %}" role="button">My Info</a>
-    <a class="btn btn-primary" href="{% url 'account_email' %}" role="button">E-Mail</a>
-    <!-- Your Stuff: Custom user template urls -->
-  </div>
-
-</div>
-<!-- End Action buttons -->
-{% endif %}
-
-
-</div>
 {% endblock content %}

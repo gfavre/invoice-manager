@@ -1,9 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Page not found{% endblock %}
+{% block title %}{% trans "Page not found" %}{% endblock %}
 
 {% block content %}
-<h1>Page not found</h1>
-
-<p>This is not the page you were looking for.</p>
+  <div class="page-workspace narrow-workspace error-page">
+    <div class="perforation" aria-hidden="true"></div>
+    <h1>{% trans "This page does not exist." %}</h1>
+    <p>{% trans "The link may be out of date, or the page was moved." %}</p>
+    <a class="btn btn-primary" href="/">{% trans "Back to the dashboard" %}</a>
+  </div>
 {% endblock content %}

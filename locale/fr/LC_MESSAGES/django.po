@@ -1990,3 +1990,55 @@ msgstr "Le domaine %(domain)s ne reçoit pas d’e-mails. Vérifiez qu’il n’
 #: beyondtheadmin/users/forms.py
 msgid "Please confirm that you are not a robot."
 msgstr "Veuillez confirmer que vous n’êtes pas un robot."
+
+#: beyondtheadmin/templates
+msgid "Breadcrumb"
+msgstr "Fil d’Ariane"
+
+#: beyondtheadmin/templates
+msgid "My information"
+msgstr "Mes informations"
+
+#: beyondtheadmin/templates
+msgid "Page not found"
+msgstr "Page introuvable"
+
+#: beyondtheadmin/templates
+msgid "This page does not exist."
+msgstr "Cette page n’existe pas."
+
+#: beyondtheadmin/templates
+msgid "The link may be out of date, or the page was moved."
+msgstr "Le lien est peut-être ancien, ou la page a été déplacée."
+
+#: beyondtheadmin/templates
+msgid "Back to the dashboard"
+msgstr "Retour au tableau de bord"
+
+#: beyondtheadmin/templates
+msgid "Access denied"
+msgstr "Accès refusé"
+
+#: beyondtheadmin/templates
+msgid "You cannot open this page."
+msgstr "Vous ne pouvez pas ouvrir cette page."
+
+#: beyondtheadmin/templates
+msgid "It belongs to another account, or the form was open for too long. Reload the page and try again."
+msgstr "Elle appartient à un autre compte, ou le formulaire est resté ouvert trop longtemps. Rechargez la page et réessayez."
+
+#: beyondtheadmin/templates
+msgid "Something went wrong"
+msgstr "Une erreur s’est produite"
+
+#: beyondtheadmin/templates
+msgid "Something went wrong on our side."
+msgstr "Quelque chose s’est mal passé de notre côté."
+
+#: beyondtheadmin/templates
+msgid "We are told about these errors automatically. Your data is safe: reload the page in a moment."
+msgstr "Nous sommes avertis automatiquement de ces erreurs. Vos données sont intactes: rechargez la page dans un instant."
+
+#: beyondtheadmin/templates
+msgid "Invoice actions"
+msgstr "Actions sur la facture"

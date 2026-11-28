@@ -1,17 +1,27 @@
 {% extends "base.html" %}
-{% load crispy_forms_tags %}
+{% load i18n crispy_forms_tags %}
 
-{% block title %}{{ user.username }}{% endblock %}
+{% block title %}{% trans "My information" %}{% endblock %}
 
 {% block content %}
-  <h1>{{ user.username }}</h1>
-  <form class="form-horizontal" method="post" action="{% url 'users:update' %}">
-    {% csrf_token %}
-    {{ form|crispy }}
-    <div class="control-group">
-      <div class="controls">
-        <button type="submit" class="btn btn-primary">Update</button>
+  <div class="page-workspace narrow-workspace">
+    <nav aria-label="{% trans 'Breadcrumb' %}" class="breadcrumb-line">
+      <a href="{% url 'users:detail' username=request.user.username %}">{% trans "My profile" %}</a>
+    </nav>
+    <header class="page-heading">
+      <div><h1>{% trans "My information" %}</h1></div>
+    </header>
+    <section class="panel">
+      <div class="panel-body">
+        <form method="post" action="{% url 'users:update' %}">
+          {% csrf_token %}
+          {{ form|crispy }}
+          <div class="confirm-actions">
+            <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+            <a class="btn btn-outline-primary" href="{% url 'users:detail' username=request.user.username %}">{% trans "Back" %}</a>
+          </div>
+        </form>
       </div>
-    </div>
-  </form>
+    </section>
+  </div>
 {% endblock %}

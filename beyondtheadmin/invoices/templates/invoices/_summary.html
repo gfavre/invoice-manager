@@ -1,0 +1,21 @@
+{% load i18n switzerland %}
+{# The invoice a decision is about: who, how much, which one, its state. #}
+<div class="invoice-summary">
+  <div class="invoice-summary-who">
+    <span class="invoice-summary-client">{{ invoice.client }}</span>
+    <span class="invoice-summary-meta">
+      {% if invoice.code %}<span class="mono">{{ invoice.code }}</span>{% endif %}
+      {% if invoice.due_date %}<span>{% trans "Due date" %} {{ invoice.due_date|swiss_date:LANGUAGE_CODE }}</span>{% endif %}
+    </span>
+  </div>
+  <div class="invoice-summary-amount">
+    <span class="metric-currency">{{ invoice.client.currency }}</span>{{ invoice.total|swiss_amount }}
+  </div>
+  <div class="invoice-summary-status">
+    {% if invoice.is_overdue %}
+      <span class="status status--overdue">{% trans "Overdue" %}</span>
+    {% else %}
+      <span class="status status--{{ invoice.status }}">{{ invoice.get_status_display }}</span>
+    {% endif %}
+  </div>
+</div>

@@ -77,7 +77,7 @@ class CompanyForm(forms.ModelForm):
                 "thanks",
                 css_class="border-left-primary shadow",
             ),
-            ButtonHolder(Submit("submit", _("Save"), css_class="button white")),
+            ButtonHolder(Submit("submit", _("Save")), css_class="confirm-actions"),
         )
 
 
@@ -114,7 +114,7 @@ class EmailTemplateForm(forms.ModelForm):
             HTML('{% include "companies/_email_template_placeholders.html" %}'),
             Fieldset(_("Invoice"), "invoice_subject", "invoice_message"),
             Fieldset(_("Reminder"), "reminder_subject", "reminder_message"),
-            ButtonHolder(Submit("submit", _("Save"), css_class="button white")),
+            ButtonHolder(Submit("submit", _("Save")), css_class="confirm-actions"),
         )
 
     def clean(self):

@@ -1,20 +1,18 @@
-{% extends 'base.html' %}
-{% load i18n  %}
-{% block content %}
-  <section class="card card-header-actions mb-4">
-    <header class="card-header ">
-      {% trans "Delete client" %}
-    </header>
-    <article class="card-body">
-      <p class="lead">
-        {% blocktrans with company=company %}Are you sure you want to delete "{{ client }}"?{% endblocktrans %}
-      </p>
-      <form action="{{ client.delete_url }}" method="post">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-danger">{% trans "Confirm" %}</button>
+{% extends "confirm_base.html" %}
+{% load i18n %}
 
-        </form>
-    </article>
-  </section>
+{% block title %}{% trans "Delete client" %}{% endblock %}
+{% block heading %}{% trans "Delete client" %}{% endblock %}
 
-{% endblock content %}
+{% block body %}
+  <p class="confirm-question">
+    {% blocktrans with company=company %}Are you sure you want to delete "{{ client }}"?{% endblocktrans %}
+  </p>
+  <form action="{{ client.delete_url }}" method="post">
+    {% csrf_token %}
+    <div class="confirm-actions">
+      <button type="submit" class="btn btn-danger">{% trans "Confirm" %}</button>
+      <a href="{% url 'clients:list' %}" class="btn btn-outline-primary">{% trans "Back" %}</a>
+    </div>
+  </form>
+{% endblock body %}

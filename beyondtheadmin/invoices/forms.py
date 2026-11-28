@@ -30,6 +30,12 @@ class InvoiceStatusForm(forms.ModelForm):
         Invoice.STATUS.canceled: _("Cancel invoice"),
         Invoice.STATUS.sent: _("Mark as sent by post"),
     }
+    # paid is good news (green), canceling is destructive (red outline), the rest is ink
+    ACTION_BUTTON_CLASSES = {
+        Invoice.STATUS.paid: "btn-success",
+        Invoice.STATUS.canceled: "btn-danger",
+    }
+    DEFAULT_BUTTON_CLASS = "btn-primary"
 
     class Meta:
         model = Invoice
@@ -42,14 +48,22 @@ class InvoiceStatusForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.include_media = False
+        button_class = self.ACTION_BUTTON_CLASSES.get(
+            self.initial.get("status"), self.DEFAULT_BUTTON_CLASS
+        )
         self.helper.layout = Layout(
             "status",
             Div(
-                Submit("save", self.action_label),
+                # crispy's Submit always adds btn-primary: a plain button keeps the chosen colour
                 HTML(
-                    '<a class="btn btn-secondary" href="{{ invoice.company.get_absolute_url }}">'
+                    f'<button type="submit" name="save" class="btn {button_class}">'
+                    "{{ form.action_label }}</button>"
+                ),
+                HTML(
+                    '<a class="btn btn-outline-primary" href="{{ invoice.company.get_absolute_url }}">'
                     '{% load i18n %}{% trans "Back to invoices" %}</a>'
                 ),
+                css_class="confirm-actions",
             ),
         )
 
@@ -69,5 +83,10 @@ class EmailForm(forms.Form):
             "message",
             Div(
                 Submit("save", _("Send")),
+                HTML(
+                    '<a class="btn btn-outline-primary" href="{{ invoice.company.get_absolute_url }}">'
+                    '{% load i18n %}{% trans "Back to invoices" %}</a>'
+                ),
+                css_class="confirm-actions",
             ),
         )

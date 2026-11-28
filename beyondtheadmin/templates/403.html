@@ -1,9 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Forbidden (403){% endblock %}
+{% block title %}{% trans "Access denied" %}{% endblock %}
 
 {% block content %}
-<h1>Forbidden (403)</h1>
-
-<p>CSRF verification failed. Request aborted.</p>
+  <div class="page-workspace narrow-workspace error-page">
+    <div class="perforation" aria-hidden="true"></div>
+    <h1>{% trans "You cannot open this page." %}</h1>
+    <p>{% trans "It belongs to another account, or the form was open for too long. Reload the page and try again." %}</p>
+    <a class="btn btn-primary" href="/">{% trans "Back to the dashboard" %}</a>
+  </div>
 {% endblock content %}

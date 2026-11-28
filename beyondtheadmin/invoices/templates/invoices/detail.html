@@ -209,47 +209,75 @@
 
 <body>
 {% block navigation %}
-  <nav class="navbar navbar-expand-lg navbar-light bg-dark d-print-none">
-    <div class="container-fluid d-flex flex-wrap" style="gap: .5rem">
+  {# screen only (d-print-none): the PDF is printed without it, the invoice itself is not restyled #}
+  <nav class="invoice-toolbar d-print-none" aria-label="{% trans 'Invoice actions' %}">
+    {% if user.is_authenticated %}
+      <a class="invoice-toolbar-back" href="{{ invoice.company.get_absolute_url }}">&larr; {% trans "Back to invoices" %}</a>
+      <span class="invoice-toolbar-title"><span class="invoice-toolbar-code">{{ invoice.code }}</span> · {{ invoice.get_status_display }}</span>
+    {% endif %}
+    <span class="invoice-toolbar-actions">
       {% if user.is_authenticated %}
-        <a class="btn btn-outline-light" href="{{ invoice.company.get_absolute_url }}">{% trans "Back to invoices" %}</a>
-        <span class="text-white">{{ invoice.code }} · {{ invoice.get_status_display }}</span>
+        {% if invoice.is_draft %}
+          <a class="tb-btn" href="{{ invoice.get_edit_url }}">
+            <i class="bi bi-pencil" aria-hidden="true"></i> {% trans "Edit" %}
+          </a>
+        {% endif %}
+        {% if invoice.is_draft and invoice.is_ready %}
+          <a class="tb-btn" href="{{ invoice.get_snail_mail_url }}">
+            <i class="bi bi-mailbox" aria-hidden="true"></i> {% trans "Mark as sent by post" %}
+          </a>
+        {% endif %}
       {% endif %}
       {% if invoice.is_ready %}
-        <button class="btn btn-lg btn-primary " type="button" id="download-button" aria-live="polite">
-          <span class="label"><i class="bi bi-file-earmark-text"></i>&nbsp; {% trans "Download" %}</span>
+        <button class="tb-btn" type="button" id="download-button" aria-live="polite">
+          <span class="label"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> {% trans "Download" %}</span>
           <span class="loading d-none">
-          <div class="spinner-border spinner-border-sm" role="status"></div>
-          {% trans "Generating PDF..." %}
-        </span>
+            <span class="spinner-border spinner-border-sm" role="status"></span>
+            {% trans "Generating PDF..." %}
+          </span>
           <span class="error d-none">
-          <i class="bi bi-exclamation-triangle"></i>&nbsp; {% trans "PDF unavailable. Retry" %}
-        </span>
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "PDF unavailable. Retry" %}
+          </span>
         </button>
       {% endif %}
-
-      {% if user.is_authenticated %}
-        {% if invoice.is_draft and invoice.is_ready %}
-          <span>
-            <a class="btn btn-lg btn-success" href="{{ invoice.get_send_url }}">
-              <i class="bi bi-box-arrow-right"></i>&nbsp; {% trans "Send by email" %}
-            </a>
-            <a class="btn btn-lg btn-outline-light" href="{{ invoice.get_snail_mail_url }}">
-              <i class="bi bi-mailbox"></i>&nbsp; {% trans "Mark as sent by post" %}
-            </a>
-          </span>
-        {% endif %}
-
-        {% if invoice.is_draft %}
-        <a class="btn btn-lg btn-secondary" href="{{ invoice.get_edit_url }}">
-          <i class="bi bi-pencil"></i>&nbsp; {% trans "Edit" %}
+      {% if user.is_authenticated and invoice.is_draft and invoice.is_ready %}
+        <a class="tb-btn tb-btn-primary" href="{{ invoice.get_send_url }}">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> {% trans "Send by email" %}
         </a>
-        {% endif %}
       {% endif %}
-    </div>
-
+    </span>
   </nav>
-
+  <style>
+    /* toolbar of the back-office (« Coupon » look); @media screen: never in the printed PDF */
+    @media screen {
+      .invoice-toolbar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
+        padding: .75rem 1.25rem; background: #F1F0EB; border-bottom: 1px solid #E6E4DD;
+        color: #142033; font: 500 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .invoice-toolbar a { text-decoration: none; }
+      .invoice-toolbar-back { color: #4A5363; }
+      .invoice-toolbar-back:hover { color: #142033; text-decoration: underline; }
+      .invoice-toolbar-title { font-weight: 600; }
+      .invoice-toolbar-code { font-family: ui-monospace, Menlo, monospace; }
+      .invoice-toolbar-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+      .invoice-toolbar .tb-btn {
+        display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem;
+        border: 1.5px solid #142033; border-radius: 6px; background: #fff; color: #142033;
+        font: 600 15px/1 system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer;
+      }
+      .invoice-toolbar .tb-btn:hover { background: #142033; color: #fff; }
+      .invoice-toolbar .tb-btn-primary { background: #142033; color: #fff; }
+      .invoice-toolbar .tb-btn-primary:hover { background: #2C3A52; border-color: #2C3A52; }
+      .invoice-toolbar .tb-btn:focus-visible, .invoice-toolbar a:focus-visible {
+        outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #142033, 0 0 0 7px #F2B04A;
+      }
+      @media (max-width: 575.98px) {
+        .invoice-toolbar-actions { margin-left: 0; width: 100%; }
+        .invoice-toolbar .tb-btn { flex: 1 1 100%; justify-content: center; }
+      }
+    }
+  </style>
 {% endblock %}
 {% if messages %}
           {% for message in messages %}

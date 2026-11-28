@@ -4,25 +4,35 @@
 {% block title %}{% if object %}{{ object.name }}{% else %}{% trans "New email text" %}{% endif %}{% endblock %}
 
 {% block content %}
-  <section class="card card-header-actions mb-4">
-    <header class="card-header">
-      {% if object %}
-        {% blocktrans with name=object.name %}Email text "{{ name }}"{% endblocktrans %}
-      {% else %}
-        {% trans "New email text" %}
-      {% endif %}
-      <a href="{{ company.detail_url }}" class="btn btn-sm btn-secondary">{{ company }}</a>
+  <div class="page-workspace narrow-workspace">
+    <nav aria-label="{% trans 'Breadcrumb' %}" class="breadcrumb-line">
+      <a href="{{ company.detail_url }}">{{ company }}</a>
+    </nav>
+    <header class="page-heading">
+      <div>
+        <h1>
+          {% if object %}
+            {% blocktrans with name=object.name %}Email text "{{ name }}"{% endblocktrans %}
+          {% else %}
+            {% trans "New email text" %}
+          {% endif %}
+        </h1>
+      </div>
     </header>
-    <article class="card-body">
-      <form method="post">
-        {% csrf_token %}
-        {% crispy form %}
-      </form>
+
+    <section class="panel">
+      <div class="panel-body email-template-form">
+        <form method="post">
+          {% csrf_token %}
+          {% crispy form %}
+        </form>
+      </div>
       {% if object %}
-        <hr>
-        <a href="{{ object.get_delete_url }}" class="btn btn-sm btn-danger"><i
-          class="icon bi-trash"></i> {% trans "Delete" %}</a>
+        <div class="panel-footer panel-footer-quiet">
+          <a href="{{ object.get_delete_url }}" class="text-danger-link">
+            <i class="bi bi-trash" aria-hidden="true"></i> {% trans "Delete" %}</a>
+        </div>
       {% endif %}
-    </article>
-  </section>
+    </section>
+  </div>
 {% endblock content %}

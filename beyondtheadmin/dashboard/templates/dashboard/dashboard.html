@@ -13,14 +13,14 @@
     </header>
 
     {% if not companies %}
-      <section class="panel">
-        <header class="panel-header"><h2>{% trans "Your company" %}</h2></header>
+      {# first visit: the company wizard (it looks the company up in the register, checks the IBAN) #}
+      <section class="panel welcome-panel" aria-labelledby="welcome-title">
         <div class="panel-body">
+          <div class="perforation" aria-hidden="true"></div>
+          <h2 id="welcome-title">{% trans "Your company" %}</h2>
           <p>{% trans "Start with the company that issues your invoices: its address and bank details appear on every invoice." %}</p>
-          <form action="{% url 'companies:create' %}" method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            {% include "companies/form.html" with form=company_form %}
-          </form>
+          <a class="btn btn-primary" href="{% url 'companies:create' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "Create company" %}</a>
         </div>
       </section>
     {% endif %}

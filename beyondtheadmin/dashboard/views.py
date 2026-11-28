@@ -8,7 +8,6 @@ from django.views.generic import TemplateView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from beyondtheadmin.companies.forms import CompanyForm
 from beyondtheadmin.companies.models import Company
 from beyondtheadmin.invoices.models import Invoice
 
@@ -46,7 +45,6 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             )
         context["companies"] = companies
         context["today"] = now().date()
-        context["company_form"] = CompanyForm()
 
         return context
 

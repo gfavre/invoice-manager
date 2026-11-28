@@ -1400,3 +1400,55 @@ msgstr ""
 #: beyondtheadmin/users/forms.py
 msgid "Please confirm that you are not a robot."
 msgstr ""
+
+#: beyondtheadmin/templates
+msgid "Breadcrumb"
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "My information"
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "Page not found"
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "This page does not exist."
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "The link may be out of date, or the page was moved."
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "Back to the dashboard"
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "Access denied"
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "You cannot open this page."
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "It belongs to another account, or the form was open for too long. Reload the page and try again."
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "Something went wrong"
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "Something went wrong on our side."
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "We are told about these errors automatically. Your data is safe: reload the page in a moment."
+msgstr ""
+
+#: beyondtheadmin/templates
+msgid "Invoice actions"
+msgstr ""

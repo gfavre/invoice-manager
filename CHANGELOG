@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New name and logo, « mes factures »: a mark drawn from the QR-bill (receipt, cut line, QR finder square), new favicons and app icons
 
 ### Changed
+- Invoice actions, email texts, account, profile and error pages now share the Coupon layout. Informational alerts and form controls use the Coupon palette.
 - Company page: earnings drawn as a curve, the months still to come dashed
 - New look, « Coupon » direction: Inter / Inter Tight / JetBrains Mono, a warm concrete background, actions in ink instead of blue, Swiss red only for the brand and overdue invoices, fir green for paid, apricot for waiting, no drop shadows
 - Invoice statuses read without colour: dashed outline for drafts, outlined for sent, solid red for overdue, check for paid, struck through for canceled, each with an icon
@@ -33,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The invoices themselves (document and PDF) keep their exact look
 
 ### Fixed
+- The welcome screen links directly to the company setup wizard.
 - Company wizard: a wrong IBAN is now marked as such (checksum verified on the server, openiban.com only asked for the bank)
 - Company wizard: a wrong IBAN no longer prevents going back to the previous step; the values are kept until one comes back
 - Company wizard: the UID found in the company register is kept and shown on the payment step

@@ -1,84 +1,61 @@
-{% extends "base.html" %}
+{% extends "invoices/_confirm_base.html" %}
 {% load i18n crispy_forms_tags switzerland %}
 
 {% block title %}{% trans "Send Invoice" %}{% endblock %}
+{% block heading %}{% block pagetitle %}{% trans "Send invoice" %}{% endblock %}{% endblock %}
 
+{% block body %}
+  <p class="confirm-question">
+    {% block lead %}
+      {% blocktrans with invoice=invoice.code client=invoice.client amount=invoice.total|money %}Please confirm you
+        want to send invoice {{ invoice }} ({{ amount }}) to {{ client }}.{% endblocktrans %}
+    {% endblock%}
+  </p>
 
-{% block content %}
-  <header class="page-header page-header-dark bg-gradient-primary">
-    <div class="container">
-      <div class="page-header-content pt-4">
-        <div class="row align-items-center justify-content-between">
-          <div class="col-auto mt-4 mb-4">
-            <h1 class="page-header-title">
-              <i class="bi bi bi-credit-card"></i>&nbsp; {% block pagetitle %}{% trans "Send invoice" %}{% endblock %}
-            </h1>
-
-          </div>
-        </div>
-      </div>
+  <dl class="send-details">
+    <div>
+      <dt>{% trans "To" %}</dt>
+      <dd>{{ invoice.client.full_contact_email }}</dd>
     </div>
-  </header>
-  <section class="container headed-content">
-    <div class="datatable card">
-      <div class="card-body">
-        <p class="lead">
-        {% block lead %}
-          {% blocktrans with invoice=invoice.code client=invoice.client amount=invoice.total|money %}Please confirm you
-            want to send invoice {{ invoice }} ({{ amount }}) to {{ client }}.{% endblocktrans %}
-        {% endblock%}
-        </p>
-
-        {% if email_templates %}
-          <form method="get" class="mb-3 row" id="email-template-form">
-            <label for="email-template" class="col-sm-2 col-form-label">{% trans "Email text" %}</label>
-            <div class="col-sm-10">
-              <select name="{{ email_template_param }}" id="email-template" class="custom-select"
-                      onchange="this.form.submit()">
-                {% if not email_template %}<option value="" selected>{% trans "Built-in text" %}</option>{% endif %}
-                {% for template in email_templates %}
-                  <option value="{{ template.pk }}"{% if template == email_template %} selected{% endif %}>{{ template.name }} ({{ template.language|upper }})</option>
-                {% endfor %}
-              </select>
-              <noscript><button type="submit" class="btn btn-sm btn-secondary">{% trans "Change text" %}</button></noscript>
-            </div>
+    <div>
+      <dt>{% trans "Attachment" %}</dt>
+      <dd>
+        <button type="button" class="btn btn-link file-link" id="download-button" aria-live="polite">
+          <span class="label"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> {% trans "Invoice" %} <span class="mono">{{ invoice.code }}</span></span>
+          <span class="loading d-none">
+            <span class="spinner-border spinner-border-sm" role="status"></span>
+            {% trans "Generating PDF..." %}
+          </span>
+          <span class="error d-none">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "PDF unavailable. Retry" %}
+          </span>
+        </button>
+      </dd>
+    </div>
+    {% if email_templates %}
+      <div>
+        <dt><label for="email-template">{% trans "Email text" %}</label></dt>
+        <dd>
+          <form method="get" id="email-template-form">
+            <select name="{{ email_template_param }}" id="email-template" class="custom-select"
+                    onchange="this.form.submit()">
+              {% if not email_template %}<option value="" selected>{% trans "Built-in text" %}</option>{% endif %}
+              {% for template in email_templates %}
+                <option value="{{ template.pk }}"{% if template == email_template %} selected{% endif %}>{{ template.name }} ({{ template.language|upper }})</option>
+              {% endfor %}
+            </select>
+            <noscript><button type="submit" class="btn btn-sm btn-outline-primary">{% trans "Change text" %}</button></noscript>
           </form>
-        {% endif %}
-
-        <form action="{{ form_action_url }}" method="post">
-          {% csrf_token %}
-          <div class="mb-3 row">
-            <label for="recipient" class="col-sm-2 col-form-label">{% trans "To" %}</label>
-            <div class="col-sm-10">
-              <input type="text" readonly class="form-control-plaintext" id="recipient"
-                     value="{{ invoice.client.full_contact_email }}">
-            </div>
-          </div>
-
-          <div class="mb-3 row">
-            <label for="recipient" class="col-sm-2 col-form-label">{% trans "Attachment" %}</label>
-            <div class="col-sm-10">
-              <button type="button" class="btn btn-link" id="download-button" aria-live="polite">
-                <span class="label"><i class="bi bi-file-earmark-text"></i>&nbsp; {% trans "Invoice" %}</span>
-                <span class="loading d-none">
-                  <div class="spinner-border spinner-border-sm" role="status"></div>
-                  {% trans "Generating PDF..." %}
-                </span>
-                <span class="error d-none">
-                  <i class="bi bi-exclamation-triangle"></i>&nbsp; {% trans "PDF unavailable. Retry" %}
-                </span>
-              </button>
-            </div>
-          </div>
-
-
-          {% crispy form %}
-
-        </form>
+        </dd>
       </div>
-    </div>
-  </section>
-{% endblock content %}
+    {% endif %}
+  </dl>
+
+  <form action="{{ form_action_url }}" method="post" class="send-form">
+    {% csrf_token %}
+    {% crispy form %}
+  </form>
+{% endblock body %}
 
 {% block javascript %}
   {{ block.super }}
