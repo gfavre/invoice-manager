@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+## [1.15.1] 2026-11-28
+
 ### Fixed
 - Invoice and reminder confirmation pages display their prompts in the selected interface language.
 - Restored the French and German translations of the company deletion warning and the message shown when JavaScript is disabled.
