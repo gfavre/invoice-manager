@@ -402,11 +402,9 @@ msgstr ""
 msgid "Are you sure you want to delete \"%(company)s\"?"
 msgstr ""
 
-#: beyondtheadmin/companies/templates/companies/confirm_delete.html:13
+#: beyondtheadmin/companies/templates/companies/confirm_delete.html:12
 #, python-format
-msgid ""
-"\n"
-"          This will remove %(invoices)s invoices, and %(clients)s clients"
+msgid "This will remove %(invoices)s invoices, and %(clients)s clients"
 msgstr ""
 
 #: beyondtheadmin/companies/templates/companies/create.html:6
@@ -555,11 +553,10 @@ msgstr ""
 msgid "Here you will create the company that will manage the invoices."
 msgstr ""
 
-#: beyondtheadmin/companies/templates/companies_app/index.html:33
-#: beyondtheadmin/invoices/templates/invoices_app/index.html:8
-msgid ""
-"We're sorry but this app doesn't work properly without JavaScript enabled.\n"
-"      Please enable it to continue."
+#: beyondtheadmin/clients/templates/clients_app/index.html:16
+#: beyondtheadmin/companies/templates/companies_app/index.html:23
+#: beyondtheadmin/invoices/templates/invoices_app/index.html:15
+msgid "We're sorry but this app doesn't work properly without JavaScript enabled. Please enable it to continue."
 msgstr ""
 
 #: beyondtheadmin/dashboard/templates/dashboard/dashboard.html:13
@@ -957,21 +954,16 @@ msgstr ""
 
 #: beyondtheadmin/invoices/templates/invoices/send-reminder.html:8
 #, python-format
-msgid ""
-"Please confirm you\n"
-"    want to send a reminder for invoice %(invoice)s (%(amount)s) to "
-"%(client)s."
+msgid "Please confirm you want to send a reminder for invoice %(invoice)s (%(amount)s) to %(client)s."
 msgstr ""
 
 #: beyondtheadmin/invoices/templates/invoices/send.html:14
 msgid "Send invoice"
 msgstr ""
 
-#: beyondtheadmin/invoices/templates/invoices/send.html:27
+#: beyondtheadmin/invoices/templates/invoices/send.html:10
 #, python-format
-msgid ""
-"Please confirm you\n"
-"            want to send invoice %(invoice)s (%(amount)s) to %(client)s."
+msgid "Please confirm you want to send invoice %(invoice)s (%(amount)s) to %(client)s."
 msgstr ""
 
 #: beyondtheadmin/invoices/templates/invoices/send.html:35

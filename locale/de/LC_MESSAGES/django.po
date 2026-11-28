@@ -716,15 +716,10 @@ msgstr "Unternehmen löschen"
 msgid "Are you sure you want to delete \"%(company)s\"?"
 msgstr "Sind Sie sicher, dass Sie \"%(company)s\" löschen wollen?"
 
-#: beyondtheadmin/companies/templates/companies/confirm_delete.html:13
+#: beyondtheadmin/companies/templates/companies/confirm_delete.html:12
 #, python-format
-msgid ""
-"\n"
-"          This will remove %(invoices)s invoices, and %(clients)s clients"
-msgstr ""
-"\n"
-"          Dadurch werden %(invoices)s Rechnungen und %(clients)s Kunden "
-"entfernt"
+msgid "This will remove %(invoices)s invoices, and %(clients)s clients"
+msgstr "Dadurch werden %(invoices)s Rechnungen und %(clients)s Kunden gelöscht"
 
 #: beyondtheadmin/companies/templates/companies/create.html:6
 #: beyondtheadmin/companies/templates/companies_app/index.html:14
@@ -838,15 +833,11 @@ msgstr "Hier aktualisieren Sie das Unternehmen, das die Rechnungen verwaltet."
 msgid "Here you will create the company that will manage the invoices."
 msgstr "Hier legen Sie das Unternehmen an, das die Rechnungen verwalten soll."
 
-#: beyondtheadmin/companies/templates/companies_app/index.html:33
-#: beyondtheadmin/invoices/templates/invoices_app/index.html:8
-msgid ""
-"We're sorry but this app doesn't work properly without JavaScript enabled.\n"
-"      Please enable it to continue."
-msgstr ""
-"Es tut uns leid, aber diese App funktioniert nicht richtig ohne aktiviertes "
-"JavaScript.\n"
-"      Bitte aktiviere es, um fortzufahren."
+#: beyondtheadmin/clients/templates/clients_app/index.html:16
+#: beyondtheadmin/companies/templates/companies_app/index.html:23
+#: beyondtheadmin/invoices/templates/invoices_app/index.html:15
+msgid "We're sorry but this app doesn't work properly without JavaScript enabled. Please enable it to continue."
+msgstr "Aktivieren Sie JavaScript, um diese Anwendung zu verwenden."
 
 #: beyondtheadmin/dashboard/templates/dashboard/_collect.html:10
 #: beyondtheadmin/invoices/views/api.py:74
@@ -1455,14 +1446,8 @@ msgstr "Erinnerung - Rechnung %(invoice_nb)s von %(company)s"
 
 #: beyondtheadmin/invoices/templates/invoices/send-reminder.html:8
 #, python-format
-msgid ""
-"Please confirm you\n"
-"    want to send a reminder for invoice %(invoice)s (%(amount)s) to "
-"%(client)s."
-msgstr ""
-"Bitte bestätigen Sie, dass Sie\n"
-"    dass Sie eine Mahnung für Rechnung %(invoice)s (%(amount)s) an "
-"%(client)s senden möchten."
+msgid "Please confirm you want to send a reminder for invoice %(invoice)s (%(amount)s) to %(client)s."
+msgstr "Bestätigen Sie den Versand einer Mahnung für die Rechnung %(invoice)s (%(amount)s) an %(client)s."
 
 #: beyondtheadmin/invoices/templates/invoices/send.html:4
 msgid "Send Invoice"
@@ -1472,15 +1457,10 @@ msgstr "Rechnung senden"
 msgid "Send invoice"
 msgstr "Rechnung senden"
 
-#: beyondtheadmin/invoices/templates/invoices/send.html:27
+#: beyondtheadmin/invoices/templates/invoices/send.html:10
 #, python-format
-msgid ""
-"Please confirm you\n"
-"            want to send invoice %(invoice)s (%(amount)s) to %(client)s."
-msgstr ""
-"Bitte bestätigen Sie, dass Sie\n"
-"            die Rechnung %(invoice)s (%(amount)s) an %(client)s senden "
-"möchten."
+msgid "Please confirm you want to send invoice %(invoice)s (%(amount)s) to %(client)s."
+msgstr "Bestätigen Sie den Versand der Rechnung %(invoice)s (%(amount)s) an %(client)s."
 
 #: beyondtheadmin/invoices/templates/invoices/send.html:38
 msgid "Built-in text"

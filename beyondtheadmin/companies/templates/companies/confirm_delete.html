@@ -9,7 +9,7 @@
     {% blocktrans with company=company %}Are you sure you want to delete "{{ company }}"?{% endblocktrans %}
   </p>
   <p class="confirm-warning">
-    {% blocktrans with invoices=company.invoices.count clients=company.clients.count %}
+    {% blocktrans trimmed with invoices=company.invoices.count clients=company.clients.count %}
       This will remove {{ invoices }} invoices, and {{ clients }} clients{% endblocktrans %}
   </p>
   <form action="{{ company.delete_url }}" method="post">

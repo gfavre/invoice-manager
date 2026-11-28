@@ -189,6 +189,22 @@ class InvoiceSendWithEmailTemplateTests(TestCase):
         response = self._get_initial("invoices:reminder")
         self.assertIn("rappeler", response.context["form"].initial["message"])
 
+    def test_confirmation_prompts_follow_the_interface_language(self):
+        self.invoice.set_sent()
+        for language, invoice_prompt, reminder_prompt in (
+            (FR, "Confirmez l’envoi de la facture", "Confirmez l’envoi d’un rappel"),
+            (
+                DE,
+                "Bestätigen Sie den Versand der Rechnung",
+                "Bestätigen Sie den Versand einer Mahnung",
+            ),
+        ):
+            with self.subTest(language=language), override(language):
+                self.assertContains(self.client.get(self.invoice.get_send_url()), invoice_prompt)
+                self.assertContains(
+                    self.client.get(self.invoice.get_reminder_url()), reminder_prompt
+                )
+
     def test_reminder_form_posts_to_the_reminder_view(self):
         # regression: the reminder page posted to the invoice send view
         self.invoice.set_sent()

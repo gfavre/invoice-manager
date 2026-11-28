@@ -5,6 +5,6 @@
 {% block pagetitle %}{% trans "Send reminder" %}{% endblock %}
 
 {% block lead %}
-  {% blocktrans with invoice=invoice.code client=invoice.client amount=invoice.total|money %}Please confirm you
+  {% blocktrans trimmed with invoice=invoice.code client=invoice.client amount=invoice.total|money %}Please confirm you
     want to send a reminder for invoice {{ invoice }} ({{ amount }}) to {{ client }}.{% endblocktrans %}
 {% endblock%}
