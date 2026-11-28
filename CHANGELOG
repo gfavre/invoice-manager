@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+## [1.15.0] 2026-11-28
+
 ### Added
 - Sign-up refuses e-mail addresses that cannot receive mail (domain without mail server, e.g. a typo such as "gmial.con") and throwaway providers, before the confirmation e-mail is sent; DNS failures never block a sign-up (new dependency: dnspython)
 - Sign-up rejects bots: a hidden field people never fill in, and a form posted faster than a person can type

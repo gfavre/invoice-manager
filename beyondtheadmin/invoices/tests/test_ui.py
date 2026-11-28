@@ -103,13 +103,13 @@ def test_client_detour_restores_unsaved_invoice_in_browser(invoice_page):
     page.wait_for_url("**/clients/new/?invoice=new&company=issuer")
     page.goto(f"{TEST_ORIGIN}/invoices/new/?client={RETURNED_CLIENT_ID}")
     expect(page.get_by_label("Title")).to_have_value(title)
-    expect(page.get_by_label("Client")).to_have_value("New client")
+    expect(page.get_by_role("combobox", name="Client")).to_have_value("New client")
 
 
 @pytest.mark.integration
 def test_typeahead_handles_literal_search_and_keyboard_in_browser(invoice_page):
     page = invoice_page
-    client = page.get_by_label("Client")
+    client = page.get_by_role("combobox", name="Client")
     client.fill("[")
     page.get_by_role("option", name="Test client [A]", exact=True).wait_for()
     client.press("Enter")
@@ -217,6 +217,9 @@ def test_company_wizard_stays_on_current_step_after_save_failure(chromium_availa
         page.route("**/*", route_request)
         page.goto(f"{TEST_ORIGIN}/companies/new/")
         page.locator("#id_name").fill("Company to keep", timeout=5000)
+        page.get_by_label("Address").fill("Rue du Village 1")
+        page.get_by_label("Postal code").fill("1272")
+        page.get_by_label("City").fill("Genolier")
         next_step = page.get_by_role("button", name="Next", exact=True)
         next_step.click()
         page.get_by_role("alert").filter(has_text="could not be saved").wait_for()
