@@ -68,6 +68,34 @@ class InvoiceStatusForm(forms.ModelForm):
         )
 
 
+class InvoiceReopenForm(forms.Form):
+    show_correction_notice = forms.BooleanField(
+        label=_("Mention “corrected version” on the invoice"),
+        help_text=_("The invoice will say it replaces the version sent earlier."),
+        required=False,
+    )
+
+    def __init__(self, *args, request=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.include_media = False
+        self.helper.layout = Layout(
+            "show_correction_notice",
+            Div(
+                HTML(
+                    '<button type="submit" name="save" class="btn btn-primary">'
+                    '{% load i18n %}{% trans "Reopen invoice" %}</button>'
+                ),
+                HTML(
+                    '<a class="btn btn-outline-primary" href="{{ invoice.company.get_absolute_url }}">'
+                    '{% load i18n %}{% trans "Back to invoices" %}</a>'
+                ),
+                css_class="confirm-actions",
+            ),
+        )
+
+
 class EmailForm(forms.Form):
     subject = forms.CharField(max_length=255)
     message = forms.CharField(widget=forms.Textarea)

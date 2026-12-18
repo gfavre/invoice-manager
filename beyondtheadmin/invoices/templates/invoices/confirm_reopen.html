@@ -1,0 +1,22 @@
+{% extends "invoices/_confirm_base.html" %}
+{% load i18n crispy_forms_tags switzerland %}
+
+{% block title %}{% trans "Reopen invoice" %}{% endblock %}
+{% block heading %}{% trans "Reopen invoice" %}{% endblock %}
+
+{% block body %}
+  <p class="confirm-question">
+    {% blocktrans trimmed with invoice=invoice.code client=invoice.client amount=invoice|invoice_total %}Invoice {{ invoice }} ({{ amount }}) goes back to draft so you can correct it, then send it again to {{ client }} under the same number.{% endblocktrans %}
+  </p>
+  <div class="alert alert-warning" role="alert">
+    <p class="mb-2"><strong>{% trans "Watch out for the accounts" %}</strong></p>
+    <p class="mb-0">
+      {% blocktrans trimmed with client=invoice.client %}{{ client }} may already have booked the version you sent. Two different invoices with the same number cannot both stay in their accounts: ask them to replace the previous version with the corrected one. If the amount changes, check with your accountant whether a credit note is required instead.{% endblocktrans %}
+    </p>
+  </div>
+  <p>{% trans "The PDF already sent is kept: the corrected invoice gets a new one." %}</p>
+  <form action="{{ invoice.get_reopen_url }}" method="post">
+    {% csrf_token %}
+    {% crispy form %}
+  </form>
+{% endblock body %}

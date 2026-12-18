@@ -12,6 +12,17 @@
     {% endblock%}
   </p>
 
+  {% if invoice.is_reopened %}
+    <div class="alert alert-warning" role="alert" id="reissue-warning">
+      {% if invoice.total_changed_since_reopening %}
+        {% blocktrans trimmed with code=invoice.code previous=invoice.replaced_total|swiss_amount amount=invoice|invoice_total currency=invoice.client.currency %}This corrected invoice {{ code }} replaces one sent for {{ currency }} {{ previous }}; it now amounts to {{ amount }}.{% endblocktrans %}
+      {% else %}
+        {% blocktrans trimmed with code=invoice.code %}This corrected invoice {{ code }} replaces a version already sent.{% endblocktrans %}
+      {% endif %}
+      {% trans "Mention it in your message so the client replaces the previous version in their accounts." %}
+    </div>
+  {% endif %}
+
   <dl class="send-details">
     <div>
       <dt>{% trans "To" %}</dt>

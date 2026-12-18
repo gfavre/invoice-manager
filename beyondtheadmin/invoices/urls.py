@@ -17,6 +17,7 @@ urlpatterns = [
         view=views.InvoiceSendReminderEmailView.as_view(),
         name="reminder",
     ),
+    path("<uuid:pk>/reopen", view=views.InvoiceReopenView.as_view(), name="reopen"),
     path("<uuid:pk>/send", view=views.InvoiceSendMailView.as_view(), name="send"),
     path(
         "<uuid:pk>/mark-as-paid",

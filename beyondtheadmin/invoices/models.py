@@ -82,6 +82,28 @@ class Invoice(UUIDModel, StatusModel):
     )
     last_reminder_date = models.DateTimeField(_("Last reminder date"), blank=True, null=True)
 
+    # Set when a sent invoice is reopened to be corrected and sent again under the same code
+    reopened_date = models.DateTimeField(_("Reopened date"), blank=True, null=True, editable=False)
+    replaced_sent_date = models.DateTimeField(
+        _("Sent date of the replaced version"),
+        blank=True,
+        null=True,
+        editable=False,
+    )
+    replaced_total = models.DecimalField(
+        _("Total of the replaced version"),
+        max_digits=7,
+        decimal_places=2,
+        blank=True,
+        null=True,
+        editable=False,
+    )
+    show_correction_notice = models.BooleanField(
+        _("Show “corrected version” on the invoice"),
+        default=False,
+        help_text=_("Mention on the invoice that it replaces the version sent earlier"),
+    )
+
     created_by = models.ForeignKey(
         "users.User",
         on_delete=models.SET_NULL,
@@ -158,6 +180,18 @@ class Invoice(UUIDModel, StatusModel):
         return self.status == self.STATUS.paid
 
     @property
+    def is_reopened(self):
+        return self.reopened_date is not None
+
+    @property
+    def total_changed_since_reopening(self):
+        return self.is_reopened and self.replaced_total != self.get_total()
+
+    @property
+    def displays_correction_notice(self):
+        return self.show_correction_notice and self.replaced_sent_date is not None
+
+    @property
     def is_ready(self):
         conditions = [
             self.displayed_date is not None,
@@ -213,6 +247,13 @@ class Invoice(UUIDModel, StatusModel):
         self.pdf = None
         self.pdf_version = None
         self.qr_bill = None
+        self.sent_date = None
+        self.email_sent_date = None
+        self.last_reminder_date = None
+        self.reopened_date = None
+        self.replaced_sent_date = None
+        self.replaced_total = None
+        self.show_correction_notice = False
         self.save(generate_code=False)
         assert previous_pk != self.pk
         for line in InvoiceLine.objects.filter(invoice_id=previous_pk):
@@ -282,6 +323,9 @@ class Invoice(UUIDModel, StatusModel):
     def get_qrbill_url(self):
         return reverse("qrbill", kwargs={"pk": self.pk})
 
+    def get_reopen_url(self):
+        return reverse("invoices:reopen", kwargs={"pk": self.pk})
+
     def get_reminder_url(self):
         return reverse("invoices:reminder", kwargs={"pk": self.pk})
 
@@ -331,6 +375,22 @@ class Invoice(UUIDModel, StatusModel):
     def set_draft(self):
         self.status = self.STATUS.draft
         self.save(update_fields=["status"])
+
+    def reopen(self, show_correction_notice=False):
+        """Back to draft so a sent invoice can be corrected and sent again under the same
+        code. Its PDFs are kept (each version has its own), and what the client already
+        received is recorded."""
+        if not self.is_sent:
+            raise ValueError("Only a sent invoice can be reopened")
+        self.status = self.STATUS.draft
+        self.reopened_date = now()
+        self.replaced_sent_date = self.sent_date
+        self.replaced_total = self.total
+        self.show_correction_notice = show_correction_notice
+        self.sent_date = None
+        self.email_sent_date = None
+        # a new version: the PDF the client received is never rendered again
+        self.save()
 
     def set_paid(self):
         self.status = self.STATUS.paid

@@ -15,7 +15,7 @@ from beyondtheadmin.companies.models import Company, EmailTemplate
 from beyondtheadmin.dashboard.permissions import HasCompanyMixin
 from beyondtheadmin.users.models import User
 
-from ..forms import EmailForm, InvoiceStatusForm
+from ..forms import EmailForm, InvoiceReopenForm, InvoiceStatusForm
 from ..models import Invoice
 from ..tasks import send_invoice_email
 
@@ -109,6 +109,44 @@ class InvoiceMarkPaidView(LoginRequiredMixin, HasCompanyMixin, UserInvoiceMixin,
 
     def get_success_url(self):
         return self.get_object().company.detail_url
+
+
+class InvoiceReopenView(LoginRequiredMixin, HasCompanyMixin, UserInvoiceMixin, FormView):
+    """A sent invoice back to draft, to correct it and send it again under the same code."""
+
+    form_class = InvoiceReopenForm
+    template_name = "invoices/confirm_reopen.html"
+
+    def get(self, request, *args, **kwargs):
+        return self._unless_not_sent() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self._unless_not_sent() or super().post(request, *args, **kwargs)
+
+    def _unless_not_sent(self):
+        # noinspection PyAttributeOutsideInit
+        self.object = self.get_object()
+        if not self.object.is_sent:
+            messages.error(self.request, _("Only a sent invoice can be reopened."))
+            return HttpResponseRedirect(self.object.get_absolute_url())
+        return None
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["invoice"] = self.object
+        return context
+
+    def form_valid(self, form):
+        self.object.reopen(show_correction_notice=form.cleaned_data["show_correction_notice"])
+        messages.warning(
+            self.request,
+            _(
+                "Invoice %(code)s is a draft again. Once corrected, send it again and ask "
+                "%(client)s to replace the previous version in their accounts."
+            )
+            % {"code": self.object.code, "client": self.object.client},
+        )
+        return HttpResponseRedirect(self.object.get_edit_url())
 
 
 class InvoiceSendMailView(LoginRequiredMixin, HasCompanyMixin, UserInvoiceMixin, FormView):

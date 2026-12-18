@@ -116,6 +116,7 @@ class InvoiceListSerializer(serializers.ModelSerializer):
     ACTION_CANCEL = "cancel"
     ACTION_PAID = "paid"
     ACTION_REMINDER = "reminder"
+    ACTION_REOPEN = "reopen"
 
     client = ClientListSerializer()
     url = serializers.HyperlinkedIdentityField(view_name="api:invoice-detail", lookup_field="pk")
@@ -192,6 +193,12 @@ class InvoiceListSerializer(serializers.ModelSerializer):
                     "url": obj.get_set_paid_url(),
                     "label": _("Payment received"),
                     "icon_class": "bi-credit-card",
+                },
+                {
+                    "key": self.ACTION_REOPEN,
+                    "url": obj.get_reopen_url(),
+                    "label": _("Reopen to correct"),
+                    "icon_class": "bi-arrow-counterclockwise",
                 },
             ]
         if obj.is_overdue:

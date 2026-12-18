@@ -1,4 +1,4 @@
-{% load i18n switzerland fullurl %}
+{% load i18n switzerland fullurl tz %}
 <!DOCTYPE html>
 <html lang="{{ invoice.client.language }}">
 <head>
@@ -222,6 +222,11 @@
             <i class="bi bi-pencil" aria-hidden="true"></i> {% trans "Edit" %}
           </a>
         {% endif %}
+        {% if invoice.is_sent %}
+          <a class="tb-btn" href="{{ invoice.get_reopen_url }}">
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {% trans "Reopen to correct" %}
+          </a>
+        {% endif %}
         {% if invoice.is_draft and invoice.is_ready %}
           <a class="tb-btn" href="{{ invoice.get_snail_mail_url }}">
             <i class="bi bi-mailbox" aria-hidden="true"></i> {% trans "Mark as sent by post" %}
@@ -347,6 +352,10 @@
             {% if invoice.code %}{{ invoice.code }}{% else %}{{ invoice.client.slug }}-xxx{% endif %}</dd>
           <dt class="col-3">{% trans "Due date" %}</dt>
           <dd class="col-9">{{ invoice.due_date | swiss_date }}</dd>
+          {% if invoice.displays_correction_notice %}
+            <dt class="col-3">{% trans "Corrected version" %}</dt>
+            <dd class="col-9" id="correction-notice">{% blocktrans trimmed with date=invoice.replaced_sent_date|localtime|swiss_date %}Replaces the invoice sent on {{ date }}{% endblocktrans %}</dd>
+          {% endif %}
 
         </dl>
         <table class="table">
