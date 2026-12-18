@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Not released
 
+## [1.16.0] 2026-12-18
+
 ### Added
 - Reopen a sent invoice to correct it (wording, lines, amount) and send it again under the same number: the confirmation warns that the client must replace the previous version in their accounts, the PDF already sent is kept, the send date becomes the new one, and a "corrected version" mention can be added to the invoice (optional checkbox). The send page reminds you when the amount changed.
 
